@@ -667,6 +667,40 @@ static int image_data(lua_State *L){
     return 2;
 }
 
+static int image_resize(lua_State *L){
+    Image *image = (Image *)luaL_checkudata(L, 1, "image");
+    uint32_t *src_p = (uint32_t *)vita2d_texture_get_datap(image->tex);
+    unsigned int src_stride = vita2d_texture_get_stride(image->tex) / 4;
+    unsigned int src_w = vita2d_texture_get_width(image->tex);
+    unsigned int src_h = vita2d_texture_get_height(image->tex);
+    
+    unsigned int dst_w = luaL_checkint(L, 2);
+    unsigned int dst_h = luaL_checkint(L, 3);
+    
+    Image *dst = (Image *)lua_newuserdata(L, sizeof(Image));
+    uint32_t *dst_p = (uint32_t *)vita2d_texture_get_datap(dst->tex);
+    unsigned int dst_stride = vita2d_texture_get_stride(dst->img) / 4;
+    
+    float x_ratio = (float)src_w / dst_w;
+    float y_ratio = (float)src_h / dst_h;
+
+    for (int y = 0; y < dst_h; y++) {
+        int src_y = (int)(y * y_ratio);
+        
+        const uint32_t *src_row = src_p + (src_y * src_stride);
+        uint32_t *dst_row = dst_p + (y * dst_stride);
+
+        for (int x = 0; x < dst_w; x++) {
+            int src_x = (int)(x * x_ratio);
+            dst_row[x] = src_row[src_x];
+        }
+    }
+    
+    luaL_getmetatable(L, "image");
+    lua_setmetatable(L, -2);
+    return 1;
+}
+
 static const luaL_Reg image_lib[] = {
     {"load", lua_imageload},
 	{"new", lua_newimage},
@@ -693,6 +727,7 @@ static const luaL_Reg image_lib[] = {
     {"copy", image_copy},
     {"crop", image_crop},
     {"data", image_data},
+    {"resize", image_resize},
     {NULL, NULL}
 };
 
@@ -718,6 +753,7 @@ static const luaL_Reg image_methods[] = {
     {"copy", image_copy},
     {"crop", image_crop},
     {"data", image_data},
+    {"resize", image_resize},
 	{"__gc", lua_imagegc},
     {NULL, NULL}
 };
