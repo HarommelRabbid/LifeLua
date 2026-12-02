@@ -173,7 +173,7 @@ static int lua_separator(lua_State *L) {
 
 static int lua_text(lua_State *L) {
 	const char *text = luaL_checkstring(L, 1);
-    ImGui::Text(text);
+    ImGui::TextUnformatted(text);
 	return 0;
 }
 
