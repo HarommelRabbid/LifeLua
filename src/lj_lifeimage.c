@@ -125,11 +125,11 @@ static int image_loadbuffer(lua_State *L){
     const char *type = luaL_optstring(L, 2, "png");
 
     Image *image = (Image *)lua_newuserdata(L, sizeof(Image));
-    if(strcasecmp(type, "png"))
+    if(!strcasecmp(type, "png"))
         image->tex = vita2d_load_PNG_buffer(data);
-    else if(strcasecmp(type, "jpg") || strcasecmp(type, "jpeg"))
+    else if(!strcasecmp(type, "jpg") || !strcasecmp(type, "jpeg"))
         image->tex = vita2d_load_JPEG_buffer(data, len);
-    else if(strcasecmp(type, "bmp"))
+    else if(!strcasecmp(type, "bmp"))
         image->tex = vita2d_load_BMP_buffer(data);
     else
         image->tex = NULL;
