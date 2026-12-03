@@ -765,7 +765,7 @@ static void lua_pushtablestring(lua_State *L, const char *s, const char *field){
 
 static int lua_id3v1(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
-    if(audio->mp3.v1 != NULL){
+    if(audio->type == AUDIO_TYPE_MP3 && audio->mp3.v1 != NULL){
         lua_newtable(L);
         lua_pushtablestring(L, audio->mp3.v1->title, "title");
         lua_pushtablestring(L, audio->mp3.v1->artist, "artist");
@@ -778,26 +778,46 @@ static int lua_id3v1(lua_State *L){
     return 1;
 }
 
+static const char *id3_str(mpg123_string *s){
+    return (s != NULL && s->fill > 0) ? s->p : NULL;
+}
+
 static int lua_id3v2(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
-    if(audio->mp3.v2 != NULL){
-        lua_newtable(L);
-        lua_pushtablestring(L, audio->mp3.v2->title->p, "title");
-        lua_pushtablestring(L, audio->mp3.v2->artist->p, "artist");
-        lua_pushtablestring(L, audio->mp3.v2->album->p, "album");
-        lua_pushtablestring(L, audio->mp3.v2->comment->p, "comment");
-        lua_pushtablestring(L, audio->mp3.v2->year->p, "comment");
-        lua_pushtablestring(L, audio->mp3.v2->genre->p, "genre");
-        Image *image = (Image *)lua_newuserdata(L, sizeof(Image));
-        if(!strcmp(audio->mp3.v2->picture->mime_type.p, "image/jpg") || !strcmp(audio->mp3.v2->picture->mime_type.p, "image/jpeg"))
-            image->tex = vita2d_load_JPEG_buffer(audio->mp3.v2->picture->data, audio->mp3.v2->picture->size);
-        else if(!strcmp(audio->mp3.v2->picture->mime_type.p, "image/png"))
-            image->tex = vita2d_load_PNG_buffer(audio->mp3.v2->picture->data);
-        else image->tex = NULL;
-        luaL_getmetatable(L, "image");
-        lua_setmetatable(L, -2);
-        lua_setfield(L, -2, "cover");
-    }else lua_pushnil(L);
+    if(audio->type != AUDIO_TYPE_MP3 || audio->mp3.v2 == NULL){
+        lua_pushnil(L);
+        return 1;
+    }
+    mpg123_id3v2 *v2 = audio->mp3.v2;
+    lua_newtable(L);
+    lua_pushtablestring(L, id3_str(v2->title), "title");
+    lua_pushtablestring(L, id3_str(v2->artist), "artist");
+    lua_pushtablestring(L, id3_str(v2->album), "album");
+    lua_pushtablestring(L, id3_str(v2->comment), "comment");
+    lua_pushtablestring(L, id3_str(v2->year), "year");
+    lua_pushtablestring(L, id3_str(v2->genre), "genre");
+
+    mpg123_picture *pic = NULL;
+    for(size_t i = 0; i < v2->pictures; i++){
+        if(pic == NULL || v2->picture[i].type == 3) pic = &v2->picture[i];
+        if(pic->type == 3) break;
+    }
+    if(pic != NULL && pic->data != NULL && pic->size > 0){
+        const char *mime = id3_str(&pic->mime_type);
+        vita2d_texture *tex = NULL;
+        if(mime && (!strcmp(mime, "image/jpeg") || !strcmp(mime, "image/jpg")))
+            tex = vita2d_load_JPEG_buffer(pic->data, pic->size);
+        else if(mime && !strcmp(mime, "image/png"))
+            tex = vita2d_load_PNG_buffer(pic->data);
+        if(tex != NULL){
+            Image *image = (Image *)lua_newuserdata(L, sizeof(Image));
+            memset(image, 0, sizeof(Image));
+            image->tex = tex;
+            luaL_getmetatable(L, "image");
+            lua_setmetatable(L, -2);
+            lua_setfield(L, -2, "cover");
+        }
+    }
     return 1;
 }
 
