@@ -275,7 +275,7 @@ uint8_t *convert_abgr_to_rgb_from_u32(const uint32_t *src, int width, int height
     uint8_t *rgb = malloc(width * height * 3);
     if (!rgb) return NULL;
 
-    int stride_pixels = stride / 4; // since stride is in bytes, but each pixel is 4 bytes
+    int stride_pixels = stride / 4;
 
     for (int y = 0; y < height; y++) {
         const uint32_t *row = src + y * stride_pixels;
@@ -307,7 +307,7 @@ static int lua_imagesave(lua_State *L){
 	if(strcasecmp(format, "png") == 0) stbi_write_png(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb_alpha, vita2d_texture_get_datap(image->tex), vita2d_texture_get_stride(image->tex));
 	else if(strcasecmp(format, "bmp") == 0) stbi_write_bmp(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb, pdata);
 	else if(strcasecmp(format, "tga") == 0) stbi_write_tga(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb, pdata);
-	else if(strcasecmp(format, "hdr") == 0) stbi_write_hdr(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb, (const float *)pdata);
+	//else if(strcasecmp(format, "hdr") == 0) stbi_write_hdr(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb, (const float *)pdata);
 	else if(strcasecmp(format, "jpg") == 0 || strcasecmp(format, "jpeg") == 0){
 		int quality = luaL_optinteger(L, 4, 100); // JPEG quality must be between 1 to 100
 		stbi_write_jpg(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), 3, pdata, quality);
