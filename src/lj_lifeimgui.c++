@@ -354,6 +354,90 @@ static int lua_itemwidthr(lua_State *L) {
 	return 0;
 }
 
+static int imgui_slider(lua_State *L){
+    const char *label = luaL_checkstring(L, 1);
+	float v_min = luaL_checknumber(L, 2);
+	float v_max = luaL_checknumber(L, 3);
+
+    float v = luaL_optnumber(L, 4, 0);
+    ImGui::SliderFloat(label, &v, v_min, v_max);
+    lua_pushnumber(L, v);
+    return 1;
+}
+
+static int imgui_colorpicker(lua_State *L) {
+	const char *label = luaL_checkstring(L, 1);
+	Color *color = lua_tocolor(L, 2);
+	bool alpha = false;
+	
+	float clr[4];
+	clr[0] = (float)(color->color & 0xFF) / 255.0f;
+	clr[1] = (float)((color->color >> 8) & 0xFF) / 255.0f;
+	clr[2] = (float)((color->color >> 16) & 0xFF) / 255.0f;
+	clr[3] = (float)((color->color >> 24) & 0xFF) / 255.0f;
+	if(lua_isnone(L, 3)) alpha = lua_toboolean(L, 3);
+    ImGuiColorEditFlags flags = luaL_optint(L, 4, 0);
+	
+	if (alpha)
+		ImGui::ColorPicker4(label, clr, flags);
+	else
+		ImGui::ColorPicker3(label, clr, flags);
+
+    Color *res = (Color *)lua_newuserdata(L, sizeof(Color));
+    res->color = (int)(clr[0] * 255.0f) | ((int)(clr[1] * 255.0f) << 8) | ((int)(clr[2] * 255.0f) << 16) | ((int)(clr[3] * 255.0f) << 24);
+    luaL_getmetatable(L, "color");
+    lua_setmetatable(L, -2);
+	return 1;
+}
+
+static int imgui_coloredit(lua_State *L) {
+	const char *label = luaL_checkstring(L, 1);
+	Color *color = lua_tocolor(L, 2);
+	bool alpha = false;
+	
+	float clr[4];
+	clr[0] = (float)(color->color & 0xFF) / 255.0f;
+	clr[1] = (float)((color->color >> 8) & 0xFF) / 255.0f;
+	clr[2] = (float)((color->color >> 16) & 0xFF) / 255.0f;
+	clr[3] = (float)((color->color >> 24) & 0xFF) / 255.0f;
+	if(lua_isnone(L, 3)) alpha = lua_toboolean(L, 3);
+    ImGuiColorEditFlags flags = luaL_optint(L, 4, 0);
+	
+	if (alpha)
+		ImGui::ColorEdit4(label, clr, flags);
+	else
+		ImGui::ColorEdit3(label, clr, flags);
+
+    Color *res = (Color *)lua_newuserdata(L, sizeof(Color));
+    res->color = (int)(clr[0] * 255.0f) | ((int)(clr[1] * 255.0f) << 8) | ((int)(clr[2] * 255.0f) << 16) | ((int)(clr[3] * 255.0f) << 24);
+    luaL_getmetatable(L, "color");
+    lua_setmetatable(L, -2);
+	return 1;
+}
+
+static int imgui_colorbutton(lua_State *L) {
+	Color *color = lua_tocolor(L, 1);
+	const char *desc = luaL_optstring(L, 2, "");
+	bool alpha = false;
+	
+	ImVec4 clr;
+	clr.x = (float)(color->color & 0xFF) / 255.0f;
+	clr.y = (float)((color->color >> 8) & 0xFF) / 255.0f;
+	clr.z = (float)((color->color >> 16) & 0xFF) / 255.0f;
+	clr.w = (float)((color->color >> 24) & 0xFF) / 255.0f;
+    ImGuiColorEditFlags flags = luaL_optint(L, 3, 0);
+
+	if(lua_isnone(L, 4))
+	    lua_pushboolean(L, ImGui::ColorButton(desc, clr, flags));
+    else {
+        ImVec2 size;
+        size.x = luaL_checknumber(L, 4);
+        size.y = luaL_checknumber(L, 5);
+        lua_pushboolean(L, ImGui::ColorButton(desc, clr, flags, size));
+    }
+	return 1;
+}
+
 static const luaL_Reg imgui_lib[] = {
 	{"init", lua_iminit},
     {"shutdown", lua_imshutdown},
@@ -394,8 +478,12 @@ static const luaL_Reg imgui_lib[] = {
     {"combobox", lua_combobox},
     {"listbox", lua_listbox},
     {"progressbar", lua_progressbar},
+    {"slider", imgui_slider},
     {"itemwidth", lua_itemwidth},
     {"resetitemwidth", lua_itemwidthr},
+    {"colorpicker", imgui_colorpicker},
+    {"coloredit", imgui_coloredit},
+    {"colorbutton", imgui_colorbutton},
     //{"userguide", lua_userguide},
     //{"about", lua_about},
     //{"demo", lua_demo},
@@ -449,5 +537,29 @@ LUALIB_API int luaL_openimgui(lua_State *L) {
     luaL_pushglobalint(L, ImGuiWindowFlags_ChildMenu);
     luaL_pushglobalint(L, ImGuiWindowFlags_AlwaysUseWindowPadding);
     luaL_pushglobalint(L, ImGuiWindowFlags_AlwaysVerticalScrollbar);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_None);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoAlpha);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoPicker);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoOptions);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoSmallPreview);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoInputs);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoTooltip);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoLabel);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoSidePreview);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoDragDrop);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_NoBorder);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_AlphaBar);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_AlphaPreview);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_AlphaPreviewHalf);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_HDR);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_DisplayRGB);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_DisplayHSV);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_DisplayHex);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_Uint8);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_Float);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_PickerHueBar);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_PickerHueWheel);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_InputRGB);
+    luaL_pushglobalint(L, ImGuiColorEditFlags_InputHSV);
     return 1;
 }
