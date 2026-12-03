@@ -21,7 +21,7 @@ static int clipboard_get(lua_State *L){
     SceWChar16 buf[SCE_CLIPBOARD_MAX_STRING_LENGTH+1];
     sceClipboardGetText(buf, SCE_CLIPBOARD_MAX_STRING_LENGTH, &len);
     char res[SCE_CLIPBOARD_MAX_STRING_LENGTH+1];
-    utf2ascii(res, buf);
+    utf16_to_utf8(buf, (uint8_t *)res);
     lua_pushstring(L, res);
     return 1;
 }
@@ -30,7 +30,7 @@ static int clipboard_set(lua_State *L){
     size_t len;
     SceWChar16 buf[SCE_CLIPBOARD_MAX_STRING_LENGTH+1];
     const char *str = luaL_checklstring(L, 1, &len);
-    ascii2utf(buf, str);
+    utf8_to_utf16((const uint8_t *)str, buf);
     sceClipboardSetText(buf, len);
     return 0;
 }
