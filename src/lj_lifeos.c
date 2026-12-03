@@ -1359,7 +1359,7 @@ static int lua_photoreview(lua_State *L){
 	ScePhotoReviewDialogParam prdParam;
 	scePhotoReviewDialogParamInit(&prdParam);
 
-	prdParam.mode = SCE_PHOTOREVIEW_DIALOG_MODE_DEFAULT;
+	prdParam.mode = (!lua_toboolean(L, 2)) ? SCE_PHOTOREVIEW_DIALOG_MODE_DEFAULT : SCE_PHOTOREVIEW_DIALOG_MODE_ONLY_REVIEW;
     strncpy((char *)prdParam.fileName, path, SCE_PHOTOREVIEW_DIALOG_MAX_FS_PATH);
 	prdParam.workMemory = s_workMemory;
 	prdParam.workMemorySize = SCE_PHOTOREVIEW_DIALOG_DEFAULT_WORKMEMORY_SIZE;
@@ -1652,11 +1652,11 @@ static int lua_bgmacquire(lua_State *L){
 	return 0;
 }
 
-static int lua_mrequire(lua_State *L){
+/*static int lua_mrequire(lua_State *L){
 	const char *path = luaL_checkstring(L, 1);
-	sceKernelLoadStartModule(path, sizeof(lua_State *), (void *)L, 0, 0, 0);
+	sceKernelLoadStartModule(path, sizeof(lua_State), L, 0, 0, 0);
 	return 0;
-}
+}*/
 
 static const luaL_Reg os_lib[] = {
     {"delay", lua_delay},
@@ -1752,7 +1752,7 @@ static const luaL_Reg os_lib[] = {
 	{"isvita", lua_vita},
 	{"iscex", lua_cex},
 	{"isdex", lua_dex},
-	{"requiremodule", lua_mrequire},
+	//{"requiremodule", lua_mrequire},
     {NULL, NULL}
 };
 

@@ -1,24 +1,10 @@
 /*
-    LifeLua WIP
+    LifeLua PS Vita
     Image library
 */
 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <malloc.h>
-#include <math.h>
-#include <ctype.h>
-#include <errno.h>
-#include <stdarg.h>
-#include <unistd.h>
-#include <stdbool.h>
-#include <zlib.h>
 #include <quirc.h>
 
-#include <vitasdk.h>
-#include <taihen.h>
-#include <vita2d.h>
 #include "include/qrcodegen.h"
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PSD
@@ -128,6 +114,26 @@ static int lua_imageload(lua_State *L) {
 	}
     if (!image->tex) lua_pushnil(L);
     
+    luaL_getmetatable(L, "image");
+    lua_setmetatable(L, -2);
+    return 1;
+}
+
+static int image_loadbuffer(lua_State *L){
+    size_t len;
+    const char *data = luaL_checklstring(L, 1, &len);
+    const char *type = luaL_optstring(L, 2, "png");
+
+    Image *image = (Image *)lua_newuserdata(L, sizeof(Image));
+    if(strcasecmp(type, "png"))
+        image->tex = vita2d_load_PNG_buffer(data);
+    else if(strcasecmp(type, "jpg") || strcasecmp(type, "jpeg"))
+        image->tex = vita2d_load_JPEG_buffer(data, len);
+    else if(strcasecmp(type, "bmp"))
+        image->tex = vita2d_load_BMP_buffer(data);
+    else
+        image->tex = NULL;
+
     luaL_getmetatable(L, "image");
     lua_setmetatable(L, -2);
     return 1;
@@ -703,6 +709,7 @@ static int image_resize(lua_State *L){
 
 static const luaL_Reg image_lib[] = {
     {"load", lua_imageload},
+    {"loadbuffer", image_loadbuffer},
 	{"new", lua_newimage},
 	{"screen", lua_screenimage},
 	{"qr", lua_qr},
