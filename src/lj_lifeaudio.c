@@ -756,17 +756,24 @@ static int lua_audiogc(lua_State *L) {
     return 0;
 }
 
+static void lua_pushtablestring(lua_State *L, const char *s, const char *field){
+    if(s != NULL){
+        lua_pushstring(L, s);
+        lua_setfield(L, -2, field);
+    }
+}
+
 static int lua_id3v1(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     if(audio->mp3.v1 != NULL){
         lua_newtable(L);
-        lua_pushstring(L, audio->mp3.v1->title); lua_setfield(L, -2, "title");
-        lua_pushstring(L, audio->mp3.v1->artist); lua_setfield(L, -2, "artist");
-        lua_pushstring(L, audio->mp3.v1->album); lua_setfield(L, -2, "album");
-        lua_pushstring(L, audio->mp3.v1->comment); lua_setfield(L, -2, "comment");
-        lua_pushstring(L, audio->mp3.v1->year); lua_setfield(L, -2, "year");
-        lua_pushstring(L, audio->mp3.v1->tag); lua_setfield(L, -2, "tag");
-        lua_pushstring(L, genreList[audio->mp3.v1->genre].text); lua_setfield(L, -2, "genre");
+        lua_pushtablestring(L, audio->mp3.v1->title, "title");
+        lua_pushtablestring(L, audio->mp3.v1->artist, "artist");
+        lua_pushtablestring(L, audio->mp3.v1->album, "album");
+        lua_pushtablestring(L, audio->mp3.v1->comment, "comment");
+        lua_pushtablestring(L, audio->mp3.v1->year, "year");
+        lua_pushtablestring(L, audio->mp3.v1->tag, "tag");
+        lua_pushtablestring(L, genreList[audio->mp3.v1->genre].text, "genre");
     }else lua_pushnil(L);
     return 1;
 }
@@ -775,16 +782,19 @@ static int lua_id3v2(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     if(audio->mp3.v2 != NULL){
         lua_newtable(L);
-        lua_pushstring(L, audio->mp3.v2->title->p); lua_setfield(L, -2, "title");
-        lua_pushstring(L, audio->mp3.v2->artist->p); lua_setfield(L, -2, "artist");
-        lua_pushstring(L, audio->mp3.v2->album->p); lua_setfield(L, -2, "album");
-        lua_pushstring(L, audio->mp3.v2->comment->p); lua_setfield(L, -2, "comment");
-        lua_pushstring(L, audio->mp3.v2->year->p); lua_setfield(L, -2, "year");
-        lua_pushstring(L, audio->mp3.v2->genre->p); lua_setfield(L, -2, "genre");
+        lua_pushtablestring(L, audio->mp3.v2->title->p, "title");
+        lua_pushtablestring(L, audio->mp3.v2->artist->p, "artist");
+        lua_pushtablestring(L, audio->mp3.v2->album->p, "album");
+        lua_pushtablestring(L, audio->mp3.v2->comment->p, "comment");
+        lua_pushtablestring(L, audio->mp3.v2->year->p, "comment");
+        lua_pushtablestring(L, audio->mp3.v2->genre->p, "genre");
         Image *image = (Image *)lua_newuserdata(L, sizeof(Image));
-        if(!strcmp(audio->mp3.v2->picture->mime_type.p, "image/jpg") || !strcmp(audio->mp3.v2->picture->mime_type.p, "image/jpeg")) image->tex = vita2d_load_JPEG_buffer(audio->mp3.v2->picture->data, audio->mp3.v2->picture->size);
-        else if(!strcmp(audio->mp3.v2->picture->mime_type.p, "image/png")) image->tex = vita2d_load_PNG_buffer(audio->mp3.v2->picture->data);
-        if(!image->tex) lua_pushnil(L);
+        if(!strcmp(audio->mp3.v2->picture->mime_type.p, "image/jpg") || !strcmp(audio->mp3.v2->picture->mime_type.p, "image/jpeg"))
+            image->tex = vita2d_load_JPEG_buffer(audio->mp3.v2->picture->data, audio->mp3.v2->picture->size);
+        else if(!strcmp(audio->mp3.v2->picture->mime_type.p, "image/png"))
+            image->tex = vita2d_load_PNG_buffer(audio->mp3.v2->picture->data);
+        else image->tex = NULL;
+        if(image->tex != NULL) lua_pushnil(L);
         luaL_getmetatable(L, "image");
         lua_setmetatable(L, -2);
         lua_setfield(L, -2, "cover");
@@ -798,12 +808,12 @@ static int lua_comment(lua_State *L){
         vorbis_comment *comment = ov_comment(&audio->ogg.ogg, -1);
         if(comment != NULL){lua_pushnil(L); return 1;}
         lua_newtable(L);
-        lua_pushstring(L, vorbis_comment_query(comment, "title", 0)); lua_setfield(L, -2, "title");
-        lua_pushstring(L, vorbis_comment_query(comment, "album", 0)); lua_setfield(L, -2, "album");
-        lua_pushstring(L, vorbis_comment_query(comment, "artist", 0)); lua_setfield(L, -2, "artist");
-        lua_pushstring(L, vorbis_comment_query(comment, "year", 0)); lua_setfield(L, -2, "year");
-        lua_pushstring(L, vorbis_comment_query(comment, "comment", 0)); lua_setfield(L, -2, "comment");
-        lua_pushstring(L, vorbis_comment_query(comment, "genre", 0)); lua_setfield(L, -2, "genre");
+        lua_pushtablestring(L, vorbis_comment_query(comment, "title", 0), "title");
+        lua_pushtablestring(L, vorbis_comment_query(comment, "album", 0), "album");
+        lua_pushtablestring(L, vorbis_comment_query(comment, "artist", 0), "artist");
+        lua_pushtablestring(L, vorbis_comment_query(comment, "year", 0), "year");
+        lua_pushtablestring(L, vorbis_comment_query(comment, "comment", 0), "comment");
+        lua_pushtablestring(L, vorbis_comment_query(comment, "genre", 0), "genre");
     }else lua_pushnil(L);
     return 1;
 }
@@ -811,28 +821,35 @@ static int lua_comment(lua_State *L){
 static int lua_tags(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     if(audio->type == AUDIO_TYPE_OPUS){
+        lua_newtable(L);
         const OpusTags *tags = op_tags(audio->opus.opus, 0);
-        lua_pushstring(L, opus_tags_query(tags, "title", 0)); lua_setfield(L, -2, "title");
-        lua_pushstring(L, opus_tags_query(tags, "album", 0)); lua_setfield(L, -2, "album");
-        lua_pushstring(L, opus_tags_query(tags, "artist", 0)); lua_setfield(L, -2, "artist");
-        lua_pushstring(L, opus_tags_query(tags, "date", 0)); lua_setfield(L, -2, "date");
-        lua_pushstring(L, opus_tags_query(tags, "comment", 0)); lua_setfield(L, -2, "comment");
-        lua_pushstring(L, opus_tags_query(tags, "genre", 0)); lua_setfield(L, -2, "genre");
+        lua_pushtablestring(L, opus_tags_query(tags, "title", 0), "title");
+        lua_pushtablestring(L, opus_tags_query(tags, "album", 0), "album");
+        lua_pushtablestring(L, opus_tags_query(tags, "artist", 0), "artist");
+        lua_pushtablestring(L, opus_tags_query(tags, "date", 0), "date");
+        lua_pushtablestring(L, opus_tags_query(tags, "comment", 0), "comment");
+        lua_pushtablestring(L, opus_tags_query(tags, "genre", 0), "genre");
         Image *image = (Image *)lua_newuserdata(L, sizeof(Image));
-        OpusPictureTag picture_tag = {0};
-        opus_picture_tag_init(&picture_tag);
 		const char* metadata_block = opus_tags_query(tags, "METADATA_BLOCK_PICTURE", 0);
-        int error = opus_picture_tag_parse(&picture_tag, metadata_block);
-		if (error == 0) {
-			if (picture_tag.type == 3) {
-				if (picture_tag.format == OP_PIC_FORMAT_JPEG) image->tex = vita2d_load_JPEG_buffer(picture_tag.data, picture_tag.data_length);
-				else if (picture_tag.format == OP_PIC_FORMAT_PNG) image->tex = vita2d_load_PNG_buffer(picture_tag.data);
-			}
-		}
-        luaL_getmetatable(L, "image");
-        lua_setmetatable(L, -2);
-        lua_setfield(L, -2, "image");
-		opus_picture_tag_clear(&picture_tag);
+        if(metadata_block != NULL){
+            OpusPictureTag picture_tag = {0};
+            opus_picture_tag_init(&picture_tag);
+            int error = opus_picture_tag_parse(&picture_tag, metadata_block);
+            if (error == 0) {
+                if (picture_tag.type == 3) {
+                    if (picture_tag.format == OP_PIC_FORMAT_JPEG) 
+                        image->tex = vita2d_load_JPEG_buffer(picture_tag.data, picture_tag.data_length);
+                    else if (picture_tag.format == OP_PIC_FORMAT_PNG)
+                        image->tex = vita2d_load_PNG_buffer(picture_tag.data);
+                    else
+                        image->tex = NULL;
+                }
+            }
+            luaL_getmetatable(L, "image");
+            lua_setmetatable(L, -2);
+            lua_setfield(L, -2, "image");
+            opus_picture_tag_clear(&picture_tag);
+        }
     }else lua_pushnil(L);
     return 1;
 }
