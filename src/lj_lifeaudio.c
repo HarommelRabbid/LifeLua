@@ -794,7 +794,7 @@ static int lua_id3v2(lua_State *L){
         else if(!strcmp(audio->mp3.v2->picture->mime_type.p, "image/png"))
             image->tex = vita2d_load_PNG_buffer(audio->mp3.v2->picture->data);
         else image->tex = NULL;
-        if(image->tex != NULL) lua_pushnil(L);
+        if(image->tex == NULL) lua_pushnil(L);
         luaL_getmetatable(L, "image");
         lua_setmetatable(L, -2);
         lua_setfield(L, -2, "cover");
