@@ -824,11 +824,6 @@ static int lua_abortmessage(lua_State *L){
 	return 0;
 }
 
-static int lua_closeime(lua_State *L){
-	sceImeClose();
-	return 0;
-}
-
 static int lua_abortime(lua_State *L){
 	sceImeDialogAbort();
 	return 0;
@@ -1701,7 +1696,6 @@ static const luaL_Reg os_lib[] = {
 	{"closeapp", lua_closeotherapp},
 	{"infobar", lua_infobar},
 	{"keyboard", lua_keyboard},
-	{"ime", lua_keyboard},
 	{"message", lua_message},
 	{"systemmessage", lua_sysmessage},
 	{"errormessage", lua_errormessage},
@@ -1711,7 +1705,6 @@ static const luaL_Reg os_lib[] = {
 	{"incprogressmessage", lua_proginc},
 	{"closemessage", lua_closemessage},
 	{"abortmessage", lua_abortmessage},
-	{"closeime", lua_closeime},
 	{"abortime", lua_abortime},
 	{"shuttersound", lua_shuttersound},
 	{"lock", lua_lock},

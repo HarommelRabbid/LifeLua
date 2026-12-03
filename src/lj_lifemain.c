@@ -173,6 +173,7 @@ int main(){
 	sceSysmoduleLoadModule(SCE_SYSMODULE_SQLITE);
 	sceSysmoduleLoadModule(SCE_SYSMODULE_AVPLAYER);
 	sceSysmoduleLoadModule(SCE_SYSMODULE_CLIPBOARD);
+	sceSysmoduleLoadModule(SCE_SYSMODULE_IME);
 	sqlite3_rw_init();
 	SceAppUtilInitParam appUtilParam;
 	SceAppUtilBootParam appUtilBootParam;
@@ -256,18 +257,19 @@ int main(){
 		vitaAudioEnd();
 		audio_active = false;
 	}
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_NET);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_SSL);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_HTTP);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_SHUTTER_SOUND);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_SCREEN_SHOT);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_NOTIFICATION_UTIL);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_PHOTO_EXPORT);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_VIDEO_EXPORT);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_MUSIC_EXPORT);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_SQLITE);
-	sceSysmoduleUnloadModule(SCE_SYSMODULE_AVPLAYER);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_IME);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_CLIPBOARD);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_AVPLAYER);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_SQLITE);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_MUSIC_EXPORT);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_VIDEO_EXPORT);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_PHOTO_EXPORT);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_NOTIFICATION_UTIL);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_SCREEN_SHOT);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_SHUTTER_SOUND);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_HTTP);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_SSL);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_NET);
 	sceAppUtilCacheUmount();
 	sceAppUtilMusicUmount();
 	sceAppUtilPhotoUmount();
