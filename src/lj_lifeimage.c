@@ -679,7 +679,7 @@ static int image_resize(lua_State *L){
     
     Image *dst = (Image *)lua_newuserdata(L, sizeof(Image));
     uint32_t *dst_p = (uint32_t *)vita2d_texture_get_datap(dst->tex);
-    unsigned int dst_stride = vita2d_texture_get_stride(dst->img) / 4;
+    unsigned int dst_stride = vita2d_texture_get_stride(dst->tex) / 4;
     
     float x_ratio = (float)src_w / dst_w;
     float y_ratio = (float)src_h / dst_h;

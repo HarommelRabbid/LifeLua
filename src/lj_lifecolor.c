@@ -201,10 +201,10 @@ static int color_grayscale(lua_State *L){
 	Color *color = (Color *)luaL_checkudata(L, 1, "color");
 
 	Color *grayscale = (Color *)lua_newuserdata(L, sizeof(Color));
-	uint8_t r = grayscale->color & 0xFF;
-    uint8_t g = (grayscale->color >> 8) & 0xFF;
-    uint8_t b = (grayscale->color >> 16) & 0xFF;
-    uint8_t a = (grayscale->color >> 24) & 0xFF;
+	uint8_t r = color->color & 0xFF;
+    uint8_t g = (color->color >> 8) & 0xFF;
+    uint8_t b = (color->color >> 16) & 0xFF;
+    uint8_t a = (color->color >> 24) & 0xFF;
 
     uint8_t gray = (r * 299 + g * 587 + b * 114) / 1000;
 	grayscale->color = (a << 24) | (gray << 16) | (gray << 8) | gray;
