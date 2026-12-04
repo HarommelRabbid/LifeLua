@@ -44,12 +44,6 @@ static void lifelua_ime_handler(void *arg, const SceImeEventData *e){
             ime_x = e->param.rect.x, ime_y = e->param.rect.y;
             ime_width = e->param.rect.width, ime_height = e->param.rect.height;
             break;
-        case SCE_IME_EVENT_PRESS_ENTER:
-            ime_is_open = false;
-            break;
-        case SCE_IME_EVENT_PRESS_CLOSE:
-            ime_is_open = false;
-            break;
         default:
             break;
     }
@@ -120,6 +114,7 @@ static int ime_isopened(lua_State *L){
 
 static int ime_close(lua_State *L){
     sceImeClose();
+    ime_is_open = false;
     return 0;
 }
 
