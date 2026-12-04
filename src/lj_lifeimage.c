@@ -131,6 +131,23 @@ static int image_loadbuffer(lua_State *L){
         image->tex = vita2d_load_JPEG_buffer(data, len);
     else if(!strcasecmp(type, "bmp"))
         image->tex = vita2d_load_BMP_buffer(data);
+    else if(!strcasecmp(type, "dds")){
+        dds_image_t img = dds_load_from_memory(data, len);
+        if (img == NULL) image->tex = NULL;
+        else{
+            unsigned int w = img->header.width;
+            unsigned int h = img->header.height;
+            image->tex = vita2d_create_empty_texture_format(w, h, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR);
+
+            uint8_t *tex_ptr = vita2d_texture_get_datap(image->tex);
+            unsigned int stride = vita2d_texture_get_stride(image->tex);
+            for (unsigned int y = 0; y < h; y++) {
+                // the library stores rows bottom-up, so flip while copying
+                memcpy(tex_ptr + y * stride, img->pixels + (h - 1 - y) * w * 4, w * 4);
+            }
+            dds_image_free(img);
+        }
+    }
     else
         image->tex = NULL;
 
