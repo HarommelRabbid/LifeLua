@@ -40,6 +40,7 @@ static void lifelua_ime_handler(void *arg, const SceImeEventData *e){
         case SCE_IME_EVENT_UPDATE_CARET:  // arrow keys move the caret
             ime_caret_i = u16_prefix_bytes(s_text16, (int)e->param.caretIndex);
             break;
+        case SCE_IME_EVENT_OPEN:
         case SCE_IME_EVENT_CHANGE_SIZE:  // keyboard panel geometry
             ime_x = e->param.rect.x;
             ime_y = e->param.rect.y;
@@ -58,7 +59,8 @@ static int ime_open(lua_State *L){
     utf8_to_utf16((const uint8_t *)initial_text, s_initial);
     utf16_to_utf8(s_initial, (uint8_t *)s_text8);
     ime_caret_i = strlen(s_text8);
-
+    ime_event_id = SCE_IME_EVENT_OPEN;
+    
     SceImeParam p;
     sceImeParamInit(&p);
     p.supportedLanguages = 0;
@@ -75,7 +77,7 @@ static int ime_open(lua_State *L){
     p.enterLabel         = luaL_optint(L, 4, SCE_IME_ENTER_LABEL_DEFAULT);
 
     int r = sceImeOpen(&p);
-    if (r < 0) return luaL_error(L, "Failed to open IME (0x%08X)");
+    if (r < 0) return luaL_error(L, "Failed to open IME (0x%08X)", r);
     ime_is_open = true;
     return 0;
 }
