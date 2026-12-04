@@ -551,8 +551,8 @@ static int lua_keyboard(lua_State *L){
 
 	SceImeDialogParam param;
 	sceImeDialogParamInit(&param);
-	param.supportedLanguages = 0x0001FFFF;
-	param.languagesForced = SCE_TRUE;
+	param.supportedLanguages = 0;
+	param.languagesForced = SCE_FALSE;
 	param.type = type;
 	param.title = title;
 	param.textBoxMode = mode;
