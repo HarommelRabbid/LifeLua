@@ -93,6 +93,9 @@ static int ime_text(lua_State *L){
         const char *text = luaL_checklstring(L, 1, &len);
         SceWChar16 text16[len + 1];
         utf8_to_utf16((const uint8_t *)text, text16);
+        utf8_to_utf16((const uint8_t *)text, s_text16);
+        sceClibStrncpy(s_text8, text, SCE_IME_MAX_TEXT_LENGTH);
+        ime_caret_i = len;
         sceImeSetText(text16, len);
         return 0;
     }
@@ -107,7 +110,7 @@ static int ime_caret(lua_State *L){
         caret.x = luaL_checkint(L, 1);
         caret.y = luaL_checkint(L, 2);
         caret.height = luaL_checkint(L, 3);
-        caret.index = luaL_checkint(L, 4);
+        caret.index = ime_caret_i = MIN(luaL_checkint(L, 4), strlen(s_text8));
         sceImeSetCaret(&caret);
         return 0;
     }
