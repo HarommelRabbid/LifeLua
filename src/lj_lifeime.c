@@ -41,8 +41,10 @@ static void lifelua_ime_handler(void *arg, const SceImeEventData *e){
             ime_caret_i = u16_prefix_bytes(s_text16, (int)e->param.caretIndex);
             break;
         case SCE_IME_EVENT_CHANGE_SIZE:  // keyboard panel geometry
-            ime_x = e->param.rect.x, ime_y = e->param.rect.y;
-            ime_width = e->param.rect.width, ime_height = e->param.rect.height;
+            ime_x = e->param.rect.x;
+            ime_y = e->param.rect.y;
+            ime_width = e->param.rect.width;
+            ime_height = e->param.rect.height;
             break;
         default:
             break;
@@ -84,12 +86,31 @@ static int ime_update(lua_State *L){
 }
 
 static int ime_text(lua_State *L){
-    lua_pushstring(L, s_text8);
+    if(lua_isnone(L, 1))
+        lua_pushstring(L, s_text8);
+    else{
+        size_t len;
+        const char *text = luaL_checklstring(L, 1, &len);
+        SceWChar16 text16[len + 1];
+        utf8_to_utf16((const uint8_t *)text, text16);
+        sceImeSetText(text16, len);
+        return 0;
+    }
     return 1;
 }
 
 static int ime_caret(lua_State *L){
-    lua_pushinteger(L, ime_caret_i);
+    if(lua_isnone(L, 1))
+        lua_pushinteger(L, ime_caret_i);
+    else{
+        SceImeCaret caret;
+        caret.x = luaL_checkint(L, 1);
+        caret.y = luaL_checkint(L, 2);
+        caret.height = luaL_checkint(L, 3);
+        caret.index = luaL_checkint(L, 4);
+        sceImeSetCaret(&caret);
+        return 0;
+    }
     return 1;
 }
 
