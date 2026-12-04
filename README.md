@@ -49,6 +49,7 @@ find . -mindepth 1 -delete && cmake .. && make
 * [quirc-vita](https://github.com/cxziaho/quirc-vita) by [cxziaho](https://github.com/cxziaho)
 * [QR-Code-generator](https://github.com/nayuki/QR-Code-generator) by [nayuki](https://github.com/nayuki)
 * libvita2d & ftpvita by xerpi
+* Base64 & IME code from [Cordless](https://github.com/Brendonm17/Cordless)
 * Inspiration from [Lua Player Plus Vita](https://github.com/Rinnegatamante/lpp-vita) by [Rinnegatamante](https://github.com/Rinnegatamante)
 * [luautf8](https://github.com/starwing/luautf8) & mp-lua by [starwing](https://github.com/starwing)
 <!--

@@ -72,6 +72,7 @@ add_executable(${PROJECT_NAME}
   src/lj_lifevideo.c
   src/lj_lifeclipboard.c
   src/lj_lifesocket.c
+  src/lj_lifeime.c
   src/ext/lutf8lib.c
   src/ext/mp.c
   src/include/sha1.c
@@ -183,11 +184,11 @@ target_link_libraries(${PROJECT_NAME}
 vita_create_self(eboot.bin ${PROJECT_NAME} UNSAFE)
 # The FILE directive lets you add additional files to the VPK, the syntax is
 # FILE src_path dst_path_in_vpk. In this case, we add the LiveArea paths.
-vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} eboot.bin
+#[[vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} eboot.bin
   VERSION ${VITA_VERSION}
   NAME ${VITA_APP_NAME}
   #FILE sce_sys/icon0.png sce_sys/icon0.png
   #FILE sce_sys/livearea/contents/bg.png sce_sys/livearea/contents/bg.png
   #FILE sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png
   #FILE sce_sys/livearea/contents/template.xml sce_sys/livearea/contents/template.xml
-)
+)]]
