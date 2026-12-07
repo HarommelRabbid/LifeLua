@@ -461,7 +461,7 @@ static int lua_sha1(lua_State *L){
 	sha1_final(&ctx, sha1out);
 
 	char sha1msg[SHA1_BLOCK_SIZE * 2 + 1];
-	for (int i = 0; i < 20; i++) {
+	for (int i = 0; i < SHA1_BLOCK_SIZE; i++) {
 		sprintf(sha1msg + i * 2, "%02X", sha1out[i]);
 	}
 
@@ -471,8 +471,8 @@ static int lua_sha1(lua_State *L){
 
 static int lua_crc32(lua_State *L) {
 	uLong crc = crc32(0L, Z_NULL, 0);
-    const char *str = luaL_checkstring(L, 1);
-	uInt len = strlen(str);
+    uInt len;
+    const char *str = luaL_checklstring(L, 1, &len);
     crc = crc32(crc, (const Bytef *)str, len);
     lua_pushnumber(L, crc);
     return 1;
@@ -508,8 +508,8 @@ static int lua_sha256(lua_State *L){
 	sha256_update(&ctx, (const uint8_t *)input, len);
 	sha256_final(&ctx, sha256out);
 
-	char sha256msg[SHA256_BLOCK_SIZE * 2 + 1]; // 40 chars + null terminator
-	for (int i = 0; i < 20; i++) {
+	char sha256msg[SHA256_BLOCK_SIZE * 2 + 1];
+	for (int i = 0; i < SHA256_BLOCK_SIZE; i++) {
 		sprintf(sha256msg + i * 2, "%02X", sha256out[i]);
 	}
 

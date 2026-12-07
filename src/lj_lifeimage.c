@@ -701,6 +701,7 @@ static int image_resize(lua_State *L){
     unsigned int dst_h = luaL_checkint(L, 3);
     
     Image *dst = (Image *)lua_newuserdata(L, sizeof(Image));
+    dst->tex = vita2d_create_empty_texture_format(dst_w, dst_h, SCE_GXM_TEXTURE_FORMAT_A8B8G8R8);
     uint32_t *dst_p = (uint32_t *)vita2d_texture_get_datap(dst->tex);
     unsigned int dst_stride = vita2d_texture_get_stride(dst->tex) / 4;
     
