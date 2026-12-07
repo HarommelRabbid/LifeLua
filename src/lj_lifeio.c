@@ -1,24 +1,11 @@
 /*
-    LifeLua WIP
+    LifeLua PS Vita
     IO library extension
 */
 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <malloc.h>
-#include <math.h>
-#include <ctype.h>
-#include <errno.h>
-#include <stdarg.h>
-#include <unistd.h>
-#include <stdbool.h>
 #include <zlib.h>
 #include <libgen.h>
 
-#include <vitasdk.h>
-#include <taihen.h>
-#include <vita2d.h>
 #include "include/sha1.h"
 #include "include/sha256.h"
 #include "include/md5.h"
@@ -29,7 +16,7 @@
 #include "lj_lifeinit.h"
 
 typedef struct {
-    char magic[4];       // "\0PSF"
+    char magic[4];
     uint32_t version;
     uint32_t key_table_offset;
     uint32_t data_table_offset;
@@ -155,9 +142,7 @@ static int lua_list(lua_State *L) {
         lua_pushstring(L, dirent.d_name);
         lua_setfield(L, -2, "name");
 
-		char fullpath[1024];
-        sprintf(fullpath, "%s/%s", path, dirent.d_name);
-		lua_pushstring(L, fullpath);
+        lua_pushfstring(L, "%s/%s", path, dirent.d_name);
         lua_setfield(L, -2, "path");
 
         lua_pushboolean(L, SCE_S_ISDIR(dirent.d_stat.st_mode));
@@ -461,9 +446,8 @@ static int lua_sha1(lua_State *L){
 	sha1_final(&ctx, sha1out);
 
 	char sha1msg[SHA1_BLOCK_SIZE * 2 + 1];
-	for (int i = 0; i < SHA1_BLOCK_SIZE; i++) {
+	for (int i = 0; i < SHA1_BLOCK_SIZE; i++)
 		sprintf(sha1msg + i * 2, "%02X", sha1out[i]);
-	}
 
 	lua_pushstring(L, sha1msg);
 	return 1;
@@ -509,9 +493,8 @@ static int lua_sha256(lua_State *L){
 	sha256_final(&ctx, sha256out);
 
 	char sha256msg[SHA256_BLOCK_SIZE * 2 + 1];
-	for (int i = 0; i < SHA256_BLOCK_SIZE; i++) {
+	for (int i = 0; i < SHA256_BLOCK_SIZE; i++)
 		sprintf(sha256msg + i * 2, "%02X", sha256out[i]);
-	}
 
 	lua_pushstring(L, sha256msg);
 	return 1;
