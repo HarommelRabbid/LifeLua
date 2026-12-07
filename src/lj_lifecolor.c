@@ -10,7 +10,7 @@ Color *lua_tocolor(lua_State *L, int n){
 
     switch(type){
         case LUA_TNUMBER: {
-            unsigned int rawcolor = luaL_checkinteger(L, n);
+            unsigned int rawcolor = luaL_checknumber(L, n);
             Color *color = (Color *)lua_newuserdata(L, sizeof(Color));
             color->color = RGBA8(rawcolor & 0xFF, (rawcolor >> 8) & 0xFF, (rawcolor >> 16) & 0xFF, (rawcolor >> 24) & 0xFF);
             return color;
