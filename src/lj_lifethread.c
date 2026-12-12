@@ -35,6 +35,7 @@ static int lua_lifelua_thread(SceSize args, void *argp) {
     luaL_opensqlite3(T);
     luaL_openfont(T);
     luaL_opencontrols(T);
+    luaL_openatomic(T);
     luaL_extend(T);
     if((luaL_loadbuffer(T, thread_data->script, thread_data->script_len, "=LifeLua Thread") || lua_pcall(T, 0, 0, 0)) != LUA_OK){
         size_t err_len;

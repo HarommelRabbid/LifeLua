@@ -230,6 +230,7 @@ int main(){
 	luaL_openclipboard(L);
 	luaL_opensocket(L);
 	luaL_openime(L);
+	luaL_openatomic(L);
 	luaL_extend(L);
 	
 	vita2d_start_drawing();
