@@ -1263,7 +1263,7 @@ static int lua_notification(lua_State *L){
 	SceNotificationUtilSendParam param;
 	memset(&param, 0, sizeof(SceNotificationUtilSendParam));
 	utf8_to_utf16((const uint8_t *)text, param.text);
-	sceNotificationUtilSendNotification(&param);
+	sceNotificationUtilSendNotification((void *)&param);
 	return 0;
 }
 
