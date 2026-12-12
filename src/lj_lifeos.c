@@ -1258,25 +1258,12 @@ static int lua_installdir(lua_State *L) {
 	return 0;
 }
 
-static void strWChar16ncpy(SceWChar16* out, const char* str2, int len)
-{
-    char* str1 = (char*) out;
-
-    while (*str2 && len--)
-    {
-        *str1++ = *str2++;
-        *str1++ = '\0';
-    }
-}
-
 static int lua_notification(lua_State *L){
 	const char *text = luaL_checkstring(L, 1);
 	SceNotificationUtilSendParam param;
-	char buf[SCE_NOTIFICATION_UTIL_TEXT_MAX];
 	memset(&param, 0, sizeof(SceNotificationUtilSendParam));
-	snprintf(buf, sizeof(buf), text);
-	strWChar16ncpy(param.text, buf, SCE_NOTIFICATION_UTIL_TEXT_MAX);
-	sceNotificationUtilSendNotification((void*) &param);
+	utf8_to_utf16((const uint8_t *)text, param.text);
+	sceNotificationUtilSendNotification(&param);
 	return 0;
 }
 
