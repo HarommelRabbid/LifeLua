@@ -950,18 +950,30 @@ static int lua_lock(lua_State *L){
 }
 
 static int lua_runningapps(lua_State *L){
-	int max = luaL_optinteger(L, 1, 100);
-	int runningapps[max];
-	int runningappsint = sceAppMgrGetRunningAppIdListForShell(runningapps, max);
-	lua_newtable(L);
-	for(int i = 0; i < runningappsint; i++){
-		SceUID pid = sceAppMgrGetProcessIdByAppIdForShell(runningapps[i]);
-		char titleid[256];
-		sceAppMgrGetNameById(pid, titleid);
-		lua_pushstring(L, titleid);
-		lua_rawseti(L, -2, i+1);
-	}
-	return 1;
+    SceInt32 appids[32];
+    int count = sceAppMgrGetRunningAppIdListForShell(appids, 32);
+    if (count < 0){
+        lua_pushnil(L);
+        lua_pushinteger(L, count);
+        return 2;
+    }
+
+    lua_newtable(L);
+    int n = 0;
+    for (int i = 0; i < count; i++){
+        SceUID pid = sceAppMgrGetProcessIdByAppIdForShell(appids[i]);
+        if (pid < 0) continue;
+
+        char titleid[16];
+        if (sceAppMgrGetNameById(pid, titleid) < 0) continue;
+
+        lua_newtable(L);
+        lua_pushstring(L, titleid);    lua_setfield(L, -2, "titleid");
+        lua_pushinteger(L, appids[i]); lua_setfield(L, -2, "appid");
+        lua_pushinteger(L, pid);       lua_setfield(L, -2, "pid");
+        lua_rawseti(L, -2, ++n);
+    }
+    return 1;
 }
 
 static int lua_ischarging(lua_State *L){
