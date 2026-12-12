@@ -38,7 +38,7 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define ALIGN(x, a)	(((x) + ((a) - 1)) & ~((a) - 1))
 #define lua_rawlen(L, i) lua_objlen(L, i)
-#define LL_VERSION "26-11-07"
+#define LL_VERSION "26-12-12"
 
 #ifdef __cplusplus
 extern "C" {
