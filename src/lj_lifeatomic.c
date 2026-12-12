@@ -294,20 +294,22 @@ static int atomic_release(lua_State *L){
 }
 
 static int atomic_remove(lua_State *L){
-    Atomic *c = NULL;
     const char *name = luaL_checkstring(L, 1);
+    Atomic *c = NULL;
+
     sceKernelLockLwMutex(&atomic_mutex, 1, NULL);
-
-    int i;
-    for (i = 0; i < atomic_count; i++)
-        if (strcmp(atomic_list[i]->name, name) == 0) break;
-    if(i == -1) return lua_pushnil(L), 1;
-    c = atomic_list[i];
-
+    for (int i = 0; i < atomic_count; i++) {
+        if (strcmp(atomic_list[i]->name, name) == 0) {
+            c = atomic_list[i];
+            atomic_list[i] = atomic_list[--atomic_count];
+            break;
+        }
+    }
     sceKernelUnlockLwMutex(&atomic_mutex, 1);
 
-    if(c) atomic_unref(c);
-    return 0;
+    if (c) atomic_unref(c);
+    lua_pushboolean(L, c != NULL);
+    return 1;
 }
 
 static luaL_Reg atomic_lib[] = {
