@@ -34,7 +34,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "Controls_8lua-example.html",
-"group__os.html#ga7d7c5d88099f83598f2cfe5e12c8fc29"
+"group__os.html#ga7ae720e459cadb0e946f7a2dbb9ab7dc"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

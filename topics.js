@@ -2,6 +2,7 @@ var topics =
 [
     [ "audio", "group__audio.html", "group__audio" ],
     [ "camera", "group__camera.html", "group__camera" ],
+    [ "clipboard", "group__clipboard.html", "group__clipboard" ],
     [ "controls", "group__controls.html", "group__controls" ],
     [ "draw", "group__draw.html", "group__draw" ],
     [ "color", "group__color.html", "group__color" ],
