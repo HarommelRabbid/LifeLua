@@ -873,6 +873,30 @@ static int lua_tags(lua_State *L){
     return 1;
 }
 
+static int audio_trackerinfo(lua_State *L){
+    Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
+    if(audio->type == AUDIO_TYPE_XM){
+        //xmp_get_module_info(audio->xmp.ctx, &audio->xmp.mi);
+        lua_newtable(L);
+        lua_pushtablestring(L, audio->xmp.mi.comment, "comment");
+        lua_pushinteger(L, audio->xmp.mi.vol_base); lua_setfield(L, -2, "vol_base");
+        lua_pushinteger(L, audio->xmp.mi.num_sequences); lua_setfield(L, -2, "nsequences");
+        lua_pushtablestring(L, audio->xmp.mi.mod->name, "title");
+        lua_pushtablestring(L, audio->xmp.mi.mod->type, "format");
+        lua_pushinteger(L, audio->xmp.mi.mod->pat); lua_setfield(L, -2, "patterns");
+	    lua_pushinteger(L, audio->xmp.mi.mod->trk); lua_setfield(L, -2, "tracks");
+	    lua_pushinteger(L, audio->xmp.mi.mod->chn); lua_setfield(L, -2, "tracksperpattern");
+	    lua_pushinteger(L, audio->xmp.mi.mod->ins); lua_setfield(L, -2, "instruments");
+	    lua_pushinteger(L, audio->xmp.mi.mod->smp); lua_setfield(L, -2, "samples");
+	    lua_pushinteger(L, audio->xmp.mi.mod->spd); lua_setfield(L, -2, "speed");		
+	    lua_pushinteger(L, audio->xmp.mi.mod->bpm); lua_setfield(L, -2, "bpm");
+	    lua_pushinteger(L, audio->xmp.mi.mod->len); lua_setfield(L, -2, "length");
+	    lua_pushinteger(L, audio->xmp.mi.mod->rst); lua_setfield(L, -2, "restartpos");
+	    lua_pushinteger(L, audio->xmp.mi.mod->gvl); lua_setfield(L, -2, "volume");
+    } else lua_pushnil(L);
+    return 1;
+}
+
 static int lua_volume(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     int l = luaL_optinteger(L, 2, 100);
@@ -896,6 +920,7 @@ static const luaL_Reg audio_lib[] = {
     {"id3v2", lua_id3v2},
     {"comment", lua_comment},
     {"tags", lua_tags},
+    {"trackerinfo", audio_trackerinfo},
     {"volume", lua_volume},
     {"stop", lua_audiostop},
     {NULL, NULL}
@@ -913,6 +938,7 @@ static const luaL_Reg audio_methods[] = {
     {"id3v2", lua_id3v2},
     {"comment", lua_comment},
     {"tags", lua_tags},
+    {"trackerinfo", audio_trackerinfo},
     {"volume", lua_volume},
     {"stop", lua_audiostop},
     {"__gc", lua_audiogc},
