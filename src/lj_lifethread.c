@@ -5,21 +5,50 @@
 
 #include "lj_lifeinit.h"
 
+typedef enum {
+    LL_TYPE_UNKNOWN = -1,
+    LL_TYPE_NUMBER,
+    LL_TYPE_STRING,
+    LL_TYPE_BOOLEAN,
+    LL_TYPE_LIGHTUSERDATA
+} ThreadOptItemType;
+
+typedef struct {
+    ThreadOptItemType type;
+    union {
+        double number;
+        bool boolean;
+        char *str;
+        void *light_ud;
+    };
+} ThreadOptItem;
+
 typedef struct {
     SceUID thread;
     char *script;
     size_t script_len;
     char *error;
-    bool running;
+    bool running, is_file;
+    ThreadOptItem *opt_argp;
+    int opt_argn;
 } Thread;
+
+static int thread_getargs(lua_State *L){
+    lua_getfield(L, LUA_REGISTRYINDEX, "LL_THREAD_ARGS");
+
+    if(!lua_istable(L, -1)){
+        lua_pop(L, 1);
+        lua_newtable(L);
+    }
+    return 1;
+}
 
 static int lua_lifelua_thread(SceSize args, void *argp) {
     (void)args;
     Thread *thread_data = *(Thread **)argp;
-    
-    thread_data->running = true;
 
     lua_State *T = luaL_newstate();
+    lua_pushstring(T, LL_VERSION); lua_setglobal(T, "LL_VERSION"); 
     luaL_openlibs(T);
     luaL_openjson(T);
     luaL_openmp(T);
@@ -36,8 +65,46 @@ static int lua_lifelua_thread(SceSize args, void *argp) {
     luaL_openfont(T);
     luaL_opencontrols(T);
     luaL_openatomic(T);
+
+    lua_newtable(T);
+    for(int i = 0; i < thread_data->opt_argn; i++){
+        ThreadOptItemType type = thread_data->opt_argp[i].type;
+        switch(type){
+            case LL_TYPE_NUMBER:
+                lua_pushnumber(T, thread_data->opt_argp[i].number);
+                break;
+            case LL_TYPE_BOOLEAN:
+                lua_pushboolean(T, thread_data->opt_argp[i].boolean);
+                break;
+            case LL_TYPE_STRING:
+                lua_pushstring(T, thread_data->opt_argp[i].str);
+                free(thread_data->opt_argp[i].str);
+                break;
+            case LL_TYPE_LIGHTUSERDATA:
+                lua_pushlightuserdata(T, thread_data->opt_argp[i].light_ud);
+                break;
+            case LL_TYPE_UNKNOWN:
+            default:
+                break;
+        }
+        lua_rawseti(T, -2, i+1);
+    }
+    lua_setfield(T, LUA_REGISTRYINDEX, "LL_THREAD_ARGS");
+
+    static luaL_Reg thread_lib_enclosed[] = {
+        {"getargs", thread_getargs},
+        {NULL, NULL}
+    };
+    luaL_register(T, "thread", thread_lib_enclosed);
     luaL_extend(T);
-    if((luaL_loadbuffer(T, thread_data->script, thread_data->script_len, "=LifeLua Thread") || lua_pcall(T, 0, 0, 0)) != LUA_OK){
+
+    int ret;
+    if(thread_data->is_file)
+        ret = (luaL_loadfile(T, thread_data->script) || lua_pcall(T, 0, 0, 0));
+    else
+        ret = (luaL_loadbuffer(T, thread_data->script, thread_data->script_len, "=LifeLua Thread") || lua_pcall(T, 0, 0, 0));
+
+    if(ret != LUA_OK){
         size_t err_len;
         const char *error = lua_tolstring(T, -1, &err_len);
         if(error != NULL){
@@ -50,15 +117,20 @@ static int lua_lifelua_thread(SceSize args, void *argp) {
 
     thread_data->running = false;
 
-    sceKernelExitDeleteThread(0);
+    sceKernelExitThread(0);
     return 0;
 }
 
 static int thread_new(lua_State *L) {
     size_t script_len = 0;
     const char *script = luaL_checklstring(L, 1, &script_len);
-    const char *name = luaL_optstring(L, 2, "LifeLua Thread");
+    bool is_file = lua_toboolean(L, 2);
+    const char *name = luaL_optstring(L, 3, "LifeLua Thread");
     Thread *thread = (Thread *)lua_newuserdata(L, sizeof(Thread));
+    thread->running = false;
+    thread->is_file = is_file;
+    thread->opt_argn = 0;
+    thread->opt_argp = NULL;
     thread->script = strndup(script, script_len);
     thread->script_len = script_len;
     thread->error = NULL;
@@ -70,8 +142,66 @@ static int thread_new(lua_State *L) {
 
 static int thread_start(lua_State *L){
     Thread *thread = (Thread *)luaL_checkudata(L, 1, "thread");
+
+    int argn = lua_gettop(L);
+
+    if(argn >= 2){
+        int real_argn = 0;
+        thread->opt_argp = malloc(argn * sizeof(ThreadOptItem *));
+        for(int i = 2; i <= argn; i++){
+            int type = lua_type(L, i);
+
+            switch(type){
+                case LUA_TNUMBER: {
+                    double val = (double)luaL_checknumber(L, i);
+                    thread->opt_argp[real_argn].type = LL_TYPE_NUMBER;
+                    thread->opt_argp[real_argn].number = val;
+                    real_argn++;
+                    break;
+                }
+                case LUA_TBOOLEAN: {
+                    bool val = (bool)lua_toboolean(L, i);
+                    thread->opt_argp[real_argn].type = LL_TYPE_BOOLEAN;
+                    thread->opt_argp[real_argn].boolean = val;
+                    real_argn++;
+                    break;
+                }
+                case LUA_TSTRING: {
+                    const char *val = luaL_checkstring(L, i);
+                    thread->opt_argp[real_argn].type = LL_TYPE_STRING;
+                    thread->opt_argp[real_argn].str = strdup(val);
+                    real_argn++;
+                    break;
+                }
+                case LUA_TLIGHTUSERDATA: {
+                    void *val = lua_touserdata(L, i);
+                    thread->opt_argp[real_argn].type = LL_TYPE_LIGHTUSERDATA;
+                    thread->opt_argp[real_argn].light_ud = val;
+                    real_argn++;
+                    break;
+                }
+                case LUA_TNIL:
+                case LUA_TNONE:
+                default:
+                    break;
+            }
+        }
+        if(real_argn > 0){
+            thread->opt_argp = realloc(thread->opt_argp, real_argn * sizeof(ThreadOptItem *));
+            thread->opt_argn = real_argn;
+        }else{
+            free(thread->opt_argp);
+            thread->opt_argp = NULL;
+        }
+    }
+
+    thread->running = true;
+    
     int res = sceKernelStartThread(thread->thread, sizeof(Thread *), &thread);
-    if (res < 0) return luaL_error(L, "Failed to start thread (err: 0x%08X)", res);
+    if (res < 0){
+        thread->running = false;
+        return luaL_error(L, "Failed to start thread (err: 0x%08X)", res);
+    }
     return 0;
 }
 
@@ -88,16 +218,6 @@ static int thread_running(lua_State *L){
     return 1;
 }
 
-static int lua_exit(lua_State *L){
-    sceKernelExitThread(0);
-    return 0;
-}
-
-static int lua_exitdelete(lua_State *L){
-    sceKernelExitDeleteThread(0);
-    return 0;
-}
-
 static int lua_wait(lua_State *L){
     Thread *thread = (Thread *)luaL_checkudata(L, 1, "thread");
     sceKernelWaitThreadEnd(thread->thread, NULL, NULL);
@@ -110,10 +230,27 @@ static int lua_waitcb(lua_State *L){
     return 0;
 }
 
+static int thread_delete(lua_State *L){
+    Thread *thread = (Thread *)luaL_checkudata(L, 1, "thread");
+    SceKernelThreadInfo info;
+    info.size = sizeof(info);
+    int ret = sceKernelGetThreadInfo(thread->thread, &info);
+    if (ret == 0)
+        sceKernelDeleteThread(thread->thread);
+    return 0;
+}
+
 static int thread_gc(lua_State *L){
     Thread *thread = (Thread *)luaL_checkudata(L, 1, "thread");
-    if(thread->error != NULL) free(thread->error);
-    if(thread->script != NULL) free(thread->script);
+    if(!thread->running){
+        if(thread->error != NULL) free(thread->error);
+        if(thread->script != NULL) free(thread->script);
+        SceKernelThreadInfo info;
+        info.size = sizeof(info);
+        int ret = sceKernelGetThreadInfo(thread->thread, &info);
+        if (ret == 0)
+            sceKernelDeleteThread(thread->thread);
+    }
     return 0;
 }
 
@@ -124,8 +261,7 @@ static const luaL_Reg thread_lib[] = {
     {"running", thread_running},
     {"wait", lua_wait},
     {"waitcb", lua_waitcb},
-    {"exit", lua_exit},
-    {"exitdelete", lua_exitdelete},
+    {"delete", thread_delete},
     {NULL, NULL}
 };
 
@@ -135,6 +271,7 @@ static const luaL_Reg thread_methods[] = {
     {"running", thread_running},
     {"wait", lua_wait},
     {"waitcb", lua_waitcb},
+    {"delete", thread_delete},
     {"__gc", thread_gc},
     {NULL, NULL}
 };
