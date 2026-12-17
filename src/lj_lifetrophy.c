@@ -255,7 +255,6 @@ SceInt32 sceNpTrophySetupDialogGetResult(SceNpTrophySetupDialogResult* result);
 
 SceInt32 sceNpTrophySetupDialogTerm(void);
 
-static char comm_id[12] = {0};
 static char signature[160] = {0xb9, 0xdd, 0xe1, 0x3b, 0x01, 0x00};
 
 static SceNpTrophyContext trp_ctx;
@@ -287,17 +286,22 @@ int trophies_unlocker(SceSize args, void *argp) {
 
 static int trophy_init(lua_State *L){
 	if(trophy_lib_inited) return 0;
-    sceAppMgrAppParamGetString(0, 12, comm_id, 10);
+    const char *comm_id = luaL_checkstring(L, 1);
 	sceNpTrophyInit(NULL);
 	int res = sceNpTrophyCreateContext(&trp_ctx, (SceNpCommunicationId *)comm_id, (SceNpCommunicationSignature *)signature, 0);
 	if (res < 0)
 		return 0;
 	SceNpTrophySetupDialogParam setupParam;
 	sceNpTrophySetupDialogParamInit(&setupParam);
-	if(lua_toboolean(L, 1)) setupParam.options = SCE_NP_TROPHY_SETUP_DIALOG_OPTION_SHOW_PROCESSING_DIALOG;
+	if(lua_toboolean(L, 2)) setupParam.options = SCE_NP_TROPHY_SETUP_DIALOG_OPTION_SHOW_PROCESSING_DIALOG;
 	setupParam.context = trp_ctx;
 	sceNpTrophySetupDialogInit(&setupParam);
 	while (sceNpTrophySetupDialogGetStatus() != SCE_COMMON_DIALOG_STATUS_FINISHED) {
+		lua_getglobal(L, "LifeLuaTrophySetupDialog");
+		if (lua_isfunction(L, -1))
+			lua_call(L, 0, 0);
+		else lua_pop(L, 1);
+
         vita2d_end_drawing();
         vita2d_common_dialog_update();
 		vita2d_wait_rendering_done();
