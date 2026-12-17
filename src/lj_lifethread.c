@@ -257,6 +257,7 @@ static int thread_gc(lua_State *L){
     if(!thread->running){
         if(thread->error != NULL) free(thread->error);
         if(thread->script != NULL) free(thread->script);
+        if(thread->opt_argp != NULL) free(thread->opt_argp);
         SceKernelThreadInfo info;
         info.size = sizeof(info);
         int ret = sceKernelGetThreadInfo(thread->thread, &info);
