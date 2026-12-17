@@ -28,7 +28,6 @@ typedef struct {
 
 typedef struct {
     SceUID thread;
-    char name[64];
     char *script;
     size_t script_len;
     char *error;
@@ -115,7 +114,7 @@ static int lua_lifelua_thread(SceSize args, void *argp) {
     if(thread_data->is_file)
         ret = (luaL_loadfile(T, thread_data->script) || lua_pcall(T, 0, 0, 0));
     else
-        ret = (luaL_loadbuffer(T, thread_data->script, thread_data->script_len, thread_data->name) || lua_pcall(T, 0, 0, 0));
+        ret = (luaL_loadbuffer(T, thread_data->script, thread_data->script_len, "=LifeLua Thread") || lua_pcall(T, 0, 0, 0));
 
     if(ret != LUA_OK){
         size_t err_len;
@@ -143,8 +142,6 @@ static int thread_new(lua_State *L) {
     thread->is_file = is_file;
     thread->opt_argn = 0;
     thread->opt_argp = NULL;
-    thread->name[0] = '=';
-    strncat(thread->name, name, 62);
     thread->script = strldup(script, script_len);
     thread->script_len = script_len;
     thread->error = NULL;
