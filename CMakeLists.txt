@@ -15,7 +15,7 @@ endif()
 
 ## Define project parameters here
 # Name of the project
-project(LifeLua)
+project(LifeLua C CXX ASM)
 # This line adds Vita helper macros, must go after project definition in order
 # to build Vita specific artifacts (self/vpk).
 include("${VITASDK}/share/vita.cmake" REQUIRED)
@@ -82,6 +82,8 @@ add_executable(${PROJECT_NAME}
   src/include/qrcodegen.c
   src/include/cJSON.c
   src/include/sha256.c
+  src/include/sha512.S
+  src/include/libsha512.c
   src/include/vitaaudiolib.c
   src/include/tomlc17.c
   src/include/dds.c

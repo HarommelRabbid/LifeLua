@@ -10,6 +10,7 @@
 #include "include/sha256.h"
 #include "include/md5.h"
 #include "include/b64.h"
+#include "include/libsha512.h"
 #include <archive.h>
 #include <archive_entry.h>
 
@@ -500,6 +501,21 @@ static int lua_sha256(lua_State *L){
 	return 1;
 }
 
+static int io_sha512(lua_State *L){
+    size_t len;
+	const char *input = luaL_checklstring(L, 1, &len);
+
+    SceUChar8 sha512out[SCE_SHA512_BLOCK_SIZE + 1];
+    sceSha512Digest(input, len, sha512out);
+
+    char sha512msg[SCE_SHA512_DIGEST_SIZE + 1];
+    for(int i = 0; i < SCE_SHA512_DIGEST_SIZE; i++){
+        sprintf(sha512msg + i * 2, "%02X", sha512out[i]);
+    }
+    lua_pushstring(L, sha512msg);
+    return 1;
+}
+
 static int io_base64encode(lua_State *L){
     size_t in_len;
     const unsigned char *in = (const unsigned char *)luaL_checklstring(L, 1, &in_len);
@@ -811,6 +827,7 @@ static const luaL_Reg io_lib[] = {
     {"filestrip", lua_getfolder},
     {"sha1", lua_sha1},
     {"sha256", lua_sha256},
+    {"sha512", io_sha512},
     {"crc32", lua_crc32},
     {"md5", lua_md5},
     {"base64encode", io_base64encode},
