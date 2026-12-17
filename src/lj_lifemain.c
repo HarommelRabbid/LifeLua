@@ -23,7 +23,6 @@
 
 #include "lj_lifeinit.h"
 
-lua_State *L;
 vita2d_pgf *pgf;
 vita2d_pvf *pvf;
 vita2d_pvf *psexchar;
@@ -38,6 +37,9 @@ unsigned short int vita_port = 0;
 
 extern const unsigned char _binary_ext_init_lua_start[];
 extern const unsigned char _binary_ext_init_lua_end[];
+
+int sceAppUtilExtVideoMount(void);
+int sceAppUtilExtVideoUmount(void);
 
 int string_ends_with(const char * str, const char * suffix){
 	int str_len = strlen(str);
@@ -174,6 +176,7 @@ int main(){
 	sceSysmoduleLoadModule(SCE_SYSMODULE_AVPLAYER);
 	sceSysmoduleLoadModule(SCE_SYSMODULE_CLIPBOARD);
 	sceSysmoduleLoadModule(SCE_SYSMODULE_IME);
+	sceSysmoduleLoadModule(SCE_SYSMODULE_APPUTIL_EXT);
 	sqlite3_rw_init();
 	SceAppUtilInitParam appUtilParam;
 	SceAppUtilBootParam appUtilBootParam;
@@ -188,6 +191,7 @@ int main(){
 	sceAppUtilPhotoMount();
 	sceAppUtilMusicMount();
 	sceAppUtilCacheMount();
+	sceAppUtilExtVideoMount();
 	SceNetInitParam netInitParam;
 	netInitParam.memory = malloc(1*1024*1024);
 	netInitParam.size = 1*1024*1024;
@@ -205,7 +209,7 @@ int main(){
 	pvf = vita2d_load_default_pvf();
 	psexchar = vita2d_load_custom_pvf("sa0:data/font/pvf/psexchar.pvf");
 
-	L = luaL_newstate();
+	lua_State *L = luaL_newstate();
 	lua_pushstring(L, LL_VERSION); lua_setglobal(L, "LL_VERSION"); 
 	luaL_openlibs(L);
 	luaL_openutf8(L);
@@ -259,6 +263,7 @@ int main(){
 		vitaAudioEnd();
 		audio_active = false;
 	}
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_APPUTIL_EXT);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_IME);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_CLIPBOARD);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_AVPLAYER);
@@ -272,6 +277,7 @@ int main(){
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_HTTP);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_SSL);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_NET);
+	//sceAppUtilExtVideoUmount();
 	sceAppUtilCacheUmount();
 	sceAppUtilMusicUmount();
 	sceAppUtilPhotoUmount();
