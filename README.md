@@ -14,6 +14,7 @@ LifeLua is a Lua interpreter (or a framework/engine) for the PS Vita.
 * Sockets & network downloading
 * Timers, for chronometers and more
 * Video playback
+* Unlock & get information on trophies (NoTrpDrm is required to allow trophies to be used in homebrews)
 ## Documentation
 https://harommelrabbid.github.io/LifeLua
 ## Samples
@@ -38,16 +39,15 @@ find . -mindepth 1 -delete && cmake .. && make
 * 3D support with shading, shadows & reflections
 * More shape drawing functions, such as drawing arches, and half-circles
 * Adhoc support, and maybe PSN support as well
-* SHA512 hashing support
+* SHA0, SHA224 & SHA384 support
 * Channels for communicating between threads (like in LÖVE2D)
 * USB support (maybe)
 * GIF and WebP image support
-* Trophy unlocking and listing
 ## Credits
 * TheFloW's VitaShell for video and image exporting
 * [quirc-vita](https://github.com/cxziaho/quirc-vita) by [cxziaho](https://github.com/cxziaho)
 * [QR-Code-generator](https://github.com/nayuki/QR-Code-generator) by [nayuki](https://github.com/nayuki)
 * libvita2d & ftpvita by xerpi
 * Base64 & IME implementation from [Cordless](https://github.com/Brendonm17/Cordless) by [Bren](https://github.com/Brendonm17).
-* Inspiration from [Lua Player Plus Vita](https://github.com/Rinnegatamante/lpp-vita) by [Rinnegatamante](https://github.com/Rinnegatamante)
+* Inspiration from [Lua Player Plus Vita](https://github.com/Rinnegatamante/lpp-vita) by [Rinnegatamante](https://github.com/Rinnegatamante) and trophy code by him as well
 * [luautf8](https://github.com/starwing/luautf8) & [lua-mp](https://github.com/starwing/lua-mp) by [starwing](https://github.com/starwing)
