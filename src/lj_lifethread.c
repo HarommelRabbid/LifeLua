@@ -18,7 +18,10 @@ typedef struct {
     union {
         double number;
         bool boolean;
-        char *str;
+        struct {
+            char *str;
+            size_t str_len;
+        };
         void *light_ud;
     };
 } ThreadOptItem;
@@ -41,6 +44,14 @@ static int thread_getargs(lua_State *L){
         lua_newtable(L);
     }
     return 1;
+}
+
+static char *strldup(const char *s, size_t len){
+    char *copy = malloc(len + 1);
+    if(copy == NULL) return NULL;
+    memcpy(copy, s, len);
+    copy[len] = '\0';
+    return copy;
 }
 
 static int lua_lifelua_thread(SceSize args, void *argp) {
@@ -77,7 +88,7 @@ static int lua_lifelua_thread(SceSize args, void *argp) {
                 lua_pushboolean(T, thread_data->opt_argp[i].boolean);
                 break;
             case LL_TYPE_STRING:
-                lua_pushstring(T, thread_data->opt_argp[i].str);
+                lua_pushlstring(T, thread_data->opt_argp[i].str, thread_data->opt_argp[i].str_len);
                 free(thread_data->opt_argp[i].str);
                 break;
             case LL_TYPE_LIGHTUSERDATA:
@@ -108,8 +119,7 @@ static int lua_lifelua_thread(SceSize args, void *argp) {
         size_t err_len;
         const char *error = lua_tolstring(T, -1, &err_len);
         if(error != NULL){
-            thread_data->error = malloc(err_len + 1);
-            strcpy(thread_data->error, error);
+            thread_data->error = strldup(error, err_len);
         }else thread_data->error = strdup("Unknown error");
     }
 
@@ -131,7 +141,7 @@ static int thread_new(lua_State *L) {
     thread->is_file = is_file;
     thread->opt_argn = 0;
     thread->opt_argp = NULL;
-    thread->script = strndup(script, script_len);
+    thread->script = strldup(script, script_len);
     thread->script_len = script_len;
     thread->error = NULL;
     thread->thread = sceKernelCreateThread(name, &lua_lifelua_thread, 0x10000100, 0x100000, 0, 0, NULL);
@@ -147,7 +157,7 @@ static int thread_start(lua_State *L){
 
     if(argn >= 2){
         int real_argn = 0;
-        thread->opt_argp = malloc(argn * sizeof(ThreadOptItem *));
+        thread->opt_argp = malloc(argn * sizeof(ThreadOptItem));
         for(int i = 2; i <= argn; i++){
             int type = lua_type(L, i);
 
@@ -167,9 +177,11 @@ static int thread_start(lua_State *L){
                     break;
                 }
                 case LUA_TSTRING: {
-                    const char *val = luaL_checkstring(L, i);
+                    size_t len;
+                    const char *val = luaL_checklstring(L, i, &len);
                     thread->opt_argp[real_argn].type = LL_TYPE_STRING;
-                    thread->opt_argp[real_argn].str = strdup(val);
+                    thread->opt_argp[real_argn].str = strldup(val, len);
+                    thread->opt_argp[real_argn].str_len = len;
                     real_argn++;
                     break;
                 }
@@ -187,7 +199,7 @@ static int thread_start(lua_State *L){
             }
         }
         if(real_argn > 0){
-            thread->opt_argp = realloc(thread->opt_argp, real_argn * sizeof(ThreadOptItem *));
+            thread->opt_argp = realloc(thread->opt_argp, real_argn * sizeof(ThreadOptItem));
             thread->opt_argn = real_argn;
         }else{
             free(thread->opt_argp);
