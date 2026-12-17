@@ -108,6 +108,7 @@ LUALIB_API int luaL_openclipboard(lua_State *L);
 LUALIB_API int luaL_opensocket(lua_State *L);
 LUALIB_API int luaL_openime(lua_State *L);
 LUALIB_API int luaL_openatomic(lua_State *L);
+LUALIB_API int luaL_opentrophy(lua_State *L);
 
 #ifdef __cplusplus
 }

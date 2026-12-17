@@ -74,6 +74,7 @@ add_executable(${PROJECT_NAME}
   src/lj_lifesocket.c
   src/lj_lifeime.c
   src/lj_lifeatomic.c
+  src/lj_lifetrophy.c
   src/ext/lutf8lib.c
   src/ext/mp.c
   src/include/sha1.c
@@ -151,6 +152,7 @@ target_link_libraries(${PROJECT_NAME}
     SceAVConfig_stub
     SceSqlite_stub
     SceClipboard_stub
+    SceNpTrophy_stub
     luajit-5.1
     dl
     SceSblSsMgr_stub

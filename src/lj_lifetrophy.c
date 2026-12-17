@@ -218,12 +218,109 @@ int sceNpTrophyGetTrophyIcon(
 	SceSize *size
 	);
 
+#define SCE_NP_TROPHY_SETUP_DIALOG_ERROR_PARAM			(0x80102601)
+
+typedef struct SceNpTrophySetupDialogParam {
+	SceUInt32 sdkVersion;
+	SceCommonDialogParam commonParam;
+	SceNpTrophyContext context;
+	SceUInt32 options;
+	SceUInt8 reserved[128];
+} SceNpTrophySetupDialogParam;
+
+typedef struct SceNpTrophySetupDialogResult {
+	SceInt32 result;
+	SceUInt8 reserved[128];
+} SceNpTrophySetupDialogResult;
+
+#define SCE_NP_TROPHY_SETUP_DIALOG_OPTION_SHOW_PROCESSING_DIALOG 0x00000001
+
+static inline
+void sceNpTrophySetupDialogParamInit(SceNpTrophySetupDialogParam* param)
+{
+	sceClibMemset( param, 0x0, sizeof(SceNpTrophySetupDialogParam) );
+	_sceCommonDialogSetMagicNumber( &param->commonParam );
+	param->sdkVersion = PSP2_SDK_VERSION;
+	param->context = SCE_NP_TROPHY_INVALID_CONTEXT;
+	param->options = 0;
+}
+
+SceInt32 sceNpTrophySetupDialogInit(SceNpTrophySetupDialogParam* param);
+
+SceCommonDialogStatus sceNpTrophySetupDialogGetStatus(void);
+
+SceInt32 sceNpTrophySetupDialogAbort(void);
+
+SceInt32 sceNpTrophySetupDialogGetResult(SceNpTrophySetupDialogResult* result);
+
+SceInt32 sceNpTrophySetupDialogTerm(void);
+
+static char comm_id[12] = {0};
+static char signature[160] = {0xb9,0xdd,0xe1,0x3b,0x01,0x00};
+
+static SceNpTrophyContext trp_ctx;
+static int platinum_id = -1;
+
+bool trophy_lib_inited = false;
+
+SceNpTrophyFlagArray trophies_unlocked;
+SceUInt32 trophy_count;
+
+volatile int trophy_id;
+SceUID trp_request_mutex;
+SceUID tropies_unlocker_thd;
+int trophies_unlocker(SceSize args, void *argp) {
+	while(true) {
+		sceKernelWaitSema(trp_request_mutex, 1, NULL);
+		int local_trp_id = trophy_id;
+		int trp_handle;
+		sceNpTrophyCreateHandle(&trp_handle);
+		sceNpTrophyUnlockTrophy(trp_ctx, trp_handle, local_trp_id, &platinum_id);
+		sceNpTrophyDestroyHandle(trp_handle);
+	}
+}
+
 static int trophy_init(lua_State *L){
-    sceNpTrophyInit(NULL);
+	if(trophy_lib_inited) return 0;
+    sceAppMgrAppParamGetString(0, 12, comm_id, 256);
+	sceNpTrophyInit(NULL);
+	int res = sceNpTrophyCreateContext(&trp_ctx, (SceNpCommunicationId *)comm_id, (SceNpCommunicationSignature *)signature, 0);
+	if (res < 0)
+		return 0;
+	SceNpTrophySetupDialogParam setupParam;
+	sceNpTrophySetupDialogParamInit(&setupParam);
+	setupParam.context = trp_ctx;
+	sceNpTrophySetupDialogInit(&setupParam);
+	while (sceNpTrophySetupDialogGetStatus() != SCE_COMMON_DIALOG_STATUS_FINISHED) {
+        vita2d_end_drawing();
+        vita2d_common_dialog_update();
+		vita2d_wait_rendering_done();
+        vita2d_swap_buffers();
+        sceDisplayWaitVblankStart();
+		vita2d_start_drawing();
+    	vita2d_clear_screen();
+    }
+	sceNpTrophySetupDialogTerm();
+	
+	// Starting trophy unlocker thread
+	trp_request_mutex = sceKernelCreateSema("LifeLua Trophy Request", 0, 0, 1, NULL);
+	tropies_unlocker_thd = sceKernelCreateThread("LifeLua Trophy Unlocker", &trophies_unlocker, 0x10000100, 0x10000, 0, 0, NULL);
+	sceKernelStartThread(tropies_unlocker_thd, 0, NULL);
+	
+	// Getting current trophy unlocks state
+	int trp_handle;
+	SceUInt32 count;
+	sceNpTrophyCreateHandle(&trp_handle);
+	sceNpTrophyGetTrophyUnlockState(trp_ctx, trp_handle, &trophies_unlocked, &count);
+	sceNpTrophyDestroyHandle(trp_handle);
+	
+	trophy_lib_inited = true;
     return 0;
 }
 
 static int trophy_term(lua_State *L){
+	sceKernelDeleteSema(trp_request_mutex);
+	sceKernelDeleteThread(tropies_unlocker_thd);
     sceNpTrophyTerm();
     return 0;
 }
@@ -234,7 +331,7 @@ static luaL_Reg trophy_lib[] = {
     {NULL, NULL}
 };
 
-LUALIB_API luaL_opentrophy(lua_State *L){
+LUALIB_API int luaL_opentrophy(lua_State *L){
     luaL_register(L, "trophy", trophy_lib);
     return 0;
 }

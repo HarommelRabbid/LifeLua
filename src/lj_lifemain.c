@@ -177,6 +177,7 @@ int main(){
 	sceSysmoduleLoadModule(SCE_SYSMODULE_CLIPBOARD);
 	sceSysmoduleLoadModule(SCE_SYSMODULE_IME);
 	sceSysmoduleLoadModule(SCE_SYSMODULE_APPUTIL_EXT);
+	sceSysmoduleLoadModule(SCE_SYSMODULE_NP_TROPHY);
 	sqlite3_rw_init();
 	SceAppUtilInitParam appUtilParam;
 	SceAppUtilBootParam appUtilBootParam;
@@ -235,6 +236,7 @@ int main(){
 	luaL_opensocket(L);
 	luaL_openime(L);
 	luaL_openatomic(L);
+	luaL_opentrophy(L);
 	luaL_extend(L);
 	
 	vita2d_start_drawing();
@@ -263,6 +265,7 @@ int main(){
 		vitaAudioEnd();
 		audio_active = false;
 	}
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_NP_TROPHY);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_APPUTIL_EXT);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_IME);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_CLIPBOARD);
