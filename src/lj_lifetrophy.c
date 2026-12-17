@@ -256,39 +256,45 @@ SceInt32 sceNpTrophySetupDialogGetResult(SceNpTrophySetupDialogResult* result);
 SceInt32 sceNpTrophySetupDialogTerm(void);
 
 static char comm_id[12] = {0};
-static char signature[160] = {0xb9,0xdd,0xe1,0x3b,0x01,0x00};
+static char signature[160] = {0xb9, 0xdd, 0xe1, 0x3b, 0x01, 0x00};
 
 static SceNpTrophyContext trp_ctx;
-static int platinum_id = -1;
+static SceNpTrophyId platinum_id = -1;
 
 bool trophy_lib_inited = false;
 
 SceNpTrophyFlagArray trophies_unlocked;
-SceUInt32 trophy_count;
+SceUInt32 n_trophies;
 
-volatile int trophy_id;
 SceUID trp_request_mutex;
 SceUID tropies_unlocker_thd;
+
+#define TRP_QUEUE_SIZE 128
+static int trp_queue[TRP_QUEUE_SIZE];
+static volatile int trp_head = 0, trp_tail = 0;
+
 int trophies_unlocker(SceSize args, void *argp) {
 	while(true) {
 		sceKernelWaitSema(trp_request_mutex, 1, NULL);
-		int local_trp_id = trophy_id;
+		int id = trp_queue[trp_head];
+		trp_head = (trp_head + 1) % TRP_QUEUE_SIZE;
 		int trp_handle;
 		sceNpTrophyCreateHandle(&trp_handle);
-		sceNpTrophyUnlockTrophy(trp_ctx, trp_handle, local_trp_id, &platinum_id);
+		sceNpTrophyUnlockTrophy(trp_ctx, trp_handle, id, &platinum_id);
 		sceNpTrophyDestroyHandle(trp_handle);
 	}
 }
 
 static int trophy_init(lua_State *L){
 	if(trophy_lib_inited) return 0;
-    sceAppMgrAppParamGetString(0, 12, comm_id, 256);
+    sceAppMgrAppParamGetString(0, 12, comm_id, 10);
 	sceNpTrophyInit(NULL);
 	int res = sceNpTrophyCreateContext(&trp_ctx, (SceNpCommunicationId *)comm_id, (SceNpCommunicationSignature *)signature, 0);
 	if (res < 0)
 		return 0;
 	SceNpTrophySetupDialogParam setupParam;
 	sceNpTrophySetupDialogParamInit(&setupParam);
+	if(luaL_toboolean(L, 1)) setupParam.options = SCE_NP_TROPHY_SETUP_DIALOG_OPTION_SHOW_PROCESSING_DIALOG;
 	setupParam.context = trp_ctx;
 	sceNpTrophySetupDialogInit(&setupParam);
 	while (sceNpTrophySetupDialogGetStatus() != SCE_COMMON_DIALOG_STATUS_FINISHED) {
@@ -302,20 +308,91 @@ static int trophy_init(lua_State *L){
     }
 	sceNpTrophySetupDialogTerm();
 	
-	// Starting trophy unlocker thread
-	trp_request_mutex = sceKernelCreateSema("LifeLua Trophy Request", 0, 0, 1, NULL);
-	tropies_unlocker_thd = sceKernelCreateThread("LifeLua Trophy Unlocker", &trophies_unlocker, 0x10000100, 0x10000, 0, 0, NULL);
+	trp_request_mutex = sceKernelCreateSema("LifeLua Trophy Request Semaphore", 0, 0, TRP_QUEUE_SIZE, NULL);
+	tropies_unlocker_thd = sceKernelCreateThread("LifeLua Trophy Unlocking Thread", &trophies_unlocker, 0x10000100, 0x10000, 0, 0, NULL);
 	sceKernelStartThread(tropies_unlocker_thd, 0, NULL);
 	
-	// Getting current trophy unlocks state
 	int trp_handle;
-	SceUInt32 count;
 	sceNpTrophyCreateHandle(&trp_handle);
-	sceNpTrophyGetTrophyUnlockState(trp_ctx, trp_handle, &trophies_unlocked, &count);
+	sceNpTrophyGetTrophyUnlockState(trp_ctx, trp_handle, &trophies_unlocked, &n_trophies);
 	sceNpTrophyDestroyHandle(trp_handle);
 	
 	trophy_lib_inited = true;
     return 0;
+}
+
+static int trophy_isunlocked(lua_State *L) {
+	SceUInt32 id = luaL_checkint(L, 1);
+	if (trophy_lib_inited)
+		return lua_pushboolean(L, SCE_NP_TROPHY_FLAG_ISSET(id, &trophies_unlocked)), 1;
+	return luaL_error(L, "Trophy library hasn't been initialized");
+}
+
+static int trophy_unlock(lua_State *L) {
+	SceInt32 id = luaL_checkint(L, 1);
+	if (trophy_lib_inited && !SCE_NP_TROPHY_FLAG_ISSET(id, &trophies_unlocked)) {
+		SCE_NP_TROPHY_FLAG_SET(id, &trophies_unlocked);
+		trp_queue[trp_tail] = id;
+    	trp_tail = (trp_tail + 1) % TRP_QUEUE_SIZE;
+    	sceKernelSignalSema(trp_request_mutex, 1);
+	}
+	else if(!trophy_lib_inited) return luaL_error(L, "Trophy library hasn't been initialized");
+	lua_pushboolean(L, platinum_id != -1);
+	return 1;
+}
+
+static int trophy_count(lua_State *L){
+	if(!trophy_lib_inited) return luaL_error(L, "Trophy library hasn't been initialized");
+
+	lua_pushinteger(L, n_trophies);
+	return 1;
+}
+
+static int trophy_info(lua_State *L){
+	if(!trophy_lib_inited) return luaL_error(L, "Trophy library hasn't been initialized");
+	int trp_handle;
+	sceNpTrophyCreateHandle(&trp_handle);
+	if(lua_isnoneornil(L, 1)){
+		SceNpTrophyGameDetails details;
+		details.size = sizeof(details);
+		SceNpTrophyGameData data;
+		data.size = sizeof(data);
+		sceNpTrophyGetGameInfo(trp_ctx, trp_handle, &details, &data);
+
+		lua_newtable(L);
+		lua_pushinteger(L, details.numTrophies); lua_setfield(L, -2, "trophies");
+		lua_pushinteger(L, details.numBronze); lua_setfield(L, -2, "bronze");
+		lua_pushinteger(L, details.numSilver); lua_setfield(L, -2, "silver");
+		lua_pushinteger(L, details.numGold); lua_setfield(L, -2, "gold");
+		lua_pushinteger(L, details.numPlatinum); lua_setfield(L, -2, "platinum");
+		lua_pushinteger(L, details.numGroups); lua_setfield(L, -2, "groups");
+		lua_pushstring(L, (const char *)details.title); lua_setfield(L, -2, "title");
+		lua_pushstring(L, (const char *)details.description); lua_setfield(L, -2, "description");
+		lua_newtable(L);
+		lua_pushinteger(L, data.unlockedTrophies); lua_setfield(L, -2, "trophies");
+		lua_pushinteger(L, data.unlockedPlatinum); lua_setfield(L, -2, "platinum");
+		lua_pushinteger(L, data.unlockedGold); lua_setfield(L, -2, "gold");
+		lua_pushinteger(L, data.unlockedSilver); lua_setfield(L, -2, "silver");
+		lua_pushinteger(L, data.unlockedBronze); lua_setfield(L, -2, "bronze");
+		lua_pushinteger(L, data.progressPercentage); lua_setfield(L, -2, "percentage");
+		lua_setfield(L, -2, "unlocked");
+	}else{
+		SceNpTrophyId id = lua_checkint(L, 1);
+		SceNpTrophyDetails details;
+		details.size = sizeof(details);
+		SceNpTrophyData data;
+		data.size = sizeof(data);
+		sceNpTrophyGetTrophyInfo(trp_ctx, trp_handle, id, &details, &data);
+		lua_newtable(L);
+		lua_pushinteger(L, details.trophyGrade); lua_setfield(L, -2, "grade");
+		lua_pushinteger(L, details.groupId); lua_setfield(L, -2, "groupid");
+		lua_pushstring(L, details.name); lua_setfield(L, -2, "name");
+		lua_pushstring(L, details.description); lua_setfield(L, -2, "description");
+		lua_pushboolean(L, details.hidden); lua_setfield(L, -2, "hidden");
+		lua_pushboolean(L, data.unlocked); lua_setfield(L, -2, "unlocked");
+	}
+	sceNpTrophyDestroyHandle(&trp_handle);
+	return 1;
 }
 
 static int trophy_term(lua_State *L){
@@ -327,11 +404,20 @@ static int trophy_term(lua_State *L){
 
 static luaL_Reg trophy_lib[] = {
     {"init", trophy_init},
+	{"isunlocked", trophy_isunlocked},
+	{"unlock", trophy_unlock},
+	{"count", trophy_count},
+	{"info", trophy_info},
     {"term", trophy_term},
     {NULL, NULL}
 };
 
 LUALIB_API int luaL_opentrophy(lua_State *L){
     luaL_register(L, "trophy", trophy_lib);
+	luaL_pushglobalint(L, SCE_NP_TROPHY_GRADE_UNKNOWN);
+	luaL_pushglobalint(L, SCE_NP_TROPHY_GRADE_PLATINUM);
+	luaL_pushglobalint(L, SCE_NP_TROPHY_GRADE_GOLD);
+	luaL_pushglobalint(L, SCE_NP_TROPHY_GRADE_SILVER);
+	luaL_pushglobalint(L, SCE_NP_TROPHY_GRADE_BRONZE);
     return 0;
 }
