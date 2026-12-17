@@ -278,7 +278,7 @@ int trophies_unlocker(SceSize args, void *argp) {
 		sceKernelWaitSema(trp_request_mutex, 1, NULL);
 		int id = trp_queue[trp_head];
 		trp_head = (trp_head + 1) % TRP_QUEUE_SIZE;
-		int trp_handle;
+		SceNpTrophyHandle trp_handle;
 		sceNpTrophyCreateHandle(&trp_handle);
 		sceNpTrophyUnlockTrophy(trp_ctx, trp_handle, id, &platinum_id);
 		sceNpTrophyDestroyHandle(trp_handle);
@@ -294,7 +294,7 @@ static int trophy_init(lua_State *L){
 		return 0;
 	SceNpTrophySetupDialogParam setupParam;
 	sceNpTrophySetupDialogParamInit(&setupParam);
-	if(luaL_toboolean(L, 1)) setupParam.options = SCE_NP_TROPHY_SETUP_DIALOG_OPTION_SHOW_PROCESSING_DIALOG;
+	if(lua_toboolean(L, 1)) setupParam.options = SCE_NP_TROPHY_SETUP_DIALOG_OPTION_SHOW_PROCESSING_DIALOG;
 	setupParam.context = trp_ctx;
 	sceNpTrophySetupDialogInit(&setupParam);
 	while (sceNpTrophySetupDialogGetStatus() != SCE_COMMON_DIALOG_STATUS_FINISHED) {
@@ -312,7 +312,7 @@ static int trophy_init(lua_State *L){
 	tropies_unlocker_thd = sceKernelCreateThread("LifeLua Trophy Unlocking Thread", &trophies_unlocker, 0x10000100, 0x10000, 0, 0, NULL);
 	sceKernelStartThread(tropies_unlocker_thd, 0, NULL);
 	
-	int trp_handle;
+	SceNpTrophyHandle trp_handle;
 	sceNpTrophyCreateHandle(&trp_handle);
 	sceNpTrophyGetTrophyUnlockState(trp_ctx, trp_handle, &trophies_unlocked, &n_trophies);
 	sceNpTrophyDestroyHandle(trp_handle);
@@ -350,7 +350,7 @@ static int trophy_count(lua_State *L){
 
 static int trophy_info(lua_State *L){
 	if(!trophy_lib_inited) return luaL_error(L, "Trophy library hasn't been initialized");
-	int trp_handle;
+	SceNpTrophyHandle trp_handle;
 	sceNpTrophyCreateHandle(&trp_handle);
 	if(lua_isnoneornil(L, 1)){
 		SceNpTrophyGameDetails details;
@@ -377,7 +377,7 @@ static int trophy_info(lua_State *L){
 		lua_pushinteger(L, data.progressPercentage); lua_setfield(L, -2, "percentage");
 		lua_setfield(L, -2, "unlocked");
 	}else{
-		SceNpTrophyId id = lua_checkint(L, 1);
+		SceNpTrophyId id = luaL_checkint(L, 1);
 		SceNpTrophyDetails details;
 		details.size = sizeof(details);
 		SceNpTrophyData data;
@@ -386,12 +386,12 @@ static int trophy_info(lua_State *L){
 		lua_newtable(L);
 		lua_pushinteger(L, details.trophyGrade); lua_setfield(L, -2, "grade");
 		lua_pushinteger(L, details.groupId); lua_setfield(L, -2, "groupid");
-		lua_pushstring(L, details.name); lua_setfield(L, -2, "name");
-		lua_pushstring(L, details.description); lua_setfield(L, -2, "description");
+		lua_pushstring(L, (const char *)details.name); lua_setfield(L, -2, "name");
+		lua_pushstring(L, (const char *)details.description); lua_setfield(L, -2, "description");
 		lua_pushboolean(L, details.hidden); lua_setfield(L, -2, "hidden");
 		lua_pushboolean(L, data.unlocked); lua_setfield(L, -2, "unlocked");
 	}
-	sceNpTrophyDestroyHandle(&trp_handle);
+	sceNpTrophyDestroyHandle(trp_handle);
 	return 1;
 }
 
