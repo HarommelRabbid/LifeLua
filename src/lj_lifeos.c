@@ -949,33 +949,6 @@ static int lua_lock(lua_State *L){
 	return 0;
 }
 
-static int lua_runningapps(lua_State *L){
-    SceInt32 appids[32];
-    int count = sceAppMgrGetRunningAppIdListForShell(appids, 32);
-    if (count < 0){
-        lua_pushnil(L);
-        lua_pushinteger(L, count);
-        return 2;
-    }
-
-    lua_newtable(L);
-    int n = 0;
-    for (int i = 0; i < count; i++){
-        SceUID pid = sceAppMgrGetProcessIdByAppIdForShell(appids[i]);
-        if (pid < 0) continue;
-
-        char titleid[16];
-        if (sceAppMgrGetNameById(pid, titleid) < 0) continue;
-
-        lua_newtable(L);
-        lua_pushstring(L, titleid);    lua_setfield(L, -2, "titleid");
-        lua_pushinteger(L, appids[i]); lua_setfield(L, -2, "appid");
-        lua_pushinteger(L, pid);       lua_setfield(L, -2, "pid");
-        lua_rawseti(L, -2, ++n);
-    }
-    return 1;
-}
-
 static int lua_ischarging(lua_State *L){
 	lua_pushboolean(L, scePowerIsBatteryCharging());
 	return 1;
@@ -1707,7 +1680,6 @@ static const luaL_Reg os_lib[] = {
 	{"abortime", lua_abortime},
 	{"shuttersound", lua_shuttersound},
 	{"lock", lua_lock},
-	{"runningapps", lua_runningapps},
 	{"isbatterycharging", lua_ischarging},
 	{"batterypercent", lua_percent},
 	{"batterySOH", lua_soh},
