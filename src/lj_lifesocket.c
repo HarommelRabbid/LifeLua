@@ -111,6 +111,9 @@ static int socket_send(lua_State *L) {
     if (send_len > len) send_len = len;
 
     int sent = sceNetSend(sock->fd, data, send_len, 0);
+    
+    if (sent < 0) return luaL_error(L, "Socket send error: %x", sent);
+    
     lua_pushinteger(L, sent);
     return 1;
 }
@@ -176,7 +179,8 @@ static int socket_sendto(lua_State *L) {
     memset(&dest_addr, 0, sizeof(dest_addr));
     dest_addr.sin_family = SCE_NET_AF_INET;
     dest_addr.sin_port = sceNetHtons(port);
-    sceNetInetPton(SCE_NET_AF_INET, ip, &dest_addr.sin_addr);
+    if (resolve_host(ip, &dest_addr.sin_addr) < 0)
+        return luaL_error(L, "Couldn't resolve host \"%s\"", ip);
 
     int sent = sceNetSendto(sock->fd, data, len, 0, (SceNetSockaddr*)&dest_addr, sizeof(dest_addr));
                            
