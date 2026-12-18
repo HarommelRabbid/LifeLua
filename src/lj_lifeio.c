@@ -516,21 +516,6 @@ static int io_sha512(lua_State *L){
     return 1;
 }
 
-static int io_sha224(lua_State *L){
-    size_t len;
-	const char *input = luaL_checklstring(L, 1, &len);
-
-    SceUChar8 sha512out[SCE_SHA512_DIGEST_SIZE];
-    sceSha512Digest(input, len, sha512out);
-
-    char sha512msg[SCE_SHA512_BLOCK_SIZE + 1];
-    for(int i = 0; i < SCE_SHA512_DIGEST_SIZE; i++){
-        sprintf(sha512msg + i * 2, "%02X", sha512out[i]);
-    }
-    lua_pushstring(L, sha512msg);
-    return 1;
-}
-
 static int io_base64encode(lua_State *L){
     size_t in_len;
     const unsigned char *in = (const unsigned char *)luaL_checklstring(L, 1, &in_len);
