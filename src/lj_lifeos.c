@@ -379,6 +379,47 @@ SceInt32 sceCameraImportDialogTerm( void );
 
 SceInt32 sceCameraImportDialogAbort( void );
 
+#define SCE_CROSS_CONTROLLER_DIALOG_ERROR_PARAM					(0x80107401)
+#define SCE_CROSS_CONTROLLER_DIALOG_ERROR_INTERNAL				(0x80107402)
+#define SCE_CROSS_CONTROLLER_DIALOG_ERROR_MISMATCH_APP			(0x80107403)
+#define SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_VITA_SYS	(0x80107404)
+#define SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_VITA_APP	(0x80107405)
+#define SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_PS3_SYS	(0x80107406)
+#define SCE_CROSS_CONTROLLER_DIALOG_ERROR_NEED_UPDATE_PS3_APP	(0x80107407)
+
+typedef struct SceCrossControllerDialogParam {
+	SceUInt32 sdkVersion;
+	SceCommonDialogParam commonParam;
+	char ps3TitleId[9+1];
+	char ps3AppMinVer[5+1];
+	SceBool isNoCancel;
+	SceUInt8 reserved[12];
+} SceCrossControllerDialogParam;
+
+typedef struct SceCrossControllerDialogResult {
+	SceInt32 result;
+	SceNetInAddr inaddr;
+	SceUInt8 reserved[24];
+} SceCrossControllerDialogResult;
+
+static inline
+void sceCrossControllerDialogParamInit(SceCrossControllerDialogParam *param)
+{
+	sceClibMemset( param, 0x0, sizeof(SceCrossControllerDialogParam) );
+	_sceCommonDialogSetMagicNumber( &param->commonParam );
+	param->sdkVersion = PSP2_SDK_VERSION;
+}
+
+SceInt32 sceCrossControllerDialogInit(const SceCrossControllerDialogParam *initParam);
+
+SceCommonDialogStatus sceCrossControllerDialogGetStatus(void);
+
+SceInt32 sceCrossControllerDialogAbort(void);
+
+SceInt32 sceCrossControllerDialogGetResult(SceCrossControllerDialogResult *result);
+
+SceInt32 sceCrossControllerDialogTerm(void);
+
 static uint16_t title[SCE_IME_DIALOG_MAX_TITLE_LENGTH];
 static uint16_t initial_text[SCE_IME_DIALOG_MAX_TEXT_LENGTH];
 static uint16_t input_text[SCE_IME_DIALOG_MAX_TEXT_LENGTH + 1];
@@ -1117,6 +1158,19 @@ static int lua_screenshotcapture(lua_State *L){
     return 0;
 }
 
+static int os_mountgamedata(lua_State *L){
+	char mp[32] = "";
+	const char *app = luaL_checkstring(L, 1);
+	const char *patch = luaL_optstring(L, 2, NULL);
+
+	int res = sceAppMgrGameDataMount(app, patch, NULL, mp);
+	if(res < 0)
+		lua_pushnil(L);
+	else
+		lua_pushstring(L, mp);
+	return 1;
+}
+
 static int lua_mountpointunmount(lua_State *L){
 	const char *mountpoint = luaL_checkstring(L, 1);
 	sceAppMgrUmount(mountpoint);
@@ -1642,6 +1696,48 @@ static int lua_cameradialogabort(lua_State *L){
 	return 0;
 }
 
+static int os_crosscontroller(lua_State *L){
+	SceCrossControllerDialogParam cParam;
+	sceCrossControllerDialogParamInit(&cParam);
+	
+	const char *titleid = luaL_checkstring(L, 1);
+	const char *version = luaL_checkstring(L, 2);
+	sceClibStrncpy(cParam.ps3TitleId, titleid, 9);
+	sceClibStrncpy(cParam.ps3AppMinVer, version, 5);
+	cParam.isNoCancel = lua_toboolean(L, 3);
+
+	sceCrossControllerDialogInit(&cParam);
+
+	while (sceCrossControllerDialogGetStatus() != SCE_COMMON_DIALOG_STATUS_FINISHED) {
+        lua_getglobal(L, "LifeLuaCrossControllerDialog");
+        if (lua_isfunction(L, -1)) {
+            lua_call(L, 0, 0);
+        }
+
+        vita2d_end_drawing();
+        vita2d_common_dialog_update();
+        vita2d_wait_rendering_done();
+        vita2d_swap_buffers();
+        sceDisplayWaitVblankStart();
+        vita2d_start_drawing();
+        vita2d_clear_screen();
+    }
+
+	SceCrossControllerDialogResult result;
+	sceCrossControllerDialogGetResult(&result);
+
+	char ip_str[16];
+    sceNetInetNtop(SCE_NET_AF_INET, &result.inaddr, ip_str, sizeof(ip_str));
+
+	lua_pushstring(L, ip_str);
+	return 1;
+}
+
+static int os_crosscontrollerabort(lua_State *L){
+	sceCrossControllerDialogAbort();
+	return 0;
+}
+
 static int lua_bgmacquire(lua_State *L){
 	bool acq = lua_toboolean(L, 1);
 	if(acq) sceAppMgrAcquireBgmPort();
@@ -1708,6 +1804,7 @@ static const luaL_Reg os_lib[] = {
 	{"screenshotinfo", lua_screenshotinfo},
     {"screenshotnotification", lua_screenshotnotif},
     {"screenshotcapture", lua_screenshotcapture},
+	{"mountgamedata", os_mountgamedata},
 	{"unmountmountpoint", lua_mountpointunmount},
 	{"systemevent", lua_systemevent},
 	{"importphoto", lua_importphoto},
@@ -1718,6 +1815,8 @@ static const luaL_Reg os_lib[] = {
     {"abortphotoreview", lua_abortphotoreview},
 	{"cameraimport", lua_cameraimport},
     {"abortcameraimport", lua_cameradialogabort},
+	{"crosscontroller", os_crosscontroller},
+	{"crosscontrollerabort", os_crosscontrollerabort},
 	{"volume", lua_vol},
 	{"mute", lua_mute},
 	{"acquirebgm", lua_bgmacquire},
