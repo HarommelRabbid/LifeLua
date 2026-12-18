@@ -81,10 +81,18 @@ nil image.display(image image, number x, number y, color tint)
 | @ref network "network" | Wi-Fi, downloads, FTP server |
 | @ref socket "socket" | Sending and receiving data over TCP and UDP |
 | @ref json "json" / @ref toml "toml" | Reading and writing JSON, reading TOML |
+| @ref msgpack "msgpack" | Encoding and decoding MessagePack (compact binary data) |
+| @ref utf8 "utf8" | Working with text in any language (UTF-8) |
 | @ref sqlite3 "sqlite3" | SQLite databases |
 | @ref thread "thread" | Running code at the same time as your main loop |
 | @ref atomic "atomic" | Numbers and booleans shared between threads |
 | @ref string "string" / @ref table "table" / @ref math "math" | Extra functions added to Lua's standard libraries |
+
+The global `LL_VERSION` holds the LifeLua version as text: its release date as year-month-day, like `"26-12-12"`.
+Because it's always written that way, versions can be compared as text:
+@code
+if LL_VERSION < "26-12-12" then os.message("This app needs a newer LifeLua") end
+@endcode
 
 LifeLua uses a current LuaJIT 2.1, so besides normal Lua 5.1 code it also understands the
 [syntax extensions LuaJIT backported from 3.0](https://luajit.org/extensions.html#lj30_bp_syntax):
@@ -94,7 +102,7 @@ compound assignment (`x += 1`, `s ..= "!"`), bitwise operators (`&`, `|`, `~`, `
 All of the standard Lua 5.1 libraries are available too (`string`, `table`, `math`, `io`, `os`, ...),
 plus LuaJIT's `bit`, `ffi` and `jit` libraries. They are documented in the [Lua 5.1 manual](https://www.lua.org/manual/5.1/manual.html)
 and on the [LuaJIT website](https://luajit.org/extensions.html).
-The [luautf8](https://github.com/starwing/luautf8) library by starwing is also included, as `utf8`, for working with UTF-8 text.
+The @ref utf8 "utf8" and @ref msgpack "msgpack" libraries by starwing are included too.
 
 ## LifeLua's types ##
 

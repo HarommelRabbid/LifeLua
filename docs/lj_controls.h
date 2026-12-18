@@ -73,6 +73,18 @@ boolean controlsꓸpressed(SceCtrlButtons button) {}
 */
 boolean controlsꓸheld(SceCtrlButtons button) {}
 /**
+ * Checks a button for "repeat while held", like holding an arrow key in a text editor: `true` on the frame it's
+ * pressed, then `true` again every `frames` frames while it stays down. Good for scrolling through menus.
+ * @param button One of the button constants
+ * @param frames How many frames (controlsꓸupdate() calls) between repeats *(optional, default: 8)*
+ * @return `true` on the frames the button should act
+ * @par Example:
+ * @code
+ * if controls.rapidfireheld(SCE_CTRL_DOWN) then selected = selected + 1 end
+ * @endcode
+*/
+boolean controlsꓸrapidfireheld(SceCtrlButtons button, number frames) {}
+/**
  * Checks if a button was just released (it's up now, but was down on the previous controlsꓸupdate())
  * @param button One of the button constants
  * @return `true` on the frame the button was released
@@ -119,21 +131,31 @@ table controlsꓸgyroscope() {}
 /**
  * Gets the fingers touching the front touch screen
  * @return A list with one table per finger (empty if nothing is touching). Each table has these fields:
- * * `x`, `y`: Position in screen pixels
+ * * `x`, `y`: Position in screen pixels (0-959, 0-543)
  * * `force`: How hard the finger is pressing
  * * `id`: A number that stays the same for a finger while it keeps touching
+ * * `pressed`: `true` on the frame the finger touched down
+ * * `held`: `true` while the finger stays down, except on the first frame
+ * * `released`: `true` on the frame the finger was lifted. A lifted finger is in the list for that one frame,
+ *   with the position where it was last.
  * @par Example:
  * @code
  * local touch = controls.fronttouch()
  * for i = 1, #touch do
- *     draw.circle(touch[i].x, touch[i].y, 30, color.new(255, 255, 255))
+ *     if touch[i].released and math.inrange(touch[i].x, 100, 300) and math.inrange(touch[i].y, 50, 100) then
+ *         start_game() -- like a button: act when the finger is lifted
+ *     elseif not touch[i].released then
+ *         draw.circle(touch[i].x, touch[i].y, 30, color.new(255, 255, 255))
+ *     end
  * end
  * @endcode
 */
 table controlsꓸfronttouch() {}
 /**
  * Gets the fingers touching the rear touch pad. Works like controlsꓸfronttouch().
- * @return A list with one table per finger (empty if nothing is touching), each with the fields `x`, `y`, `force` and `id`
+ * @return A list with one table per finger (empty if nothing is touching), with the same fields as controlsꓸfronttouch().
+ * `x` and `y` are scaled to the screen's size (0-959, 0-543), so a finger behind the middle of the screen
+ * gives about the middle of the screen.
 */
 table controlsꓸreartouch() {}
 /**

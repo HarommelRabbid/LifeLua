@@ -31,8 +31,9 @@
  * @endcode
  *
  * ## What a thread can use
- * Threads get Lua's standard libraries, LuaJIT's `bit`, `ffi` and `jit`, `utf8`, and these LifeLua libraries:
+ * Threads get Lua's standard libraries, LuaJIT's `bit`, `ffi` and `jit`, and these libraries:
  * @ref io "io", @ref os "os", @ref network "network", @ref socket "socket", @ref json "json", @ref toml "toml",
+ * @ref msgpack "msgpack", @ref utf8 "utf8",
  * @ref sqlite3 "sqlite3", @ref timer "timer", @ref color "color", @ref font "font", @ref controls "controls",
  * @ref clipboard "clipboard" and @ref atomic "atomic", plus LifeLua's @ref string "string", @ref table "table"
  * and @ref math "math" extras.
