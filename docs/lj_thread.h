@@ -1,41 +1,100 @@
 /**
  * @defgroup thread thread
- * @brief Running a function at the same time as the rest of your app
+ * @brief Running Lua code at the same time as your main loop
+ *
+ * A thread runs its own Lua code, given as text or as a file, alongside your main code. Use it for slow work
+ * (extracting an archive, downloading, parsing a big file) so your main loop can keep drawing.
+ *
+ * Every thread runs in its **own, separate Lua state**: it can't see your main code's variables or functions,
+ * and your main code can't see its variables. To pass values in, give them to threadꓸstart() and read them
+ * with threadꓸgetargs() inside the thread. To share values while both are running, use the @ref atomic "atomic"
+ * library, which is made for that.
  *
  * Every function that takes a thread as its first parameter can also be called as a method,
  * e.g. `t:start()` and `t:wait()`.
  *
  * @code
- * local done = false
- * local t = thread.new(function()
- *     io.extract("ux0:data/big.zip", "ux0:data/big") -- slow work
- *     done = true
- * end)
- * t:start()
- * while not done do
+ * local done = atomic.new("extract_done", false)
+ *
+ * local t = thread.new([[
+ *     local args = thread.getargs()
+ *     io.extract(args[1], args[2])               -- slow work
+ *     atomic.find("extract_done"):set(true)
+ * ]])
+ * t:start("ux0:data/big.zip", "ux0:data/big")
+ *
+ * while not done:get() do
  *     draw.text(10, 10, "Extracting...", color.new(255, 255, 255))
  *     draw.swapbuffers()
  * end
+ * if t:error() then os.message("Extracting failed: "..t:error()) end
  * @endcode
  *
- * @warning Threads are experimental: they share the same Lua state as the main code, so running heavy code in a thread,
- * or using the same variables/objects from several threads at once, may crash the app. Keep thread functions simple.
+ * ## What a thread can use
+ * Threads get Lua's standard libraries, LuaJIT's `bit`, `ffi` and `jit`, `utf8`, and these LifeLua libraries:
+ * @ref io "io", @ref os "os", @ref network "network", @ref socket "socket", @ref json "json", @ref toml "toml",
+ * @ref sqlite3 "sqlite3", @ref timer "timer", @ref color "color", @ref font "font", @ref controls "controls",
+ * @ref clipboard "clipboard" and @ref atomic "atomic", plus LifeLua's @ref string "string", @ref table "table"
+ * and @ref math "math" extras.
+ *
+ * Drawing (@ref draw "draw", @ref image "image", @ref imgui "imgui"), @ref audio "audio", @ref video "video"
+ * and @ref camera "camera" are **not** available in threads: do those in your main code.
  * @{
 */
 /**
  * Creates a new thread. It doesn't run until you call threadꓸstart().
- * @param func The function the thread will run
+ * @param code The Lua code to run, as text. If `is_file` is `true`, the path of a .lua file instead.
+ * @param is_file `true` if `code` is the path of a file *(optional, default: false)*
  * @param name Name of the thread, only useful for debugging *(optional, default: `"LifeLua Thread"`)*
  * @return The new thread
+ * @par Example:
+ * @code
+ * local t1 = thread.new("print('hello from a thread')")
+ * local t2 = thread.new("app0:worker.lua", true)
+ * @endcode
 */
-thread threadꓸnew(function func, string name) {}
+thread threadꓸnew(string code, boolean is_file, string name) {}
 /**
- * Starts running a thread
+ * Starts running a thread. Any values after the thread are passed to it; the thread gets them with threadꓸgetargs().
  *
- * Method form: `t:start()`
+ * Only numbers, strings, booleans and light userdata can be passed. Other values (tables, functions, images, ...)
+ * are skipped, because the thread has its own Lua state and can't use them.
+ *
+ * Method form: `t:start(...)`
  * @param thread The thread
+ * @param ... Values to pass to the thread *(optional)*
 */
-nil threadꓸstart(thread thread) {}
+nil threadꓸstart(thread thread, any ...) {}
+/**
+ * Gets the values passed to threadꓸstart(). Only works **inside** a thread.
+ * @return A list with the values, in the same order (empty if nothing was passed)
+ * @par Example:
+ * @code
+ * local t = thread.new([[
+ *     local args = thread.getargs()
+ *     network.download(args[1], args[2])
+ * ]])
+ * t:start("https://example.com/file.zip", "ux0:data/file.zip")
+ * @endcode
+*/
+table threadꓸgetargs() {}
+/**
+ * Checks if a thread is still running
+ *
+ * Method form: `t:running()`
+ * @param thread The thread
+ * @return `true` from threadꓸstart() until the thread's code has finished
+*/
+boolean threadꓸrunning(thread thread) {}
+/**
+ * Gets the error that stopped a thread, if any. Errors in a thread don't stop your main code, so check this
+ * after the thread has finished.
+ *
+ * Method form: `t:error()`
+ * @param thread The thread
+ * @return The error message, or `nil` if the thread finished without errors (or hasn't finished yet)
+*/
+string threadꓸerror(thread thread) {}
 /**
  * Waits until a thread has finished. The code calling this stops until then.
  *
@@ -51,11 +110,12 @@ nil threadꓸwait(thread thread) {}
 */
 nil threadꓸwaitcb(thread thread) {}
 /**
- * Ends the thread that calls it. Call it from inside a thread function to stop it early.
+ * Frees a thread that has finished. Threads are also freed automatically when they're no longer used,
+ * so you only need this to free one early.
+ *
+ * Method form: `t:delete()`
+ * @param thread The thread
+ * @warning Only delete a thread after it has finished (threadꓸrunning() returns `false`).
 */
-nil threadꓸexit() {}
-/**
- * Ends the thread that calls it and frees its resources. Call it from inside a thread function to stop it early.
-*/
-nil threadꓸexitdelete() {}
+nil threadꓸdelete(thread thread) {}
 /** @} */

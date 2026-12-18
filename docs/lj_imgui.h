@@ -114,6 +114,27 @@ nil imguiꓸrenderterm() {}
  * Shows the ImGui metrics/debug window, with information about the windows and how fast they draw
 */
 nil imguiꓸmetrics() {}
+/**
+ * Shows ImGui's demo window, which shows off every widget. Useful to see what ImGui can do.
+*/
+nil imguiꓸdemo() {}
+/**
+ * Shows ImGui's "About" window (version and credits)
+*/
+nil imguiꓸabout() {}
+/**
+ * Shows ImGui's user guide (how to use the widgets)
+*/
+nil imguiꓸuserguide() {}
+/**
+ * Shows ImGui's style editor, for trying out colors, sizes and roundings of the widgets
+*/
+nil imguiꓸstyleeditor() {}
+/**
+ * Shows a combo box for switching between the built-in themes (dark, light and classic)
+ * @param label Text shown next to the combo box
+*/
+nil imguiꓸstylesel(string label) {}
 /** @} */
 
 /** @name Windows
@@ -300,6 +321,51 @@ number imguiꓸlistbox(string label, number selected, table items) {}
  * @param height Height in pixels, 0 for automatic *(optional, default: 0)*
 */
 nil imguiꓸprogressbar(number percent, number width, number height) {}
+/**
+ * Shows a slider for picking a number
+ * @param label Text shown next to the slider
+ * @param min Smallest value
+ * @param max Biggest value
+ * @param value Current value *(optional, default: 0)*
+ * @return The new value. Keep it in a variable and pass it back the next frame.
+ * @par Example:
+ * @code
+ * volume = imgui.slider("Volume", 0, 100, volume)
+ * @endcode
+*/
+number imguiꓸslider(string label, number min, number max, number value) {}
+/**
+ * Shows a color box with an edit field and a button that opens a color picker
+ * @param label Text shown next to it
+ * @param color Current color
+ * @param alpha `true` to also edit the alpha *(optional, default: false)*
+ * @param flags Color edit flags, added together *(optional, default: ImGuiColorEditFlags_None)*
+ * @return The new color. Keep it in a variable and pass it back the next frame.
+ * @par Example:
+ * @code
+ * bgcolor = imgui.coloredit("Background", bgcolor)
+ * @endcode
+*/
+color imguiꓸcoloredit(string label, color color, boolean alpha, ImGuiColorEditFlags flags) {}
+/**
+ * Shows a full color picker (a color square and a hue bar)
+ * @param label Text shown next to it
+ * @param color Current color
+ * @param alpha `true` to also edit the alpha *(optional, default: false)*
+ * @param flags Color edit flags, added together *(optional, default: ImGuiColorEditFlags_None)*
+ * @return The new color. Keep it in a variable and pass it back the next frame.
+*/
+color imguiꓸcolorpicker(string label, color color, boolean alpha, ImGuiColorEditFlags flags) {}
+/**
+ * Shows a button filled with a color
+ * @param color The color
+ * @param description Text for the button's tooltip *(optional, default: empty)*
+ * @param flags Color edit flags, added together *(optional, default: ImGuiColorEditFlags_None)*
+ * @param width Width of the button *(optional, default: automatic; give both width and height or neither)*
+ * @param height Height of the button *(optional)*
+ * @return `true` on the frame the button is pressed
+*/
+boolean imguiꓸcolorbutton(color color, string description, ImGuiColorEditFlags flags, number width, number height) {}
 /** @} */
 
 /** @name Layout & style
@@ -364,6 +430,34 @@ ImGuiWindowFlags ImGuiWindowFlags_Tooltip; ///< Used internally by ImGui, don't 
 ImGuiWindowFlags ImGuiWindowFlags_Popup; ///< Used internally by ImGui, don't use
 ImGuiWindowFlags ImGuiWindowFlags_Modal; ///< Used internally by ImGui, don't use
 ImGuiWindowFlags ImGuiWindowFlags_ChildMenu; ///< Used internally by ImGui, don't use
+/** @} */
+/** @name Color edit flags
+ * Used with imguiꓸcoloredit(), imguiꓸcolorpicker() and imguiꓸcolorbutton(). Add them together to combine them.
+ * @{ */
+ImGuiColorEditFlags ImGuiColorEditFlags_None; ///< Default
+ImGuiColorEditFlags ImGuiColorEditFlags_NoAlpha; ///< Ignore the alpha
+ImGuiColorEditFlags ImGuiColorEditFlags_NoPicker; ///< Don't open a picker when the color box is pressed
+ImGuiColorEditFlags ImGuiColorEditFlags_NoOptions; ///< No options menu when holding the inputs or the preview
+ImGuiColorEditFlags ImGuiColorEditFlags_NoSmallPreview; ///< No color box next to the inputs
+ImGuiColorEditFlags ImGuiColorEditFlags_NoInputs; ///< No number/hex inputs, only the color box
+ImGuiColorEditFlags ImGuiColorEditFlags_NoTooltip; ///< No tooltip when hovering the preview
+ImGuiColorEditFlags ImGuiColorEditFlags_NoLabel; ///< Don't show the label
+ImGuiColorEditFlags ImGuiColorEditFlags_NoSidePreview; ///< No large preview next to the picker
+ImGuiColorEditFlags ImGuiColorEditFlags_NoDragDrop; ///< Can't drag the color somewhere else
+ImGuiColorEditFlags ImGuiColorEditFlags_NoBorder; ///< No border around the color button
+ImGuiColorEditFlags ImGuiColorEditFlags_AlphaBar; ///< Show an alpha bar in the picker
+ImGuiColorEditFlags ImGuiColorEditFlags_AlphaPreview; ///< Show transparent colors over a checkerboard
+ImGuiColorEditFlags ImGuiColorEditFlags_AlphaPreviewHalf; ///< Show half opaque, half checkerboard
+ImGuiColorEditFlags ImGuiColorEditFlags_HDR; ///< Allow values above 1.0 (not useful with LifeLua's 0-255 colors)
+ImGuiColorEditFlags ImGuiColorEditFlags_DisplayRGB; ///< Show the values as RGB
+ImGuiColorEditFlags ImGuiColorEditFlags_DisplayHSV; ///< Show the values as HSV
+ImGuiColorEditFlags ImGuiColorEditFlags_DisplayHex; ///< Show the value as hexadecimal
+ImGuiColorEditFlags ImGuiColorEditFlags_Uint8; ///< Show values as 0-255
+ImGuiColorEditFlags ImGuiColorEditFlags_Float; ///< Show values as 0.0-1.0
+ImGuiColorEditFlags ImGuiColorEditFlags_PickerHueBar; ///< Picker with a hue bar
+ImGuiColorEditFlags ImGuiColorEditFlags_PickerHueWheel; ///< Picker with a hue wheel
+ImGuiColorEditFlags ImGuiColorEditFlags_InputRGB; ///< Edit the values as RGB
+ImGuiColorEditFlags ImGuiColorEditFlags_InputHSV; ///< Edit the values as HSV
 /** @} */
 /** @name Conditions
  * Used with imguiꓸnextwindowposition() and imguiꓸnextwindowsize()

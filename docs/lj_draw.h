@@ -363,6 +363,24 @@ color colorꓸblend(color color1, color color2) {}
 */
 color colorꓸmix(color color1, color color2, number p1, number p2) {}
 /**
+ * Inverts a color (like a photo negative): every channel becomes 255 minus its value.
+ *
+ * Also available as a method: `c:invert()`
+ * @param color The color
+ * @return The new color
+ * @note The alpha is inverted too, so a fully opaque color becomes fully transparent.
+ * Use `c:invert():a(c:a())` to keep the original alpha.
+*/
+color colorꓸinvert(color color) {}
+/**
+ * Turns a color into the matching shade of gray (the alpha stays the same)
+ *
+ * Also available as a method: `c:grayscale()`
+ * @param color The color
+ * @return The new color
+*/
+color colorꓸgrayscale(color color) {}
+/**
  * Converts a number to a color.
  * The number is read in `0xAABBGGRR` order: alpha, blue, green, red (the reverse of the usual HTML order).
  *
@@ -458,7 +476,7 @@ number qrcodegen_VERSION_MAX; ///< Biggest QR code version (40)
 /** @} */
 /**
  * Loads an image file.
- * Supported formats: .PNG, .JPG/.JPEG, .BMP, .TGA, .PSD, .HDR, .PIC, .PPM/.PGM and .SVG.
+ * Supported formats: .PNG, .JPG/.JPEG, .BMP, .DDS, .TGA, .PSD, .HDR, .PIC, .PPM/.PGM and .SVG.
  * @param path Path to the image (e.g. `"app0:bg.png"`)
  * @return The image, or `nil` if the file doesn't exist or its format isn't supported
  * @par Example:
@@ -468,6 +486,20 @@ number qrcodegen_VERSION_MAX; ///< Biggest QR code version (40)
  * @endcode
 */
 image imageꓸload(string path) {}
+/**
+ * Loads an image from data in memory, e.g. a downloaded file or one read with Lua's `io` functions
+ * @param data The file's contents
+ * @param format The format of the data: `"png"`, `"jpg"` (or `"jpeg"`), `"bmp"` or `"dds"` *(optional, default: `"png"`)*
+ * @return The image
+ * @warning If the data can't be decoded you still get an image back, but an empty one that can't be used.
+ * Only pass data you know is a valid image of the given format.
+ * @par Example:
+ * @code
+ * local png = network.get("https://example.com/icon.png")
+ * local icon = image.loadbuffer(png, "png")
+ * @endcode
+*/
+image imageꓸloadbuffer(string data, string format) {}
 /**
  * Creates a new, empty image
  * @param width Width in pixels
@@ -627,6 +659,73 @@ nil imageꓸgrayscale(image image) {}
  * @param image The image
 */
 nil imageꓸinvert(image image) {}
+/**
+ * Fills a whole image with one color. This changes the image itself.
+ *
+ * Method form: `img:fill(color)`
+ * @param image The image
+ * @param color The color
+*/
+nil imageꓸfill(image image, color color) {}
+/**
+ * Makes a copy of an image. Changing one afterwards doesn't change the other.
+ *
+ * Method form: `img:copy()`
+ * @param image The image
+ * @return The new image
+*/
+image imageꓸcopy(image image) {}
+/**
+ * Makes a new image from a rectangle of an image. The original image isn't changed.
+ *
+ * Method form: `img:crop(x, y, width, height)`
+ * @param image The image
+ * @param x X of the rectangle's top-left corner
+ * @param y Y of the rectangle's top-left corner
+ * @param width Width of the rectangle (at most the image's width - 1)
+ * @param height Height of the rectangle (at most the image's height - 1)
+ * @return The new image
+ * @warning The rectangle must fit inside the image: x + width and y + height must not go past its edges.
+*/
+image imageꓸcrop(image image, number x, number y, number width, number height) {}
+/**
+ * Makes a resized copy of an image. The original image isn't changed.
+ * Pixels are picked without smoothing (nearest neighbor), so pixel art stays sharp.
+ *
+ * Method form: `img:resize(width, height)`
+ * @param image The image
+ * @param width New width
+ * @param height New height
+ * @return The new image
+ * @par Example:
+ * @code
+ * local thumb = photo:resize(photo:width() / 4, photo:height() / 4)
+ * @endcode
+*/
+image imageꓸresize(image image, number width, number height) {}
+/**
+ * Gets direct access to an image's pixels, for fast processing with LuaJIT's `ffi` library
+ *
+ * Method form: `img:data()`
+ * @param image The image
+ * @return 2 values: a pointer (light userdata) to the first pixel, and the stride: the number of pixels in one
+ * row of memory, which can be a bit more than the image's width
+ * @note Each pixel is a 32-bit number in `0xAABBGGRR` order, like colors given as numbers.
+ * The pointer is only valid while the image exists.
+ * @par Example:
+ * @code
+ * local ffi = require("ffi")
+ * local ptr, stride = img:data()
+ * local pixels = ffi.cast("uint32_t *", ptr)
+ * for y = 0, img:height() - 1 do
+ *     for x = 0, img:width() - 1 do
+ *         local i = y * stride + x
+ *         pixels[i] = bit.bor(bit.band(pixels[i], 0xFF000000), 0x0000FF) -- make every pixel red, keep the alpha
+ *     end
+ * end
+ * @endcode
+*/
+lightuserdata imageꓸdata(image image) {}
 /**
  * Sets how an image is smoothed when it's drawn scaled
  *

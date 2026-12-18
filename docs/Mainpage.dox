@@ -74,12 +74,22 @@ nil image.display(image image, number x, number y, color tint)
 | @ref imgui "imgui" | Windows, menus, buttons and other UI widgets |
 | @ref timer "timer" | Measuring time |
 | @ref os "os" | System dialogs (keyboard, messages), apps, battery, power, system info |
+| @ref ime "ime" | The system keyboard while your app keeps running |
+| @ref clipboard "clipboard" | The system clipboard |
+| @ref trophy "trophy" | Trophies for your app |
 | @ref io "io" | Files, folders (copying, deleting), archives, hashes |
 | @ref network "network" | Wi-Fi, downloads, FTP server |
+| @ref socket "socket" | Sending and receiving data over TCP and UDP |
 | @ref json "json" / @ref toml "toml" | Reading and writing JSON, reading TOML |
 | @ref sqlite3 "sqlite3" | SQLite databases |
 | @ref thread "thread" | Running code at the same time as your main loop |
+| @ref atomic "atomic" | Numbers and booleans shared between threads |
 | @ref string "string" / @ref table "table" / @ref math "math" | Extra functions added to Lua's standard libraries |
+
+LifeLua uses a current LuaJIT 2.1, so besides normal Lua 5.1 code it also understands the
+[syntax extensions LuaJIT backported from 3.0](https://luajit.org/extensions.html#lj30_bp_syntax):
+compound assignment (`x += 1`, `s ..= "!"`), bitwise operators (`&`, `|`, `~`, `<<`, `>>`), `!=`, `&&`, `||`, `!`,
+`continue`, `const`, `?.`, `??` and more. Scripts that use them won't run on older LifeLua versions.
 
 All of the standard Lua 5.1 libraries are available too (`string`, `table`, `math`, `io`, `os`, ...),
 plus LuaJIT's `bit`, `ffi` and `jit` libraries. They are documented in the [Lua 5.1 manual](https://www.lua.org/manual/5.1/manual.html)
@@ -97,7 +107,9 @@ Besides Lua's own types, LifeLua functions use these objects:
 | `font` | fontꓸload() | A font for drawꓸtext() |
 | `audio` | audioꓸload() | A sound or a song |
 | `timer` | timerꓸnew() | A stopwatch |
-| `thread` | threadꓸnew() | A function running at the same time as the main code |
+| `thread` | threadꓸnew() | Lua code running at the same time as the main code |
+| `atomic` | atomicꓸnew(), atomicꓸfind() | A number or boolean shared between threads |
+| `socket` | socketꓸconnect(), socketꓸhost(), socketꓸaccept() | A network connection |
 | `sqlite3` | sqlite3ꓸopen() | An open database |
 | `jsonnull` | json.null | JSON's `null` value |
 
@@ -115,6 +127,7 @@ To show progress or keep drawing during that time, define a **global function** 
 | `LifeLuaDeleting` | ioꓸdelete() | path, is a folder, number |
 | `LifeLuaCopying` | ioꓸcopy() | source path, destination path, copied bytes, file size, number |
 | `LifeLuaIMEDialog`, `LifeLuaMessageDialog`, ... | The @ref os "os" dialogs | none (see the list in @ref os "os") |
+| `LifeLuaTrophySetupDialog` | trophyꓸinit() | none |
 
 ## Tips ##
 

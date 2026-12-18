@@ -112,7 +112,7 @@ number audioꓸelapsed(audio audio) {}
  *
  * Method form: `snd:id3v1()`
  * @param audio The audio (.MP3 only)
- * @return `nil` if there is no ID3v1 tag, otherwise a table with these string fields:
+ * @return `nil` if there is no ID3v1 tag, otherwise a table with these string fields (a field is missing if the tag doesn't have it):
  * * `title`
  * * `artist`
  * * `album`
@@ -127,14 +127,14 @@ table audioꓸid3v1(audio audio) {}
  *
  * Method form: `snd:id3v2()`
  * @param audio The audio (.MP3 only)
- * @return `nil` if there is no ID3v2 tag, otherwise a table with these fields:
+ * @return `nil` if there is no ID3v2 tag, otherwise a table with these fields (a field is missing if the tag doesn't have it):
  * * **string** `title`
  * * **string** `artist`
  * * **string** `album`
  * * **string** `comment`
  * * **string** `year`
  * * **string** `genre`
- * * **image** `cover`: The album cover (.JPG or .PNG), if there is one
+ * * **image** `cover`: The album cover (.JPG or .PNG). If the tag has several pictures, the front cover is used.
 */
 table audioꓸid3v2(audio audio) {}
 /**
@@ -142,7 +142,7 @@ table audioꓸid3v2(audio audio) {}
  *
  * Method form: `snd:comment()`
  * @param audio The audio (.OGG only)
- * @return `nil` if it isn't an .OGG file, otherwise a table with these string fields:
+ * @return `nil` if it isn't an .OGG file, otherwise a table with these string fields (a field is missing if the file doesn't have it):
  * * `title`
  * * `album`
  * * `artist`
@@ -156,7 +156,7 @@ table audioꓸcomment(audio audio) {}
  *
  * Method form: `snd:tags()`
  * @param audio The audio (.OPUS only)
- * @return `nil` if it isn't an .OPUS file, otherwise a table with these fields:
+ * @return `nil` if it isn't an .OPUS file, otherwise a table with these fields (a field is missing if the file doesn't have it):
  * * **string** `title`
  * * **string** `album`
  * * **string** `artist`
@@ -166,4 +166,27 @@ table audioꓸcomment(audio audio) {}
  * * **image** `image`: The front cover, if there is one
 */
 table audioꓸtags(audio audio) {}
+/**
+ * Gets information about a tracker module (.MOD, .XM, .IT, .S3M, ...)
+ *
+ * Method form: `snd:trackerinfo()`
+ * @param audio The audio (tracker modules only)
+ * @return `nil` if it isn't a tracker module, otherwise a table with these fields:
+ * * **string** `title`: The module's name
+ * * **string** `format`: The module format, often with the tracker it was made with
+ * * **string** `comment`: The module's comment, if it has one
+ * * **number** `patterns`: Number of patterns
+ * * **number** `tracks`: Number of tracks
+ * * **number** `tracksperpattern`: Number of channels (tracks played at the same time)
+ * * **number** `instruments`: Number of instruments
+ * * **number** `samples`: Number of samples
+ * * **number** `speed`: Initial speed
+ * * **number** `bpm`: Initial tempo, in beats per minute
+ * * **number** `length`: Length of the song, in patterns
+ * * **number** `restartpos`: Position the song restarts from when it loops
+ * * **number** `volume`: Global volume
+ * * **number** `vol_base`: The volume scale used by the format
+ * * **number** `nsequences`: Number of sequences (separate songs) in the module
+*/
+table audioꓸtrackerinfo(audio audio) {}
 /** @} */

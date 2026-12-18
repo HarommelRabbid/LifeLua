@@ -9,6 +9,12 @@
  * * `app0:` is your app's own folder, where `main.lua` is
  * * `ux0:data/` is the usual place to save your app's files
  * * `ux0:`, `ur0:`, `uma0:`, `imc0:`, ... are the memory card and other storage
+ * * `photo0:`, `music0:` and `video0:` are the folders of the Photos, Music and Videos apps
+ * * `cache0:` is a cache folder just for your app, for temporary files that are fine to lose
+ *
+ * @note `cache0:` only exists if your app's title ID has the form of 4 capital letters and 5 digits (e.g. `ABCD12345`).
+ * With any other title ID, including LifeLua's own `LIFELUAJT`, the system doesn't create it and paths starting
+ * with `cache0:` fail. Use a folder in `ux0:data/` for temporary files in that case.
  *
  * @code
  * if not io.exists("ux0:data/myapp") then
@@ -224,4 +230,28 @@ string ioꓸsha1(string text) {}
  * @return The hash as uppercase hexadecimal text
 */
 string ioꓸsha256(string text) {}
+/**
+ * Calculates the SHA-512 hash of a text
+ * @param text The text (any data works, it doesn't need to be readable text)
+ * @return The hash as uppercase hexadecimal text (128 characters)
+*/
+string ioꓸsha512(string text) {}
+/**
+ * Encodes data as Base64 text, e.g. to put binary data into JSON or a URL
+ * @param data The data to encode (any bytes)
+ * @param url_safe `true` to use the URL-safe alphabet (`-` and `_` instead of `+` and `/`, and no `=` padding at the end) *(optional, default: false)*
+ * @return The Base64 text
+ * @par Example:
+ * @code
+ * print(io.base64encode("hello")) -- aGVsbG8=
+ * @endcode
+*/
+string ioꓸbase64encode(string data, boolean url_safe) {}
+/**
+ * Decodes Base64 text back into the original data
+ * @param text The Base64 text. Both the standard and the URL-safe alphabet work, the `=` padding is optional,
+ * and spaces or line breaks are ignored.
+ * @return The decoded data, or `nil` if the text isn't valid Base64
+*/
+string ioꓸbase64decode(string text) {}
 /** @} */

@@ -39,8 +39,9 @@
  * @{ */
 /**
  * Shows the system keyboard and waits for the user to type something.
+ * The text can use any language the keyboard offers (accents, Japanese, emoji, ...); it's returned as UTF-8.
  *
- * osꓸime() is the same function under another name.
+ * To show the keyboard without stopping your main loop, use the @ref ime "ime" library instead.
  * @param title Title shown above the text box
  * @param default_text Text already in the text box *(optional, default: empty)*
  * @param type One of the keyboard type constants *(optional, default: SCE_IME_TYPE_DEFAULT)*
@@ -56,23 +57,6 @@
  * @endcode
 */
 string osꓸkeyboard(string title, string default_text, SceUInt32 type, SceUInt32 mode, SceUInt32 option, SceUInt32 dialog_mode, SceUInt32 enter_label, number length) {}
-/**
- * Same as osꓸkeyboard()
- * @param title Title shown above the text box
- * @param default_text Text already in the text box *(optional)*
- * @param type One of the keyboard type constants *(optional)*
- * @param mode One of the text box mode constants *(optional)*
- * @param option Keyboard option constants, added together *(optional)*
- * @param dialog_mode One of the dialog mode constants *(optional)*
- * @param enter_label One of the enter label constants *(optional)*
- * @param length Maximum number of characters *(optional)*
- * @return The typed text, or `nil` if the user canceled
-*/
-string osꓸime(string title, string default_text, SceUInt32 type, SceUInt32 mode, SceUInt32 option, SceUInt32 dialog_mode, SceUInt32 enter_label, number length) {}
-/**
- * Closes the keyboard (the typed text is kept)
-*/
-nil osꓸcloseime() {}
 /**
  * Aborts the keyboard dialog
 */
@@ -177,8 +161,9 @@ nil osꓸabortimportvideo() {}
 /**
  * Opens a photo in the system's photo viewer
  * @param path Path of the photo
+ * @param view_only `true` to only show the photo, without the viewer's options (like deleting it) *(optional, default: false)*
 */
-nil osꓸphotoreview(string path) {}
+nil osꓸphotoreview(string path, boolean view_only) {}
 /**
  * Aborts the photo review dialog
 */
@@ -194,7 +179,7 @@ image osꓸcameraimport() {}
 nil osꓸabortcameraimport() {}
 /**
  * Shows a notification (the kind that slides in from the top of the screen)
- * @param text The notification text
+ * @param text The notification text (UTF-8, so any language works)
 */
 nil osꓸnotification(string text) {}
 /** @} */
@@ -234,12 +219,6 @@ nil osꓸinstalldir(string path, boolean has_headbin) {}
  * @param has_headbin `true` if the .VPK already has a `sce_sys/package/head.bin` *(optional, default: false)*
 */
 nil osꓸinstallvpk(string path, boolean has_headbin) {}
-/**
- * Gets the title IDs of the apps that are running
- * @param max Maximum number of apps to list *(optional, default: 100)*
- * @return A list of title IDs
-*/
-table osꓸrunningapps(number max) {}
 /**
  * Closes a running app
  * @param titleid The app's title ID
@@ -674,7 +653,7 @@ SceAppMgrInfoBarTransparency SCE_APPMGR_INFOBAR_TRANSPARENCY_OPAQUE; ///< Solid 
 SceAppMgrInfoBarTransparency SCE_APPMGR_INFOBAR_TRANSPARENCY_TRANSLUCENT; ///< See-through info bar
 /** @} */
 /** @name Keyboard types
- * Used in the `type` parameter of osꓸkeyboard()
+ * Used in the `type` parameter of osꓸkeyboard() and imeꓸopen()
  * @{ */
 SceUInt32 SCE_IME_TYPE_DEFAULT; ///< Normal keyboard
 SceUInt32 SCE_IME_TYPE_BASIC_LATIN; ///< Basic latin letters only
@@ -691,7 +670,7 @@ SceUInt32 SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD; ///< Hides the typed text, for p
 SceUInt32 SCE_IME_DIALOG_TEXTBOX_MODE_WITH_CLEAR; ///< Text box with a clear button
 /** @} */
 /** @name Keyboard options
- * Used in the `option` parameter of osꓸkeyboard(). They can be added together.
+ * Used in the `option` parameter of osꓸkeyboard() and imeꓸopen(). They can be added together.
  * @{ */
 SceUInt32 SCE_IME_OPTION_MULTILINE; ///< Allow several lines of text
 SceUInt32 SCE_IME_OPTION_NO_AUTO_CAPITALIZATION; ///< Don't capitalize the first letter automatically
@@ -704,7 +683,7 @@ SceUInt32 SCE_IME_DIALOG_DIALOG_MODE_DEFAULT; ///< Normal dialog
 SceUInt32 SCE_IME_DIALOG_DIALOG_MODE_WITH_CANCEL; ///< Dialog with a cancel button
 /** @} */
 /** @name Keyboard enter labels
- * Used in the `enter_label` parameter of osꓸkeyboard()
+ * Used in the `enter_label` parameter of osꓸkeyboard() and imeꓸopen()
  * @{ */
 SceUInt32 SCE_IME_ENTER_LABEL_DEFAULT; ///< "Enter"
 SceUInt32 SCE_IME_ENTER_LABEL_SEND; ///< "Send"

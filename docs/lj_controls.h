@@ -85,24 +85,17 @@ boolean controlsꓸreleased(SceCtrlButtons button) {}
 */
 boolean controlsꓸcheck(SceCtrlButtons button) {}
 /**
- * Gets the position of the left analog stick
- * @return 2 numbers, X and Y, each from -128 to 127 (0 is the center, negative is left/up)
+ * Gets the positions of both analog sticks
+ * @return A table with these fields, each from -128 to 127 (0 is the center, negative is left/up):
+ * * `lx`, `ly`: The left stick
+ * * `rx`, `ry`: The right stick
  * @par Example:
  * @code
- * local lx, ly = controls.leftanalog()
- * if math.abs(lx) > 20 then player_x = player_x + lx / 32 end -- ignore small movements (dead zone)
+ * local sticks = controls.analogsticks()
+ * if math.abs(sticks.lx) > 20 then player_x = player_x + sticks.lx / 32 end -- ignore small movements (dead zone)
  * @endcode
 */
-number controlsꓸleftanalog() {}
-/**
- * Gets the position of the right analog stick
- * @return 2 numbers, X and Y, each from -128 to 127 (0 is the center, negative is left/up)
- * @par Example:
- * @code
- * local rx, ry = controls.rightanalog()
- * @endcode
-*/
-number controlsꓸrightanalog() {}
+table controlsꓸanalogsticks() {}
 /**
  * Gets the accelerometer (tilt) readings
  * @return A table with the fields `x`, `y` and `z`
@@ -158,4 +151,28 @@ nil controlsꓸvibrate(number small, number large, number port) {}
  * @param port Controller port *(optional, default: 1)*
 */
 nil controlsꓸlightbar(number r, number g, number b, number port) {}
+/**
+ * Gets which kind of controller is connected to each port
+ * @return A list of 5 controller type constants (see below), or nothing if the information isn't available.
+ * Item 1 is the system's own controls; items 2 to 5 are controller ports 1 to 4, the ports used by
+ * controlsꓸvibrate() and controlsꓸlightbar().
+ * @par Example:
+ * @code
+ * local ports = controls.info()
+ * if ports and ports[2] == SCE_CTRL_TYPE_DS4 then
+ *     controls.lightbar(0, 0, 255) -- the first controller is a DualShock 4
+ * end
+ * @endcode
+*/
+table controlsꓸinfo() {}
+
+/** @name Controller types
+ * Returned by controlsꓸinfo()
+ * @{ */
+SceCtrlExternalInputMode SCE_CTRL_TYPE_UNPAIRED; ///< Nothing connected
+SceCtrlExternalInputMode SCE_CTRL_TYPE_PHY; ///< The PS Vita's own buttons
+SceCtrlExternalInputMode SCE_CTRL_TYPE_VIRT; ///< Virtual controller (PS TV)
+SceCtrlExternalInputMode SCE_CTRL_TYPE_DS3; ///< DualShock 3
+SceCtrlExternalInputMode SCE_CTRL_TYPE_DS4; ///< DualShock 4
+/** @} */
 /** @} */
