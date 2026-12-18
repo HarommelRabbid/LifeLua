@@ -43,8 +43,8 @@ atomic atomicꓸnew(string name, any value) {}
 /**
  * Gets an atomic created with atomicꓸnew(), e.g. from inside a thread
  * @param name The atomic's name
- * @return The atomic
- * @warning The atomic must exist: create it with atomicꓸnew() **before** starting the thread that looks for it.
+ * @return The atomic, or `nil` if no atomic has that name. Create it with atomicꓸnew() **before** starting the
+ * thread that looks for it, so the thread always finds it.
 */
 atomic atomicꓸfind(string name) {}
 /**
