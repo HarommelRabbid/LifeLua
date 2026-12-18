@@ -405,8 +405,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The atomic </dd></dl>
-<dl class="section warning"><dt>Warning</dt><dd>The atomic must exist: create it with <a class="el" href="#ga5c13233ebc6eaff8b58f387b667ff98d">atomic.new()</a> <b>before</b> starting the thread that looks for it. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The atomic, or <code>nil</code> if no atomic has that name. Create it with <a class="el" href="#ga5c13233ebc6eaff8b58f387b667ff98d">atomic.new()</a> <b>before</b> starting the thread that looks for it, so the thread always finds it. </dd></dl>
 
 </div>
 </div>
