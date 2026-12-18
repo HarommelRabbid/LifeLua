@@ -25,10 +25,11 @@
 #define FRAMEBUFFER_ALIGNMENT 0x40000
 
 SceAvPlayerHandle avplayer;
-vita2d_texture *videobuf = NULL;
+Image *videobuf;
 SceAvPlayerFrameInfo video_frame;
 int videobuf_ref = LUA_NOREF;
 bool video_ready = false;
+static bool have_frame = false;
 
 static int vaudio_thread(SceSize args, void* argp){
 	int ch = sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_BGM, 1024, 48000, SCE_AUDIO_OUT_MODE_STEREO);
@@ -102,7 +103,11 @@ static int lua_videoload(lua_State *L){
 	const char *path = luaL_checkstring(L, 1);
 	bool loop = lua_toboolean(L, 3); // 2nd param is autostart
 
-	videobuf = (vita2d_texture *)malloc(sizeof(*videobuf));
+	videobuf = (Image *)lua_newuserdata(L, sizeof(Image));
+	luaL_getmetatable(L, "image");
+    lua_setmetatable(L, -2);
+	videobuf->tex = calloc(1, sizeof(vita2d_texture));
+	videobuf_ref = luaL_ref(L, LUA_REGISTRYINDEX);
 
     SceAvPlayerInitData init_data;
     memset(&init_data, 0, sizeof(SceAvPlayerInitData));
@@ -140,23 +145,15 @@ static int lua_videoload(lua_State *L){
 
 static int lua_output(lua_State *L){
 	if(!video_ready) return luaL_error(L, "Video isn't initialized");
-	if(sceAvPlayerGetVideoData(avplayer, &video_frame)){
-		sceGxmTextureInitLinear(
-    	    &videobuf->gxm_tex,
-    	    video_frame.pData,
+	if (sceAvPlayerGetVideoData(avplayer, &video_frame)) {
+    	sceGxmTextureInitLinear(&videobuf->tex->gxm_tex, video_frame.pData,
     	    SCE_GXM_TEXTURE_FORMAT_YVU420P2_CSC1,
-    	    video_frame.details.video.width,
-    	    video_frame.details.video.height, 0);
+    	    video_frame.details.video.width, video_frame.details.video.height, 0);
+    	have_frame = true;
 	}
-
-	if(videobuf != NULL){
-		float scale, startX;
-    	scale = 544.0f/(float)video_frame.details.video.height;
-    	startX = -((((float)video_frame.details.video.width*scale)-960.0f)/2);
-		vita2d_texture_set_filters(videobuf, SCE_GXM_TEXTURE_FILTER_LINEAR, SCE_GXM_TEXTURE_FILTER_LINEAR);
-    	vita2d_draw_texture_scale(videobuf, startX, 0, scale, scale);
-	}
-	return 0;
+	if (!have_frame) return lua_pushnil(L), 1;
+	lua_rawgeti(L, LUA_REGISTRYINDEX, videobuf_ref);
+	return 1;
 }
 
 static int lua_stop(lua_State *L){
@@ -201,7 +198,7 @@ static int lua_videoclose(lua_State *L){
 	if(!video_ready) return luaL_error(L, "Video isn't initialized");
 	sceAvPlayerClose(avplayer);
 	vita2d_wait_rendering_done();
-	vita2d_free_texture(videobuf);
+	//vita2d_free_texture(videobuf->tex);
 	video_ready = false;
 	return 0;
 }
