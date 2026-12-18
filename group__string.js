@@ -1,6 +1,25 @@
 var group__string =
 [
-    [ "string.endswith", "group__string.html#ga7243eadeb8e61423af4532d84057625e", null ],
-    [ "string.split", "group__string.html#ga65f272aca55531cde1b5a9a3ab729071", null ],
-    [ "string.startswith", "group__string.html#ga789dc533a34288ab99d54f45b9243524", null ]
+    [ "string.endswith", "group__string.html#ga21d258e0cfaaf81f160494a9abcc1a59", null ],
+    [ "string.ensureend", "group__string.html#gaf97768d2fb6e4189f94ef215ce9e816e", null ],
+    [ "string.ensurestart", "group__string.html#ga299d3e5c8659bcfec4659e4e3ebe8fd3", null ],
+    [ "string.esc", "group__string.html#ga9b6fa81cdf4f1664dc8a9a79c036f791", null ],
+    [ "string.escpattern", "group__string.html#gab0ffd15bbc600e5dddefc485d5a83971", null ],
+    [ "string.escregex", "group__string.html#ga902cc23dcd74700298d91bab1ad804f4", null ],
+    [ "string.isblank", "group__string.html#gaf3183ca7f2ce2750b74bf53f8350987e", null ],
+    [ "string.isempty", "group__string.html#ga7b40a7c967013b1ed42360a2d417114c", null ],
+    [ "string.iter", "group__string.html#ga7acf008501c14dbb841f9416b4c7d074", null ],
+    [ "string.padend", "group__string.html#ga302eab86405d9c727b7cc819593c70d4", null ],
+    [ "string.padstart", "group__string.html#ga5fb1f577ab8265cdf1222f7a9c1f6f48", null ],
+    [ "string.split", "group__string.html#ga44bc27b6f76bd09735022b7325416beb", null ],
+    [ "string.startswith", "group__string.html#ga4b97e8f05ab617be14a87e891dc569ab", null ],
+    [ "string.tobool", "group__string.html#ga9edaaff858afe66b2407e6bf4c129d36", null ],
+    [ "string.totable", "group__string.html#ga4a0052508dcfd986d60dbc048370e6f1", null ],
+    [ "string.trim", "group__string.html#gabf8efb9e7c30ce7c51d9cd6b5a648e74", null ],
+    [ "string.trimend", "group__string.html#gaa99a8b1011c2acab43af591c7796b7ba", null ],
+    [ "string.trimstart", "group__string.html#ga701a457f1c5c8826ea042d6572b9481c", null ],
+    [ "string.truncate", "group__string.html#ga4506cabc19a87b5a52defd10f868c471", null ],
+    [ "string.unesc", "group__string.html#ga8f54c723339984da175ad4def369d5dd", null ],
+    [ "string.unescpattern", "group__string.html#ga93c377756b49e9909c11976678561afc", null ],
+    [ "string.unescregex", "group__string.html#ga46cb40dba87986527fd7d440b187b348", null ]
 ];

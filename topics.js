@@ -15,6 +15,7 @@ var topics =
     [ "json", "group__json.html", "group__json" ],
     [ "toml", "group__toml.html", "group__toml" ],
     [ "math", "group__math.html", "group__math" ],
+    [ "msgpack", "group__msgpack.html", "group__msgpack" ],
     [ "network", "group__network.html", "group__network" ],
     [ "os", "group__os.html", "group__os" ],
     [ "socket", "group__socket.html", "group__socket" ],
@@ -24,5 +25,6 @@ var topics =
     [ "thread", "group__thread.html", "group__thread" ],
     [ "timer", "group__timer.html", "group__timer" ],
     [ "trophy", "group__trophy.html", "group__trophy" ],
+    [ "utf8", "group__utf8.html", "group__utf8" ],
     [ "video", "group__video.html", "group__video" ]
 ];

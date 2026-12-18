@@ -108,7 +108,7 @@ $(function(){initNavTree('group__os.html',''); initResizable(true); });
 <a href="#details">More...</a></p>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <p>These functions are added to Lua's standard <code>os</code> library, so <code>os.time()</code>, <code>os.date()</code>, <code>os.clock()</code>, etc. still work like in normal Lua (see the <a href="https://www.lua.org/manual/5.1/manual.html#5.8">Lua manual</a>).</p>
-<h2><a class="anchor" id="autotoc_md0"></a>
+<h2><a class="anchor" id="autotoc_md1"></a>
 System dialogs</h2>
 <p>The dialog functions (<a class="el" href="#ga7c5b4ec1e62554a80ccb8f2ffa719659">os.keyboard()</a>, <a class="el" href="#ga86f117487af37ec83af31f1f9bc2fc7a">os.message()</a>, <a class="el" href="#ga15a10be97d2f9aed00340b5196b981aa">os.importphoto()</a>, ...) show one of the PS Vita's own dialogs and <b>wait until it's closed</b>, then return the result. While a dialog is open your main loop doesn't run, so the screen behind it is empty. To draw something behind a dialog (or to update it, like a progress bar), define the dialog's callback function. It's called once per frame while that dialog is open:</p>
 <table class="markdownTable">

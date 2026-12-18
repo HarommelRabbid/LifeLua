@@ -109,22 +109,68 @@ $(function(){initNavTree('group__string.html',''); initResizable(true); });
 <p>Extra string functions (extends Lua's string library)  
 <a href="#details">More...</a></p>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<p>These are added to Lua's standard <code>string</code> library, so like the other string functions, they can be called as methods on any string: </p><div class="fragment"><div class="line">local file = <span class="stringliteral">&quot;Picture.PNG&quot;</span></div>
-<div class="line">print(file:endswith(<span class="stringliteral">&quot;.png&quot;</span>))        -- <span class="keyword">false</span></div>
-<div class="line">print(file:endswith(<span class="stringliteral">&quot;.png&quot;</span>, <span class="keyword">true</span>))  -- <span class="keyword">true</span> (ignoring upper/lower <span class="keywordflow">case</span>)</div>
-</div><!-- fragment --> <table class="memberdecls">
+<p>These are added to Lua's standard <code>string</code> library, so like the other string functions, they can be called as methods on any string: </p><div class="fragment"><div class="line">local file = <span class="stringliteral">&quot;  Picture.png  &quot;</span></div>
+<div class="line">print(file:trim():endswith(<span class="stringliteral">&quot;.png&quot;</span>))   -- <span class="keyword">true</span></div>
+</div><!-- fragment --><p>Most of them come from <a href="https://github.com/stein197/lua-string">lua-string by stein197</a>.</p>
+<p>Strings also get two operators:</p><ul>
+<li><code>str[i]</code> gets the character at position <code>i</code>; negative positions count from the end. Out of range gives <code>nil</code>.</li>
+<li><code>str * n</code> repeats a string <code>n</code> times, like <code>str:rep(n)</code>. <div class="fragment"><div class="line">local s = <span class="stringliteral">&quot;Hello&quot;</span></div>
+<div class="line">print(s[1], s[-1])   -- H   o</div>
+<div class="line">print(<span class="stringliteral">&quot;ab&quot;</span> * 3)      -- ababab</div>
+</div><!-- fragment --></li>
+</ul>
+<p>These functions work on bytes, so they're meant for plain ASCII text. For text in other languages, use the <a class="el" href="group__utf8.html">utf8</a> library. </p>
+<table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ga789dc533a34288ab99d54f45b9243524" id="r_ga789dc533a34288ab99d54f45b9243524"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga789dc533a34288ab99d54f45b9243524">string.startswith</a> (string str, string prefix, boolean ignorecase)</td></tr>
-<tr class="separator:ga789dc533a34288ab99d54f45b9243524"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga7243eadeb8e61423af4532d84057625e" id="r_ga7243eadeb8e61423af4532d84057625e"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7243eadeb8e61423af4532d84057625e">string.endswith</a> (string str, string suffix, boolean ignorecase)</td></tr>
-<tr class="separator:ga7243eadeb8e61423af4532d84057625e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga65f272aca55531cde1b5a9a3ab729071" id="r_ga65f272aca55531cde1b5a9a3ab729071"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga65f272aca55531cde1b5a9a3ab729071">string.split</a> (string str, string delimiters)</td></tr>
-<tr class="separator:ga65f272aca55531cde1b5a9a3ab729071"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4b97e8f05ab617be14a87e891dc569ab" id="r_ga4b97e8f05ab617be14a87e891dc569ab"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4b97e8f05ab617be14a87e891dc569ab">string.startswith</a> (string str, string prefix)</td></tr>
+<tr class="separator:ga4b97e8f05ab617be14a87e891dc569ab"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga21d258e0cfaaf81f160494a9abcc1a59" id="r_ga21d258e0cfaaf81f160494a9abcc1a59"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga21d258e0cfaaf81f160494a9abcc1a59">string.endswith</a> (string str, string suffix)</td></tr>
+<tr class="separator:ga21d258e0cfaaf81f160494a9abcc1a59"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga44bc27b6f76bd09735022b7325416beb" id="r_ga44bc27b6f76bd09735022b7325416beb"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga44bc27b6f76bd09735022b7325416beb">string.split</a> (string str, string sep, boolean pattern)</td></tr>
+<tr class="separator:ga44bc27b6f76bd09735022b7325416beb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gabf8efb9e7c30ce7c51d9cd6b5a648e74" id="r_gabf8efb9e7c30ce7c51d9cd6b5a648e74"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gabf8efb9e7c30ce7c51d9cd6b5a648e74">string.trim</a> (string str, string chars)</td></tr>
+<tr class="separator:gabf8efb9e7c30ce7c51d9cd6b5a648e74"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga701a457f1c5c8826ea042d6572b9481c" id="r_ga701a457f1c5c8826ea042d6572b9481c"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga701a457f1c5c8826ea042d6572b9481c">string.trimstart</a> (string str, string chars)</td></tr>
+<tr class="separator:ga701a457f1c5c8826ea042d6572b9481c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa99a8b1011c2acab43af591c7796b7ba" id="r_gaa99a8b1011c2acab43af591c7796b7ba"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa99a8b1011c2acab43af591c7796b7ba">string.trimend</a> (string str, string chars)</td></tr>
+<tr class="separator:gaa99a8b1011c2acab43af591c7796b7ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5fb1f577ab8265cdf1222f7a9c1f6f48" id="r_ga5fb1f577ab8265cdf1222f7a9c1f6f48"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5fb1f577ab8265cdf1222f7a9c1f6f48">string.padstart</a> (string str, number length, string padding)</td></tr>
+<tr class="separator:ga5fb1f577ab8265cdf1222f7a9c1f6f48"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga302eab86405d9c727b7cc819593c70d4" id="r_ga302eab86405d9c727b7cc819593c70d4"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga302eab86405d9c727b7cc819593c70d4">string.padend</a> (string str, number length, string padding)</td></tr>
+<tr class="separator:ga302eab86405d9c727b7cc819593c70d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga299d3e5c8659bcfec4659e4e3ebe8fd3" id="r_ga299d3e5c8659bcfec4659e4e3ebe8fd3"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga299d3e5c8659bcfec4659e4e3ebe8fd3">string.ensurestart</a> (string str, string prefix)</td></tr>
+<tr class="separator:ga299d3e5c8659bcfec4659e4e3ebe8fd3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf97768d2fb6e4189f94ef215ce9e816e" id="r_gaf97768d2fb6e4189f94ef215ce9e816e"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf97768d2fb6e4189f94ef215ce9e816e">string.ensureend</a> (string str, string suffix)</td></tr>
+<tr class="separator:gaf97768d2fb6e4189f94ef215ce9e816e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga9b6fa81cdf4f1664dc8a9a79c036f791" id="r_ga9b6fa81cdf4f1664dc8a9a79c036f791"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9b6fa81cdf4f1664dc8a9a79c036f791">string.esc</a> (string str, string escape_char, table chars)</td></tr>
+<tr class="separator:ga9b6fa81cdf4f1664dc8a9a79c036f791"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8f54c723339984da175ad4def369d5dd" id="r_ga8f54c723339984da175ad4def369d5dd"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8f54c723339984da175ad4def369d5dd">string.unesc</a> (string str, string escape_char)</td></tr>
+<tr class="separator:ga8f54c723339984da175ad4def369d5dd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab0ffd15bbc600e5dddefc485d5a83971" id="r_gab0ffd15bbc600e5dddefc485d5a83971"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab0ffd15bbc600e5dddefc485d5a83971">string.escpattern</a> (string str)</td></tr>
+<tr class="separator:gab0ffd15bbc600e5dddefc485d5a83971"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga93c377756b49e9909c11976678561afc" id="r_ga93c377756b49e9909c11976678561afc"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga93c377756b49e9909c11976678561afc">string.unescpattern</a> (string str)</td></tr>
+<tr class="separator:ga93c377756b49e9909c11976678561afc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga902cc23dcd74700298d91bab1ad804f4" id="r_ga902cc23dcd74700298d91bab1ad804f4"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga902cc23dcd74700298d91bab1ad804f4">string.escregex</a> (string str)</td></tr>
+<tr class="separator:ga902cc23dcd74700298d91bab1ad804f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga46cb40dba87986527fd7d440b187b348" id="r_ga46cb40dba87986527fd7d440b187b348"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga46cb40dba87986527fd7d440b187b348">string.unescregex</a> (string str)</td></tr>
+<tr class="separator:ga46cb40dba87986527fd7d440b187b348"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7acf008501c14dbb841f9416b4c7d074" id="r_ga7acf008501c14dbb841f9416b4c7d074"><td class="memItemLeft" align="right" valign="top">function&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7acf008501c14dbb841f9416b4c7d074">string.iter</a> (string str)</td></tr>
+<tr class="separator:ga7acf008501c14dbb841f9416b4c7d074"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4506cabc19a87b5a52defd10f868c471" id="r_ga4506cabc19a87b5a52defd10f868c471"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4506cabc19a87b5a52defd10f868c471">string.truncate</a> (string str, number length, string suffix)</td></tr>
+<tr class="separator:ga4506cabc19a87b5a52defd10f868c471"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7b40a7c967013b1ed42360a2d417114c" id="r_ga7b40a7c967013b1ed42360a2d417114c"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7b40a7c967013b1ed42360a2d417114c">string.isempty</a> (string str)</td></tr>
+<tr class="separator:ga7b40a7c967013b1ed42360a2d417114c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf3183ca7f2ce2750b74bf53f8350987e" id="r_gaf3183ca7f2ce2750b74bf53f8350987e"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf3183ca7f2ce2750b74bf53f8350987e">string.isblank</a> (string str)</td></tr>
+<tr class="separator:gaf3183ca7f2ce2750b74bf53f8350987e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga9edaaff858afe66b2407e6bf4c129d36" id="r_ga9edaaff858afe66b2407e6bf4c129d36"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9edaaff858afe66b2407e6bf4c129d36">string.tobool</a> (string str)</td></tr>
+<tr class="separator:ga9edaaff858afe66b2407e6bf4c129d36"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4a0052508dcfd986d60dbc048370e6f1" id="r_ga4a0052508dcfd986d60dbc048370e6f1"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4a0052508dcfd986d60dbc048370e6f1">string.totable</a> (string str)</td></tr>
+<tr class="separator:ga4a0052508dcfd986d60dbc048370e6f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
-<a id="ga7243eadeb8e61423af4532d84057625e" name="ga7243eadeb8e61423af4532d84057625e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga7243eadeb8e61423af4532d84057625e">&#9670;&#160;</a></span>string.endswith()</h2>
+<a id="ga21d258e0cfaaf81f160494a9abcc1a59" name="ga21d258e0cfaaf81f160494a9abcc1a59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga21d258e0cfaaf81f160494a9abcc1a59">&#9670;&#160;</a></span>string.endswith()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -137,30 +183,325 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>suffix</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>ignorecase</em></span>&#160;)</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>suffix</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Checks if a string ends with another string</p>
-<p>Method form: <code>str:endswith(suffix, ignorecase)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Checks if a string ends with another string (upper and lower case count as different)</p>
+<p>Method form: <code>str:endswith(suffix)</code> </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">str</td><td>The string to check </td></tr>
     <tr><td class="paramname">suffix</td><td>The end to look for </td></tr>
-    <tr><td class="paramname">ignorecase</td><td><code>true</code> to ignore the difference between upper and lower case <em>(optional, default: false)</em> </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> if <code>str</code> ends with <code>suffix</code> </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line"><span class="keywordflow">if</span> file:lower():endswith(<span class="stringliteral">&quot;.png&quot;</span>) then ... end -- ignore upper/lower case</div>
+</div><!-- fragment --> </dd></dl>
 
 </div>
 </div>
-<a id="ga65f272aca55531cde1b5a9a3ab729071" name="ga65f272aca55531cde1b5a9a3ab729071"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga65f272aca55531cde1b5a9a3ab729071">&#9670;&#160;</a></span>string.split()</h2>
+<a id="gaf97768d2fb6e4189f94ef215ce9e816e" name="gaf97768d2fb6e4189f94ef215ce9e816e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf97768d2fb6e4189f94ef215ce9e816e">&#9670;&#160;</a></span>string.ensureend()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.ensureend </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>suffix</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Makes sure a string ends with a suffix. If the string already ends with the start of the suffix, only the missing part is added.</p>
+<p>Method form: <code>str:ensureend(suffix)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">suffix</td><td>The suffix </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The string, ending with <code>suffix</code> </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local folder = (<span class="stringliteral">&quot;ux0:data/myapp&quot;</span>):ensureend(<span class="stringliteral">&quot;/&quot;</span>)  -- <span class="stringliteral">&quot;ux0:data/myapp/&quot;</span></div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="ga299d3e5c8659bcfec4659e4e3ebe8fd3" name="ga299d3e5c8659bcfec4659e4e3ebe8fd3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga299d3e5c8659bcfec4659e4e3ebe8fd3">&#9670;&#160;</a></span>string.ensurestart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.ensurestart </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>prefix</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Makes sure a string starts with a prefix. If the string already starts with the end of the prefix, only the missing part is added.</p>
+<p>Method form: <code>str:ensurestart(prefix)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">prefix</td><td>The prefix </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The string, starting with <code>prefix</code> </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">print((<span class="stringliteral">&quot;data/file&quot;</span>):ensurestart(<span class="stringliteral">&quot;ux0:&quot;</span>))  -- <span class="stringliteral">&quot;ux0:data/file&quot;</span></div>
+<div class="line">print((<span class="stringliteral">&quot;/path&quot;</span>):ensurestart(<span class="stringliteral">&quot;./&quot;</span>))        -- <span class="stringliteral">&quot;./path&quot;</span> (the <span class="stringliteral">&quot;/&quot;</span> was already there)</div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="ga9b6fa81cdf4f1664dc8a9a79c036f791" name="ga9b6fa81cdf4f1664dc8a9a79c036f791"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9b6fa81cdf4f1664dc8a9a79c036f791">&#9670;&#160;</a></span>string.esc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.esc </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>escape_char</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">table</td>          <td class="paramname"><span class="paramname"><em>chars</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Adds an escape character before certain characters (by default, a backslash before double quotes, single quotes and backslashes)</p>
+<p>Method form: <code>str:esc(escape_char, chars)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">escape_char</td><td>The escape character <em>(optional, default: a backslash)</em> </td></tr>
+    <tr><td class="paramname">chars</td><td>A list of the characters to escape <em>(optional, default: double quote, single quote and backslash)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The escaped string </dd></dl>
+
+</div>
+</div>
+<a id="gab0ffd15bbc600e5dddefc485d5a83971" name="gab0ffd15bbc600e5dddefc485d5a83971"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab0ffd15bbc600e5dddefc485d5a83971">&#9670;&#160;</a></span>string.escpattern()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.escpattern </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Escapes the characters that have a special meaning in Lua patterns (<code>( ) . % + - * ? [ ] ^ $</code>), so the string can be searched for as it is with <code>string.find()</code>, <code>string.gsub()</code>, etc.</p>
+<p>Method form: <code>str:escpattern()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The escaped string </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local name = <span class="stringliteral">&quot;file(1).txt&quot;</span></div>
+<div class="line">text = text:gsub(name:escpattern(), <span class="stringliteral">&quot;file.txt&quot;</span>)</div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="ga902cc23dcd74700298d91bab1ad804f4" name="ga902cc23dcd74700298d91bab1ad804f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga902cc23dcd74700298d91bab1ad804f4">&#9670;&#160;</a></span>string.escregex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.escregex </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Same as <a class="el" href="#gab0ffd15bbc600e5dddefc485d5a83971">string.escpattern()</a>. Kept for compatibility, use <a class="el" href="#gab0ffd15bbc600e5dddefc485d5a83971">string.escpattern()</a> instead. </p><dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000001">Deprecated</a></b></dt><dd></dd></dl>
+
+</div>
+</div>
+<a id="gaf3183ca7f2ce2750b74bf53f8350987e" name="gaf3183ca7f2ce2750b74bf53f8350987e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf3183ca7f2ce2750b74bf53f8350987e">&#9670;&#160;</a></span>string.isblank()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean string.isblank </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Checks if a string is empty or only contains whitespace (spaces, tabs, line breaks)</p>
+<p>Method form: <code>str:isblank()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> if it's blank </dd></dl>
+
+</div>
+</div>
+<a id="ga7b40a7c967013b1ed42360a2d417114c" name="ga7b40a7c967013b1ed42360a2d417114c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7b40a7c967013b1ed42360a2d417114c">&#9670;&#160;</a></span>string.isempty()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean string.isempty </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Checks if a string is empty</p>
+<p>Method form: <code>str:isempty()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> if its length is 0 </dd></dl>
+
+</div>
+</div>
+<a id="ga7acf008501c14dbb841f9416b4c7d074" name="ga7acf008501c14dbb841f9416b4c7d074"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7acf008501c14dbb841f9416b4c7d074">&#9670;&#160;</a></span>string.iter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">function string.iter </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Goes through a string one character (byte) at a time, for use in a <code>for</code> loop</p>
+<p>Method form: <code>str:iter()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>An iterator </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line"><span class="keywordflow">for</span> ch in (<span class="stringliteral">&quot;abc&quot;</span>):iter() do print(ch) end</div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="ga302eab86405d9c727b7cc819593c70d4" name="ga302eab86405d9c727b7cc819593c70d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga302eab86405d9c727b7cc819593c70d4">&#9670;&#160;</a></span>string.padend()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.padend </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>padding</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Adds characters at the end of a string until it's a certain length</p>
+<p>Method form: <code>str:padend(length, padding)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">length</td><td>The length to reach </td></tr>
+    <tr><td class="paramname">padding</td><td>The text to pad with <em>(optional, default: <code>" "</code>)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The padded string, or the string itself if it's already long enough </dd></dl>
+
+</div>
+</div>
+<a id="ga5fb1f577ab8265cdf1222f7a9c1f6f48" name="ga5fb1f577ab8265cdf1222f7a9c1f6f48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5fb1f577ab8265cdf1222f7a9c1f6f48">&#9670;&#160;</a></span>string.padstart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.padstart </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>padding</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Adds characters at the start of a string until it's a certain length</p>
+<p>Method form: <code>str:padstart(length, padding)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">length</td><td>The length to reach </td></tr>
+    <tr><td class="paramname">padding</td><td>The text to pad with <em>(optional, default: <code>" "</code>)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The padded string, or the string itself if it's already long enough </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">print((<span class="stringliteral">&quot;7&quot;</span>):padstart(3, <span class="stringliteral">&quot;0&quot;</span>))     -- <span class="stringliteral">&quot;007&quot;</span></div>
+<div class="line">print(tostring(score):padstart(6)) -- right-aligns a number in 6 characters</div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="ga44bc27b6f76bd09735022b7325416beb" name="ga44bc27b6f76bd09735022b7325416beb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga44bc27b6f76bd09735022b7325416beb">&#9670;&#160;</a></span>string.split()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -173,29 +514,37 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>delimiters</em></span>&#160;)</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>sep</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>pattern</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Splits a string into a list of parts. Every character of <code>delimiters</code> counts as a separator, and empty parts are skipped.</p>
-<p>Method form: <code>str:split(delimiters)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Splits a string into a list of parts</p>
+<p>Method form: <code>str:split(sep, pattern)</code> </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">str</td><td>The string to split </td></tr>
-    <tr><td class="paramname">delimiters</td><td>The separator character(s) <em>(optional, default: <code>" "</code>)</em> </td></tr>
+    <tr><td class="paramname">sep</td><td>The separator. The whole separator text is matched, and empty parts are kept. An empty separator splits the string into single characters. </td></tr>
+    <tr><td class="paramname">pattern</td><td><code>true</code> to treat <code>sep</code> as a Lua pattern <em>(optional, default: false)</em> </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A list of the parts </dd></dl>
 <dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local parts = (<span class="stringliteral">&quot;ux0:data/myapp/save.txt&quot;</span>):split(<span class="stringliteral">&quot;/&quot;</span>)</div>
 <div class="line">-- parts = {<span class="stringliteral">&quot;ux0:data&quot;</span>, <span class="stringliteral">&quot;myapp&quot;</span>, <span class="stringliteral">&quot;save.txt&quot;</span>}</div>
-<div class="line">local words = (<span class="stringliteral">&quot;one, two,three&quot;</span>):split(<span class="stringliteral">&quot;, &quot;</span>)</div>
+<div class="line">local cells = (<span class="stringliteral">&quot;a,,b&quot;</span>):split(<span class="stringliteral">&quot;,&quot;</span>)</div>
+<div class="line">-- cells = {<span class="stringliteral">&quot;a&quot;</span>, <span class="stringliteral">&quot;&quot;</span>, <span class="stringliteral">&quot;b&quot;</span>}</div>
+<div class="line">local words = (<span class="stringliteral">&quot;one  two three&quot;</span>):split(<span class="stringliteral">&quot;%s+&quot;</span>, true)</div>
 <div class="line">-- words = {<span class="stringliteral">&quot;one&quot;</span>, <span class="stringliteral">&quot;two&quot;</span>, <span class="stringliteral">&quot;three&quot;</span>}</div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
 </div>
-<a id="ga789dc533a34288ab99d54f45b9243524" name="ga789dc533a34288ab99d54f45b9243524"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga789dc533a34288ab99d54f45b9243524">&#9670;&#160;</a></span>string.startswith()</h2>
+<a id="ga4b97e8f05ab617be14a87e891dc569ab" name="ga4b97e8f05ab617be14a87e891dc569ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4b97e8f05ab617be14a87e891dc569ab">&#9670;&#160;</a></span>string.startswith()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -208,25 +557,273 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>prefix</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>ignorecase</em></span>&#160;)</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>prefix</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Checks if a string starts with another string</p>
-<p>Method form: <code>str:startswith(prefix, ignorecase)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Checks if a string starts with another string (upper and lower case count as different)</p>
+<p>Method form: <code>str:startswith(prefix)</code> </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">str</td><td>The string to check </td></tr>
     <tr><td class="paramname">prefix</td><td>The start to look for </td></tr>
-    <tr><td class="paramname">ignorecase</td><td><code>true</code> to ignore the difference between upper and lower case <em>(optional, default: false)</em> </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> if <code>str</code> starts with <code>prefix</code> </dd></dl>
+
+</div>
+</div>
+<a id="ga9edaaff858afe66b2407e6bf4c129d36" name="ga9edaaff858afe66b2407e6bf4c129d36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9edaaff858afe66b2407e6bf4c129d36">&#9670;&#160;</a></span>string.tobool()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean string.tobool </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Turns text like <code>"yes"</code> or <code>"off"</code> into a boolean, ignoring upper and lower case. <code>"1"</code>, <code>"true"</code>, <code>"on"</code>, <code>"yes"</code> and <code>"y"</code> give <code>true</code>; <code>"0"</code>, <code>"false"</code>, <code>"off"</code>, <code>"no"</code> and <code>"n"</code> give <code>false</code>.</p>
+<p>Method form: <code>str:tobool()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code>, <code>false</code>, or <code>nil</code> if the text isn't one of those </dd></dl>
+
+</div>
+</div>
+<a id="ga4a0052508dcfd986d60dbc048370e6f1" name="ga4a0052508dcfd986d60dbc048370e6f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4a0052508dcfd986d60dbc048370e6f1">&#9670;&#160;</a></span>string.totable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">table string.totable </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Splits a string into a list of its characters (bytes)</p>
+<p>Method form: <code>str:totable()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A list with one character per item </dd></dl>
+
+</div>
+</div>
+<a id="gabf8efb9e7c30ce7c51d9cd6b5a648e74" name="gabf8efb9e7c30ce7c51d9cd6b5a648e74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gabf8efb9e7c30ce7c51d9cd6b5a648e74">&#9670;&#160;</a></span>string.trim()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.trim </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>chars</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Removes characters (by default spaces, tabs and line breaks) from both ends of a string</p>
+<p>Method form: <code>str:trim(chars)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">chars</td><td>The characters to remove, written like the inside of a Lua pattern set <code>[...]</code> <em>(optional, default: <code>"%s"</code>, whitespace)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The trimmed string </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">print((<span class="stringliteral">&quot;  hello  &quot;</span>):trim())     -- <span class="stringliteral">&quot;hello&quot;</span></div>
+<div class="line">print((<span class="stringliteral">&quot;--title--&quot;</span>):trim(<span class="stringliteral">&quot;-&quot;</span>))  -- <span class="stringliteral">&quot;title&quot;</span></div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="gaa99a8b1011c2acab43af591c7796b7ba" name="gaa99a8b1011c2acab43af591c7796b7ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa99a8b1011c2acab43af591c7796b7ba">&#9670;&#160;</a></span>string.trimend()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.trimend </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>chars</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Removes characters from the end of a string. Works like <a class="el" href="#gabf8efb9e7c30ce7c51d9cd6b5a648e74">string.trim()</a>.</p>
+<p>Method form: <code>str:trimend(chars)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">chars</td><td>The characters to remove <em>(optional, default: <code>"%s"</code>, whitespace)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The trimmed string, and the number of characters removed </dd></dl>
+
+</div>
+</div>
+<a id="ga701a457f1c5c8826ea042d6572b9481c" name="ga701a457f1c5c8826ea042d6572b9481c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga701a457f1c5c8826ea042d6572b9481c">&#9670;&#160;</a></span>string.trimstart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.trimstart </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>chars</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Removes characters from the start of a string. Works like <a class="el" href="#gabf8efb9e7c30ce7c51d9cd6b5a648e74">string.trim()</a>.</p>
+<p>Method form: <code>str:trimstart(chars)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">chars</td><td>The characters to remove <em>(optional, default: <code>"%s"</code>, whitespace)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The trimmed string, and the number of characters removed </dd></dl>
+
+</div>
+</div>
+<a id="ga4506cabc19a87b5a52defd10f868c471" name="ga4506cabc19a87b5a52defd10f868c471"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4506cabc19a87b5a52defd10f868c471">&#9670;&#160;</a></span>string.truncate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.truncate </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>suffix</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shortens a string to a maximum length, optionally ending it with a suffix like <code>"..."</code></p>
+<p>Method form: <code>str:truncate(length, suffix)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">length</td><td>The maximum length (the suffix counts towards it) </td></tr>
+    <tr><td class="paramname">suffix</td><td>Text to put at the end if the string was shortened <em>(optional)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The shortened string </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">print((<span class="stringliteral">&quot;A very long title&quot;</span>):truncate(10, <span class="stringliteral">&quot;...&quot;</span>)) -- <span class="stringliteral">&quot;A very ...&quot;</span></div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="ga8f54c723339984da175ad4def369d5dd" name="ga8f54c723339984da175ad4def369d5dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8f54c723339984da175ad4def369d5dd">&#9670;&#160;</a></span>string.unesc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.unesc </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>escape_char</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Removes escape characters, the opposite of <a class="el" href="#ga9b6fa81cdf4f1664dc8a9a79c036f791">string.esc()</a></p>
+<p>Method form: <code>str:unesc(escape_char)</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+    <tr><td class="paramname">escape_char</td><td>The escape character <em>(optional, default: a backslash)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The unescaped string </dd></dl>
+
+</div>
+</div>
+<a id="ga93c377756b49e9909c11976678561afc" name="ga93c377756b49e9909c11976678561afc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga93c377756b49e9909c11976678561afc">&#9670;&#160;</a></span>string.unescpattern()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.unescpattern </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Removes the <code>%</code> escapes added by <a class="el" href="#gab0ffd15bbc600e5dddefc485d5a83971">string.escpattern()</a></p>
+<p>Method form: <code>str:unescpattern()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">str</td><td>The string </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The unescaped string </dd></dl>
+
+</div>
+</div>
+<a id="ga46cb40dba87986527fd7d440b187b348" name="ga46cb40dba87986527fd7d440b187b348"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga46cb40dba87986527fd7d440b187b348">&#9670;&#160;</a></span>string.unescregex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string string.unescregex </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Same as <a class="el" href="#ga93c377756b49e9909c11976678561afc">string.unescpattern()</a>. Kept for compatibility, use <a class="el" href="#ga93c377756b49e9909c11976678561afc">string.unescpattern()</a> instead. </p><dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000002">Deprecated</a></b></dt><dd></dd></dl>
 
 </div>
 </div>

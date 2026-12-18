@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['callbacks_0',['Callbacks',['../index.html#autotoc_md9',1,'']]],
+  ['callbacks_0',['Callbacks',['../index.html#autotoc_md10',1,'']]],
   ['camera.active_1',['camera.active',['../group__camera.html#ga36c749822d0b5055c6a196f41d870b77',1,'lj_camera.h']]],
   ['camera.antiflicker_2',['camera.antiflicker',['../group__camera.html#ga03eda47e5a0bfa82afeea009b8adb55a',1,'lj_camera.h']]],
   ['camera.backlight_3',['camera.backlight',['../group__camera.html#ga432c17968a7b821b32a0334b86306b4a',1,'lj_camera.h']]],
@@ -21,7 +21,7 @@ var searchData=
   ['camera.whitebalance_18',['camera.whitebalance',['../group__camera.html#ga1048dba092fd21dde4d597bbb149e9ac',1,'lj_camera.h']]],
   ['camera.zoom_19',['camera.zoom',['../group__camera.html#gad4c838dbd1718bb0b4e0fc49146dbb85',1,'lj_camera.h']]],
   ['camera_20',['camera',['../group__camera.html',1,'']]],
-  ['can_20use_21',['What a thread can use',['../group__thread.html#autotoc_md1',1,'']]],
+  ['can_20use_21',['What a thread can use',['../group__thread.html#autotoc_md2',1,'']]],
   ['clipboard.get_22',['clipboard.get',['../group__clipboard.html#gac78d5afe38157923188cabe26572a49f',1,'lj_clipboard.h']]],
   ['clipboard.set_23',['clipboard.set',['../group__clipboard.html#ga10a4c1d4a5edf1d134e922353ce40279',1,'lj_clipboard.h']]],
   ['clipboard_24',['clipboard',['../group__clipboard.html',1,'']]],
@@ -37,7 +37,7 @@ var searchData=
   ['color.r_34',['color.r',['../group__color.html#gade3388c1497a9a3f5b553e22e6b480cd',1,'lj_draw.h']]],
   ['color.sub_35',['color.sub',['../group__color.html#gaeb6e40175ad9d23df71794a5bbafb36b',1,'lj_draw.h']]],
   ['color_36',['color',['../group__color.html',1,'']]],
-  ['compiling_20lifelua_37',['Compiling LifeLua',['../index.html#autotoc_md11',1,'']]],
+  ['compiling_20lifelua_37',['Compiling LifeLua',['../index.html#autotoc_md12',1,'']]],
   ['controls.accelerometer_38',['controls.accelerometer',['../group__controls.html#ga255d4340279b32ce0f63fd518ae578af',1,'lj_controls.h']]],
   ['controls.analogsticks_39',['controls.analogsticks',['../group__controls.html#ga67a34ba8da58e61488d61a7c5a28f5da',1,'lj_controls.h']]],
   ['controls.check_40',['controls.check',['../group__controls.html#ga930bc66fc6e085d685c11630d6d42ff5',1,'lj_controls.h']]],
@@ -47,9 +47,11 @@ var searchData=
   ['controls.info_44',['controls.info',['../group__controls.html#ga82bdb2cc4efcb741d35e7ed3008f38cf',1,'lj_controls.h']]],
   ['controls.lightbar_45',['controls.lightbar',['../group__controls.html#ga9bdb63bd501274161a0ec7f0bb4b5f09',1,'lj_controls.h']]],
   ['controls.pressed_46',['controls.pressed',['../group__controls.html#ga4c6181c17bd456b82f75d8058e4c4722',1,'lj_controls.h']]],
-  ['controls.reartouch_47',['controls.reartouch',['../group__controls.html#gaf550a6334dcb6a38e75557699723b1bd',1,'lj_controls.h']]],
-  ['controls.released_48',['controls.released',['../group__controls.html#ga0bf0dd31e71170ddabce857fa5f0a69e',1,'lj_controls.h']]],
-  ['controls.update_49',['controls.update',['../group__controls.html#ga546599137e47805a4d24b34ebee0360d',1,'lj_controls.h']]],
-  ['controls.vibrate_50',['controls.vibrate',['../group__controls.html#gad466d9e65e606bdd338ca32a722d61eb',1,'lj_controls.h']]],
-  ['controls_51',['controls',['../group__controls.html',1,'']]]
+  ['controls.rapidfireheld_47',['controls.rapidfireheld',['../group__controls.html#gae76328796218e7e81c03cc2e5c7545a0',1,'lj_controls.h']]],
+  ['controls.reartouch_48',['controls.reartouch',['../group__controls.html#gaf550a6334dcb6a38e75557699723b1bd',1,'lj_controls.h']]],
+  ['controls.released_49',['controls.released',['../group__controls.html#ga0bf0dd31e71170ddabce857fa5f0a69e',1,'lj_controls.h']]],
+  ['controls.update_50',['controls.update',['../group__controls.html#ga546599137e47805a4d24b34ebee0360d',1,'lj_controls.h']]],
+  ['controls.vibrate_51',['controls.vibrate',['../group__controls.html#gad466d9e65e606bdd338ca32a722d61eb',1,'lj_controls.h']]],
+  ['controls_52',['controls',['../group__controls.html',1,'']]],
+  ['converted_53',['How values are converted',['../group__msgpack.html#autotoc_md0',1,'']]]
 ];

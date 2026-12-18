@@ -178,5 +178,5 @@ var searchData=
   ['io.sha512_175',['io.sha512',['../group__io.html#gadaef1f2f2a21dc4f441218e0cfa960bc',1,'lj_io.h']]],
   ['io.workpath_176',['io.workpath',['../group__io.html#ga5c1d89f75131930adbd4589e355562fe',1,'lj_io.h']]],
   ['io_177',['io',['../group__io.html',1,'']]],
-  ['it_178',['Using it',['../group__trophy.html#autotoc_md3',1,'']]]
+  ['it_178',['Using it',['../group__trophy.html#autotoc_md4',1,'']]]
 ];

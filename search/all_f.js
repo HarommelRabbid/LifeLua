@@ -3,7 +3,7 @@ var searchData=
   ['table.find_0',['table.find',['../group__table.html#ga910c9fdd1b510ba65c359ab4f6d03442',1,'lj_table.h']]],
   ['table.removefirst_1',['table.removefirst',['../group__table.html#gacd4a120b3bfd59c41f07519d910bff89',1,'lj_table.h']]],
   ['table_2',['table',['../group__table.html',1,'']]],
-  ['this_20documentation_3',['this documentation',['../index.html#autotoc_md12',1,'About this documentation'],['../index.html#autotoc_md6',1,'How to read this documentation']]],
+  ['this_20documentation_3',['this documentation',['../index.html#autotoc_md13',1,'About this documentation'],['../index.html#autotoc_md7',1,'How to read this documentation']]],
   ['thread.delete_4',['thread.delete',['../group__thread.html#ga0aad270f74f2f859c1caf896e2c91a0e',1,'lj_thread.h']]],
   ['thread.error_5',['thread.error',['../group__thread.html#ga079e6cd2a5b5e165c026f4cf2082a818',1,'lj_thread.h']]],
   ['thread.getargs_6',['thread.getargs',['../group__thread.html#gae8a48d9e12199ac66621eef9384bf581',1,'lj_thread.h']]],
@@ -13,7 +13,7 @@ var searchData=
   ['thread.wait_10',['thread.wait',['../group__thread.html#gac24bb46d0c77e3812b96fe69b818e707',1,'lj_thread.h']]],
   ['thread.waitcb_11',['thread.waitcb',['../group__thread.html#ga6a650fe686fe87429effcce257e103f5',1,'lj_thread.h']]],
   ['thread_12',['thread',['../group__thread.html',1,'']]],
-  ['thread_20can_20use_13',['What a thread can use',['../group__thread.html#autotoc_md1',1,'']]],
+  ['thread_20can_20use_13',['What a thread can use',['../group__thread.html#autotoc_md2',1,'']]],
   ['timer.elapsed_14',['timer.elapsed',['../group__timer.html#gaab92704f2f3af17d65f566ba0daa3a8c',1,'lj_timer.h']]],
   ['timer.new_15',['timer.new',['../group__timer.html#gacdc6f57153b775292bc6658f2e9e382c',1,'lj_timer.h']]],
   ['timer.pause_16',['timer.pause',['../group__timer.html#ga7b633908b4eb9da5979d20ba54d43734',1,'lj_timer.h']]],
@@ -23,8 +23,8 @@ var searchData=
   ['timer.start_20',['timer.start',['../group__timer.html#gad87b802db702b0b0513e5ad5ee744a88',1,'lj_timer.h']]],
   ['timer.stop_21',['timer.stop',['../group__timer.html#ga5b0ea49ee7327bae5474ab89bc0c10a5',1,'lj_timer.h']]],
   ['timer_22',['timer',['../group__timer.html',1,'']]],
-  ['tips_23',['Tips',['../index.html#autotoc_md10',1,'']]],
-  ['to_20read_20this_20documentation_24',['How to read this documentation',['../index.html#autotoc_md6',1,'']]],
+  ['tips_23',['Tips',['../index.html#autotoc_md11',1,'']]],
+  ['to_20read_20this_20documentation_24',['How to read this documentation',['../index.html#autotoc_md7',1,'']]],
   ['tocolor_25',['tocolor',['../group__color.html#gafa84a40332bd023b59171a20f8386023',1,'lj_draw.h']]],
   ['toml.parse_26',['toml.parse',['../group__toml.html#ga48b86a8980f125b36d877f6f0f1f7043',1,'lj_json.h']]],
   ['toml_27',['toml',['../group__toml.html',1,'']]],
@@ -35,5 +35,5 @@ var searchData=
   ['trophy.term_32',['trophy.term',['../group__trophy.html#ga187b42c407df7e9012837999407962f5',1,'lj_trophy.h']]],
   ['trophy.unlock_33',['trophy.unlock',['../group__trophy.html#ga6ed91469cc617d9c223b281d24f5652a',1,'lj_trophy.h']]],
   ['trophy_34',['trophy',['../group__trophy.html',1,'']]],
-  ['types_35',['LifeLua&apos;s types',['../index.html#autotoc_md8',1,'']]]
+  ['types_35',['LifeLua&apos;s types',['../index.html#autotoc_md9',1,'']]]
 ];

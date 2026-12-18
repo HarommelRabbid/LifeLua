@@ -110,7 +110,7 @@ $(function(){initNavTree('group__trophy.html',''); initResizable(true); });
 <a href="#details">More...</a></p>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <p>Your app can have its own trophy set and unlock trophies like a game, shown in the system's Trophies app.</p>
-<h2><a class="anchor" id="autotoc_md2"></a>
+<h2><a class="anchor" id="autotoc_md3"></a>
 What you need</h2>
 <ul>
 <li>The <b>NoTrpDrm</b> plugin installed on the PS Vita. It lets the system load trophy sets that aren't signed by Sony.</li>
@@ -119,7 +119,7 @@ What you need</h2>
 <li>A <b>communication ID</b> for your trophy set: 4 capital letters and 5 digits, e.g. <code>LIFE00001</code>. Other forms are refused by the system. Give your app a title ID of the same form too: title IDs like <code>LIFELUAJT</code> failed in testing.</li>
 </ul>
 <p>Put the trophy set in your app at <code>sce_sys/trophy/&lt;communication ID&gt;_00/TROPHY.TRP</code>, e.g. <code>sce_sys/trophy/LIFE00001_00/TROPHY.TRP</code>. The communication ID inside the file must match the folder name.</p>
-<h2><a class="anchor" id="autotoc_md3"></a>
+<h2><a class="anchor" id="autotoc_md4"></a>
 Using it</h2>
 <p>Call <a class="el" href="#ga17b094a82fe77a82e00ff54784cff978">trophy.init()</a> once when your app starts. The first time, the system installs your trophy set, which shows a short dialog. Then unlock trophies with <a class="el" href="#ga6ed91469cc617d9c223b281d24f5652a">trophy.unlock()</a>: </p><div class="fragment"><div class="line">trophy.init(<span class="stringliteral">&quot;LIFE00001&quot;</span>)</div>
 <div class="line"> </div>

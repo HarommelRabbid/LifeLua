@@ -26,6 +26,7 @@ var NAVTREE =
 [
   [ "LifeLua", "index.html", [
     [ "LifeLua Documentation", "index.html", null ],
+    [ "Deprecated List", "deprecated.html", null ],
     [ "Libraries", "topics.html", "topics" ],
     [ "Examples", "examples.html", "examples" ]
   ] ]
@@ -34,7 +35,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "Controls_8lua-example.html",
-"group__os.html#ga0e3e648d571f10266347be2f1253fb76"
+"group__network.html#ga9f57982ba52421a437483f152711a568"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

@@ -41,8 +41,9 @@ var searchData=
   ['controls.info_38',['controls.info',['../group__controls.html#ga82bdb2cc4efcb741d35e7ed3008f38cf',1,'lj_controls.h']]],
   ['controls.lightbar_39',['controls.lightbar',['../group__controls.html#ga9bdb63bd501274161a0ec7f0bb4b5f09',1,'lj_controls.h']]],
   ['controls.pressed_40',['controls.pressed',['../group__controls.html#ga4c6181c17bd456b82f75d8058e4c4722',1,'lj_controls.h']]],
-  ['controls.reartouch_41',['controls.reartouch',['../group__controls.html#gaf550a6334dcb6a38e75557699723b1bd',1,'lj_controls.h']]],
-  ['controls.released_42',['controls.released',['../group__controls.html#ga0bf0dd31e71170ddabce857fa5f0a69e',1,'lj_controls.h']]],
-  ['controls.update_43',['controls.update',['../group__controls.html#ga546599137e47805a4d24b34ebee0360d',1,'lj_controls.h']]],
-  ['controls.vibrate_44',['controls.vibrate',['../group__controls.html#gad466d9e65e606bdd338ca32a722d61eb',1,'lj_controls.h']]]
+  ['controls.rapidfireheld_41',['controls.rapidfireheld',['../group__controls.html#gae76328796218e7e81c03cc2e5c7545a0',1,'lj_controls.h']]],
+  ['controls.reartouch_42',['controls.reartouch',['../group__controls.html#gaf550a6334dcb6a38e75557699723b1bd',1,'lj_controls.h']]],
+  ['controls.released_43',['controls.released',['../group__controls.html#ga0bf0dd31e71170ddabce857fa5f0a69e',1,'lj_controls.h']]],
+  ['controls.update_44',['controls.update',['../group__controls.html#ga546599137e47805a4d24b34ebee0360d',1,'lj_controls.h']]],
+  ['controls.vibrate_45',['controls.vibrate',['../group__controls.html#gad466d9e65e606bdd338ca32a722d61eb',1,'lj_controls.h']]]
 ];

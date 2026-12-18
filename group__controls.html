@@ -137,6 +137,8 @@ Functions</h2></td></tr>
 <tr class="separator:ga4c6181c17bd456b82f75d8058e4c4722"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga19a4c0478237c822fdcf407886f347c4" id="r_ga19a4c0478237c822fdcf407886f347c4"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga19a4c0478237c822fdcf407886f347c4">controls.held</a> (SceCtrlButtons button)</td></tr>
 <tr class="separator:ga19a4c0478237c822fdcf407886f347c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae76328796218e7e81c03cc2e5c7545a0" id="r_gae76328796218e7e81c03cc2e5c7545a0"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae76328796218e7e81c03cc2e5c7545a0">controls.rapidfireheld</a> (SceCtrlButtons button, number frames)</td></tr>
+<tr class="separator:gae76328796218e7e81c03cc2e5c7545a0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga0bf0dd31e71170ddabce857fa5f0a69e" id="r_ga0bf0dd31e71170ddabce857fa5f0a69e"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga0bf0dd31e71170ddabce857fa5f0a69e">controls.released</a> (SceCtrlButtons button)</td></tr>
 <tr class="separator:ga0bf0dd31e71170ddabce857fa5f0a69e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga930bc66fc6e085d685c11630d6d42ff5" id="r_ga930bc66fc6e085d685c11630d6d42ff5"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga930bc66fc6e085d685c11630d6d42ff5">controls.check</a> (SceCtrlButtons button)</td></tr>
@@ -374,14 +376,21 @@ SceCtrlExternalInputMode&#160;</td><td class="memItemRight" valign="bottom"><b>S
       </table>
 </div><div class="memdoc">
 <p>Gets the fingers touching the front touch screen </p><dl class="section return"><dt>Returns</dt><dd>A list with one table per finger (empty if nothing is touching). Each table has these fields:<ul>
-<li><code>x</code>, <code>y</code>: Position in screen pixels</li>
+<li><code>x</code>, <code>y</code>: Position in screen pixels (0-959, 0-543)</li>
 <li><code>force</code>: How hard the finger is pressing</li>
-<li><code>id</code>: A number that stays the same for a finger while it keeps touching </li>
+<li><code>id</code>: A number that stays the same for a finger while it keeps touching</li>
+<li><code>pressed</code>: <code>true</code> on the frame the finger touched down</li>
+<li><code>held</code>: <code>true</code> while the finger stays down, except on the first frame</li>
+<li><code>released</code>: <code>true</code> on the frame the finger was lifted. A lifted finger is in the list for that one frame, with the position where it was last. </li>
 </ul>
 </dd></dl>
 <dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local touch = controls.fronttouch()</div>
 <div class="line"><span class="keywordflow">for</span> i = 1, #touch <span class="keywordflow">do</span></div>
-<div class="line">    draw.circle(touch[i].x, touch[i].y, 30, color.new(255, 255, 255))</div>
+<div class="line">    <span class="keywordflow">if</span> touch[i].released and math.inrange(touch[i].x, 100, 300) and math.inrange(touch[i].y, 50, 100) then</div>
+<div class="line">        start_game() -- like a button: act when the finger is lifted</div>
+<div class="line">    elseif not touch[i].released then</div>
+<div class="line">        draw.circle(touch[i].x, touch[i].y, 30, color.new(255, 255, 255))</div>
+<div class="line">    end</div>
 <div class="line">end</div>
 </div><!-- fragment --> </dd></dl>
 
@@ -451,7 +460,7 @@ SceCtrlExternalInputMode&#160;</td><td class="memItemRight" valign="bottom"><b>S
 <div class="line"><span class="keywordflow">if</span> ports and ports[2] == <a class="code hl_variable" href="#gab2dfd1463ce755211ba47a81e6d3eec6">SCE_CTRL_TYPE_DS4</a> then</div>
 <div class="line">    controls.lightbar(0, 0, 255) -- the first controller is a DualShock 4</div>
 <div class="line">end</div>
-<div class="ttc" id="agroup__controls_html_gab2dfd1463ce755211ba47a81e6d3eec6"><div class="ttname"><a href="#gab2dfd1463ce755211ba47a81e6d3eec6">SCE_CTRL_TYPE_DS4</a></div><div class="ttdeci">SceCtrlExternalInputMode SCE_CTRL_TYPE_DS4</div><div class="ttdoc">DualShock 4.</div><div class="ttdef"><b>Definition</b> lj_controls.h:176</div></div>
+<div class="ttc" id="agroup__controls_html_gab2dfd1463ce755211ba47a81e6d3eec6"><div class="ttname"><a href="#gab2dfd1463ce755211ba47a81e6d3eec6">SCE_CTRL_TYPE_DS4</a></div><div class="ttdeci">SceCtrlExternalInputMode SCE_CTRL_TYPE_DS4</div><div class="ttdoc">DualShock 4.</div><div class="ttdef"><b>Definition</b> lj_controls.h:198</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -520,6 +529,38 @@ SceCtrlExternalInputMode&#160;</td><td class="memItemRight" valign="bottom"><b>S
 
 </div>
 </div>
+<a id="gae76328796218e7e81c03cc2e5c7545a0" name="gae76328796218e7e81c03cc2e5c7545a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae76328796218e7e81c03cc2e5c7545a0">&#9670;&#160;</a></span>controls.rapidfireheld()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean controls.rapidfireheld </td>
+          <td>(</td>
+          <td class="paramtype">SceCtrlButtons</td>          <td class="paramname"><span class="paramname"><em>button</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>frames</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Checks a button for "repeat while held", like holding an arrow key in a text editor: <code>true</code> on the frame it's pressed, then <code>true</code> again every <code>frames</code> frames while it stays down. Good for scrolling through menus. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">button</td><td>One of the button constants </td></tr>
+    <tr><td class="paramname">frames</td><td>How many frames (<a class="el" href="#ga546599137e47805a4d24b34ebee0360d">controls.update()</a> calls) between repeats <em>(optional, default: 8)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> on the frames the button should act </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line"><span class="keywordflow">if</span> controls.rapidfireheld(<a class="code hl_variable" href="#gaa0afec853485e1f99df5ea3de6ddf6c2">SCE_CTRL_DOWN</a>) then selected = selected + 1 end</div>
+<div class="ttc" id="agroup__controls_html_gaa0afec853485e1f99df5ea3de6ddf6c2"><div class="ttname"><a href="#gaa0afec853485e1f99df5ea3de6ddf6c2">SCE_CTRL_DOWN</a></div><div class="ttdeci">SceCtrlButtons SCE_CTRL_DOWN</div><div class="ttdoc">D-pad down.</div><div class="ttdef"><b>Definition</b> lj_controls.h:30</div></div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
 <a id="gaf550a6334dcb6a38e75557699723b1bd" name="gaf550a6334dcb6a38e75557699723b1bd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gaf550a6334dcb6a38e75557699723b1bd">&#9670;&#160;</a></span>controls.reartouch()</h2>
 
@@ -534,7 +575,7 @@ SceCtrlExternalInputMode&#160;</td><td class="memItemRight" valign="bottom"><b>S
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Gets the fingers touching the rear touch pad. Works like <a class="el" href="#ga9755739d997b8ccd669ed723d59e8db5">controls.fronttouch()</a>. </p><dl class="section return"><dt>Returns</dt><dd>A list with one table per finger (empty if nothing is touching), each with the fields <code>x</code>, <code>y</code>, <code>force</code> and <code>id</code> </dd></dl>
+<p>Gets the fingers touching the rear touch pad. Works like <a class="el" href="#ga9755739d997b8ccd669ed723d59e8db5">controls.fronttouch()</a>. </p><dl class="section return"><dt>Returns</dt><dd>A list with one table per finger (empty if nothing is touching), with the same fields as <a class="el" href="#ga9755739d997b8ccd669ed723d59e8db5">controls.fronttouch()</a>. <code>x</code> and <code>y</code> are scaled to the screen's size (0-959, 0-543), so a finger behind the middle of the screen gives about the middle of the screen. </dd></dl>
 
 </div>
 </div>
