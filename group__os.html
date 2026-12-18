@@ -129,7 +129,7 @@ System dialogs</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="#ga5ad3b3b0ca1426ffc6b34a5d1d977e77">os.importvideo()</a>   </td><td class="markdownTableBodyNone"><code>LifeLuaVideoImportDialog()</code>    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a class="el" href="#gaf5a509c7002b7f134e8d3d757aa1fc7d">os.photoreview()</a>   </td><td class="markdownTableBodyNone"><code>LifeLuaPhotoReviewDialog()</code>    </td></tr>
+<td class="markdownTableBodyNone"><a class="el" href="#ga9264f1602918008610d97799152ccfac">os.photoreview()</a>   </td><td class="markdownTableBodyNone"><code>LifeLuaPhotoReviewDialog()</code>    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="#ga3391d1bddd840331f7a45dca2f009e8c">os.cameraimport()</a>   </td><td class="markdownTableBodyNone"><code>LifeLuaCameraImportDialog()</code>   </td></tr>
 </table>
@@ -238,7 +238,7 @@ SceAppMgrInfoBarTransparency&#160;</td><td class="memItemRight" valign="bottom">
 <tr class="separator:ga0cf439122c8388ff37e7f48cb9b14e4b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader">Keyboard types</h2></td></tr>
-<tr><td class="ititle" colspan="2"><p>Used in the <code>type</code> parameter of <a class="el" href="#ga7c5b4ec1e62554a80ccb8f2ffa719659">os.keyboard()</a> </p>
+<tr><td class="ititle" colspan="2"><p>Used in the <code>type</code> parameter of <a class="el" href="#ga7c5b4ec1e62554a80ccb8f2ffa719659">os.keyboard()</a> and <a class="el" href="group__ime.html#gaf0f76e70bfac52e460b33d0ad8196d93">ime.open()</a> </p>
 </td></tr>
 <tr class="memitem:gaa2bcbfe6750229efba71ca81e30b26f7" id="r_gaa2bcbfe6750229efba71ca81e30b26f7"><td class="memItemLeft" align="right" valign="top"><a id="gaa2bcbfe6750229efba71ca81e30b26f7" name="gaa2bcbfe6750229efba71ca81e30b26f7"></a>
 SceUInt32&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_IME_TYPE_DEFAULT</b></td></tr>
@@ -282,7 +282,7 @@ SceUInt32&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_IME_DIALOG_T
 <tr class="separator:ga6e370d41c5b08f62a30162a5a6e8fdad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader">Keyboard options</h2></td></tr>
-<tr><td class="ititle" colspan="2"><p>Used in the <code>option</code> parameter of <a class="el" href="#ga7c5b4ec1e62554a80ccb8f2ffa719659">os.keyboard()</a>. They can be added together. </p>
+<tr><td class="ititle" colspan="2"><p>Used in the <code>option</code> parameter of <a class="el" href="#ga7c5b4ec1e62554a80ccb8f2ffa719659">os.keyboard()</a> and <a class="el" href="group__ime.html#gaf0f76e70bfac52e460b33d0ad8196d93">ime.open()</a>. They can be added together. </p>
 </td></tr>
 <tr class="memitem:gaf957154b816393aba6aa8fe3893016b9" id="r_gaf957154b816393aba6aa8fe3893016b9"><td class="memItemLeft" align="right" valign="top"><a id="gaf957154b816393aba6aa8fe3893016b9" name="gaf957154b816393aba6aa8fe3893016b9"></a>
 SceUInt32&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_IME_OPTION_MULTILINE</b></td></tr>
@@ -310,7 +310,7 @@ SceUInt32&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_IME_DIALOG_D
 <tr class="separator:gae1bb3fbc08c2020d821b49715ae52649"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader">Keyboard enter labels</h2></td></tr>
-<tr><td class="ititle" colspan="2"><p>Used in the <code>enter_label</code> parameter of <a class="el" href="#ga7c5b4ec1e62554a80ccb8f2ffa719659">os.keyboard()</a> </p>
+<tr><td class="ititle" colspan="2"><p>Used in the <code>enter_label</code> parameter of <a class="el" href="#ga7c5b4ec1e62554a80ccb8f2ffa719659">os.keyboard()</a> and <a class="el" href="group__ime.html#gaf0f76e70bfac52e460b33d0ad8196d93">ime.open()</a> </p>
 </td></tr>
 <tr class="memitem:gaa829dc97438bd297e4f99e1ede23313f" id="r_gaa829dc97438bd297e4f99e1ede23313f"><td class="memItemLeft" align="right" valign="top"><a id="gaa829dc97438bd297e4f99e1ede23313f" name="gaa829dc97438bd297e4f99e1ede23313f"></a>
 SceUInt32&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_IME_ENTER_LABEL_DEFAULT</b></td></tr>
@@ -580,10 +580,6 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 <tr class="heading"><td colspan="2"><h2 class="groupheader">Dialogs</h2></td></tr>
 <tr class="memitem:ga7c5b4ec1e62554a80ccb8f2ffa719659" id="r_ga7c5b4ec1e62554a80ccb8f2ffa719659"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7c5b4ec1e62554a80ccb8f2ffa719659">os.keyboard</a> (string title, string default_text, SceUInt32 type, SceUInt32 mode, SceUInt32 option, SceUInt32 dialog_mode, SceUInt32 enter_label, number length)</td></tr>
 <tr class="separator:ga7c5b4ec1e62554a80ccb8f2ffa719659"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaad7d780b4966ef3f4d5a5d651f5b580a" id="r_gaad7d780b4966ef3f4d5a5d651f5b580a"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaad7d780b4966ef3f4d5a5d651f5b580a">os.ime</a> (string title, string default_text, SceUInt32 type, SceUInt32 mode, SceUInt32 option, SceUInt32 dialog_mode, SceUInt32 enter_label, number length)</td></tr>
-<tr class="separator:gaad7d780b4966ef3f4d5a5d651f5b580a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga58580d5dc28a1ab2e75d3d6af74181f3" id="r_ga58580d5dc28a1ab2e75d3d6af74181f3"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga58580d5dc28a1ab2e75d3d6af74181f3">os.closeime</a> ()</td></tr>
-<tr class="separator:ga58580d5dc28a1ab2e75d3d6af74181f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga66836a6c5626d8ba0a51ab155b02d4e6" id="r_ga66836a6c5626d8ba0a51ab155b02d4e6"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga66836a6c5626d8ba0a51ab155b02d4e6">os.abortime</a> ()</td></tr>
 <tr class="separator:ga66836a6c5626d8ba0a51ab155b02d4e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga86f117487af37ec83af31f1f9bc2fc7a" id="r_ga86f117487af37ec83af31f1f9bc2fc7a"><td class="memItemLeft" align="right" valign="top">any&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga86f117487af37ec83af31f1f9bc2fc7a">os.message</a> (string text, SceUInt32 buttons,...)</td></tr>
@@ -612,8 +608,8 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 <tr class="separator:ga5ad3b3b0ca1426ffc6b34a5d1d977e77"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga7ec459e1ef23561e8454edc9b2009860" id="r_ga7ec459e1ef23561e8454edc9b2009860"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7ec459e1ef23561e8454edc9b2009860">os.abortimportvideo</a> ()</td></tr>
 <tr class="separator:ga7ec459e1ef23561e8454edc9b2009860"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaf5a509c7002b7f134e8d3d757aa1fc7d" id="r_gaf5a509c7002b7f134e8d3d757aa1fc7d"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf5a509c7002b7f134e8d3d757aa1fc7d">os.photoreview</a> (string path)</td></tr>
-<tr class="separator:gaf5a509c7002b7f134e8d3d757aa1fc7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga9264f1602918008610d97799152ccfac" id="r_ga9264f1602918008610d97799152ccfac"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9264f1602918008610d97799152ccfac">os.photoreview</a> (string path, boolean view_only)</td></tr>
+<tr class="separator:ga9264f1602918008610d97799152ccfac"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga7c1e0f2202f02daecf18271f9ec49641" id="r_ga7c1e0f2202f02daecf18271f9ec49641"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7c1e0f2202f02daecf18271f9ec49641">os.abortphotoreview</a> ()</td></tr>
 <tr class="separator:ga7c1e0f2202f02daecf18271f9ec49641"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga3391d1bddd840331f7a45dca2f009e8c" id="r_ga3391d1bddd840331f7a45dca2f009e8c"><td class="memItemLeft" align="right" valign="top">image&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga3391d1bddd840331f7a45dca2f009e8c">os.cameraimport</a> ()</td></tr>
@@ -636,8 +632,6 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 <tr class="separator:gafe0eb729bae85e108b0b077107fcffe2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga063dcfb5020d6c4fd88fbf4ce3537a38" id="r_ga063dcfb5020d6c4fd88fbf4ce3537a38"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga063dcfb5020d6c4fd88fbf4ce3537a38">os.installvpk</a> (string path, boolean has_headbin)</td></tr>
 <tr class="separator:ga063dcfb5020d6c4fd88fbf4ce3537a38"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga3948ab2100b2ce5b06f6ada7ea2bff67" id="r_ga3948ab2100b2ce5b06f6ada7ea2bff67"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga3948ab2100b2ce5b06f6ada7ea2bff67">os.runningapps</a> (number max)</td></tr>
-<tr class="separator:ga3948ab2100b2ce5b06f6ada7ea2bff67"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaa5eb0d17383cd79f3ea2ec3e146caf7b" id="r_gaa5eb0d17383cd79f3ea2ec3e146caf7b"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa5eb0d17383cd79f3ea2ec3e146caf7b">os.closeapp</a> (string titleid)</td></tr>
 <tr class="separator:gaa5eb0d17383cd79f3ea2ec3e146caf7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga0aab3efde5ed715575f811e59011be21" id="r_ga0aab3efde5ed715575f811e59011be21"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga0aab3efde5ed715575f811e59011be21">os.closeotherapps</a> ()</td></tr>
@@ -1159,24 +1153,6 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 
 </div>
 </div>
-<a id="ga58580d5dc28a1ab2e75d3d6af74181f3" name="ga58580d5dc28a1ab2e75d3d6af74181f3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga58580d5dc28a1ab2e75d3d6af74181f3">&#9670;&#160;</a></span>os.closeime()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">nil os.closeime </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Closes the keyboard (the typed text is kept) </p>
-
-</div>
-</div>
 <a id="gac095d7ad28696bb2a82f178a4bba0c26" name="gac095d7ad28696bb2a82f178a4bba0c26"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gac095d7ad28696bb2a82f178a4bba0c26">&#9670;&#160;</a></span>os.closemessage()</h2>
 
@@ -1516,71 +1492,6 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The current speed in MHz if <code>mhz</code> is omitted </dd></dl>
-
-</div>
-</div>
-<a id="gaad7d780b4966ef3f4d5a5d651f5b580a" name="gaad7d780b4966ef3f4d5a5d651f5b580a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaad7d780b4966ef3f4d5a5d651f5b580a">&#9670;&#160;</a></span>os.ime()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">string os.ime </td>
-          <td>(</td>
-          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>title</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>default_text</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">SceUInt32</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">SceUInt32</td>          <td class="paramname"><span class="paramname"><em>mode</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">SceUInt32</td>          <td class="paramname"><span class="paramname"><em>option</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">SceUInt32</td>          <td class="paramname"><span class="paramname"><em>dialog_mode</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">SceUInt32</td>          <td class="paramname"><span class="paramname"><em>enter_label</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>length</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Same as <a class="el" href="#ga7c5b4ec1e62554a80ccb8f2ffa719659">os.keyboard()</a> </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">title</td><td>Title shown above the text box </td></tr>
-    <tr><td class="paramname">default_text</td><td>Text already in the text box <em>(optional)</em> </td></tr>
-    <tr><td class="paramname">type</td><td>One of the keyboard type constants <em>(optional)</em> </td></tr>
-    <tr><td class="paramname">mode</td><td>One of the text box mode constants <em>(optional)</em> </td></tr>
-    <tr><td class="paramname">option</td><td>Keyboard option constants, added together <em>(optional)</em> </td></tr>
-    <tr><td class="paramname">dialog_mode</td><td>One of the dialog mode constants <em>(optional)</em> </td></tr>
-    <tr><td class="paramname">enter_label</td><td>One of the enter label constants <em>(optional)</em> </td></tr>
-    <tr><td class="paramname">length</td><td>Maximum number of characters <em>(optional)</em> </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>The typed text, or <code>nil</code> if the user canceled </dd></dl>
 
 </div>
 </div>
@@ -1930,8 +1841,8 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Shows the system keyboard and waits for the user to type something.</p>
-<p><a class="el" href="#gaad7d780b4966ef3f4d5a5d651f5b580a">os.ime()</a> is the same function under another name. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Shows the system keyboard and waits for the user to type something. The text can use any language the keyboard offers (accents, Japanese, emoji, ...); it's returned as UTF-8.</p>
+<p>To show the keyboard without stopping your main loop, use the <a class="el" href="group__ime.html">ime</a> library instead. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">title</td><td>Title shown above the text box </td></tr>
     <tr><td class="paramname">default_text</td><td>Text already in the text box <em>(optional, default: empty)</em> </td></tr>
@@ -1946,8 +1857,8 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The typed text, or <code>nil</code> if the user canceled </dd></dl>
 <dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local pin = os.keyboard(<span class="stringliteral">&quot;Enter your PIN&quot;</span>, <span class="stringliteral">&quot;&quot;</span>, <a class="code hl_variable" href="#ga6a78d67f2227c6f8a7d65660f51eb23d">SCE_IME_TYPE_NUMBER</a>, <a class="code hl_variable" href="#ga6814f54fd5b0cbb121bab3f54fd61967">SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD</a>)</div>
-<div class="ttc" id="agroup__os_html_ga6814f54fd5b0cbb121bab3f54fd61967"><div class="ttname"><a href="#ga6814f54fd5b0cbb121bab3f54fd61967">SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD</a></div><div class="ttdeci">SceUInt32 SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD</div><div class="ttdoc">Hides the typed text, for passwords.</div><div class="ttdef"><b>Definition</b> lj_os.h:690</div></div>
-<div class="ttc" id="agroup__os_html_ga6a78d67f2227c6f8a7d65660f51eb23d"><div class="ttname"><a href="#ga6a78d67f2227c6f8a7d65660f51eb23d">SCE_IME_TYPE_NUMBER</a></div><div class="ttdeci">SceUInt32 SCE_IME_TYPE_NUMBER</div><div class="ttdoc">Number pad.</div><div class="ttdef"><b>Definition</b> lj_os.h:681</div></div>
+<div class="ttc" id="agroup__os_html_ga6814f54fd5b0cbb121bab3f54fd61967"><div class="ttname"><a href="#ga6814f54fd5b0cbb121bab3f54fd61967">SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD</a></div><div class="ttdeci">SceUInt32 SCE_IME_DIALOG_TEXTBOX_MODE_PASSWORD</div><div class="ttdoc">Hides the typed text, for passwords.</div><div class="ttdef"><b>Definition</b> lj_os.h:669</div></div>
+<div class="ttc" id="agroup__os_html_ga6a78d67f2227c6f8a7d65660f51eb23d"><div class="ttname"><a href="#ga6a78d67f2227c6f8a7d65660f51eb23d">SCE_IME_TYPE_NUMBER</a></div><div class="ttdeci">SceUInt32 SCE_IME_TYPE_NUMBER</div><div class="ttdoc">Number pad.</div><div class="ttdef"><b>Definition</b> lj_os.h:660</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -1969,7 +1880,7 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 <p>Gets the system language </p><dl class="section return"><dt>Returns</dt><dd>One of the language constants </dd></dl>
 <dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local greeting = <span class="stringliteral">&quot;Hello&quot;</span></div>
 <div class="line"><span class="keywordflow">if</span> os.language() == <a class="code hl_variable" href="#ga8a528473af9a133e5c3d7111c86e064d">SCE_SYSTEM_PARAM_LANG_FRENCH</a> then greeting = <span class="stringliteral">&quot;Bonjour&quot;</span> end</div>
-<div class="ttc" id="agroup__os_html_ga8a528473af9a133e5c3d7111c86e064d"><div class="ttname"><a href="#ga8a528473af9a133e5c3d7111c86e064d">SCE_SYSTEM_PARAM_LANG_FRENCH</a></div><div class="ttdeci">SceSystemParamLang SCE_SYSTEM_PARAM_LANG_FRENCH</div><div class="ttdoc">French.</div><div class="ttdef"><b>Definition</b> lj_os.h:773</div></div>
+<div class="ttc" id="agroup__os_html_ga8a528473af9a133e5c3d7111c86e064d"><div class="ttname"><a href="#ga8a528473af9a133e5c3d7111c86e064d">SCE_SYSTEM_PARAM_LANG_FRENCH</a></div><div class="ttdeci">SceSystemParamLang SCE_SYSTEM_PARAM_LANG_FRENCH</div><div class="ttdoc">French.</div><div class="ttdef"><b>Definition</b> lj_os.h:752</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -2026,8 +1937,8 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 <dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">os.lock(<span class="keyword">true</span>, <a class="code hl_variable" href="#ga5b1932b9c415d474ed6d9ea6c78150d0">SCE_SHELL_UTIL_LOCK_TYPE_PS_BTN</a>, <a class="code hl_variable" href="#ga5f0bfeedc7b2ee6dc0329793a439d350">SCE_SHELL_UTIL_LOCK_TYPE_QUICK_MENU</a>)</div>
 <div class="line">-- ...</div>
 <div class="line">os.lock(<span class="keyword">false</span>, <a class="code hl_variable" href="#ga5b1932b9c415d474ed6d9ea6c78150d0">SCE_SHELL_UTIL_LOCK_TYPE_PS_BTN</a>, <a class="code hl_variable" href="#ga5f0bfeedc7b2ee6dc0329793a439d350">SCE_SHELL_UTIL_LOCK_TYPE_QUICK_MENU</a>)</div>
-<div class="ttc" id="agroup__os_html_ga5b1932b9c415d474ed6d9ea6c78150d0"><div class="ttname"><a href="#ga5b1932b9c415d474ed6d9ea6c78150d0">SCE_SHELL_UTIL_LOCK_TYPE_PS_BTN</a></div><div class="ttdeci">SceShellUtilLockType SCE_SHELL_UTIL_LOCK_TYPE_PS_BTN</div><div class="ttdoc">The PS button (pressing it can then be detected with SCE_CTRL_PSBUTTON)</div><div class="ttdef"><b>Definition</b> lj_os.h:653</div></div>
-<div class="ttc" id="agroup__os_html_ga5f0bfeedc7b2ee6dc0329793a439d350"><div class="ttname"><a href="#ga5f0bfeedc7b2ee6dc0329793a439d350">SCE_SHELL_UTIL_LOCK_TYPE_QUICK_MENU</a></div><div class="ttdeci">SceShellUtilLockType SCE_SHELL_UTIL_LOCK_TYPE_QUICK_MENU</div><div class="ttdoc">The quick menu (holding the PS button)</div><div class="ttdef"><b>Definition</b> lj_os.h:654</div></div>
+<div class="ttc" id="agroup__os_html_ga5b1932b9c415d474ed6d9ea6c78150d0"><div class="ttname"><a href="#ga5b1932b9c415d474ed6d9ea6c78150d0">SCE_SHELL_UTIL_LOCK_TYPE_PS_BTN</a></div><div class="ttdeci">SceShellUtilLockType SCE_SHELL_UTIL_LOCK_TYPE_PS_BTN</div><div class="ttdoc">The PS button (pressing it can then be detected with SCE_CTRL_PSBUTTON)</div><div class="ttdef"><b>Definition</b> lj_os.h:632</div></div>
+<div class="ttc" id="agroup__os_html_ga5f0bfeedc7b2ee6dc0329793a439d350"><div class="ttname"><a href="#ga5f0bfeedc7b2ee6dc0329793a439d350">SCE_SHELL_UTIL_LOCK_TYPE_QUICK_MENU</a></div><div class="ttdeci">SceShellUtilLockType SCE_SHELL_UTIL_LOCK_TYPE_QUICK_MENU</div><div class="ttdoc">The quick menu (holding the PS button)</div><div class="ttdef"><b>Definition</b> lj_os.h:633</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -2072,9 +1983,9 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 <div class="line">local size = <a class="code hl_variable" href="#ga04594470d026a30a2610639161f57973">SCE_MSG_DIALOG_FONT_SIZE_DEFAULT</a></div>
 <div class="line">local level = os.message(<span class="stringliteral">&quot;Choose a difficulty&quot;</span>, <a class="code hl_variable" href="#ga75235a1fe56c1f5c7bb3df13009dc376">SCE_MSG_DIALOG_BUTTON_TYPE_3BUTTONS</a>, <span class="stringliteral">&quot;Easy&quot;</span>, size, <span class="stringliteral">&quot;Normal&quot;</span>, size, <span class="stringliteral">&quot;Hard&quot;</span>, size)</div>
 <div class="line">-- level is <span class="stringliteral">&quot;Easy&quot;</span>, <span class="stringliteral">&quot;Normal&quot;</span> or <span class="stringliteral">&quot;Hard&quot;</span></div>
-<div class="ttc" id="agroup__os_html_ga04594470d026a30a2610639161f57973"><div class="ttname"><a href="#ga04594470d026a30a2610639161f57973">SCE_MSG_DIALOG_FONT_SIZE_DEFAULT</a></div><div class="ttdeci">SceUInt32 SCE_MSG_DIALOG_FONT_SIZE_DEFAULT</div><div class="ttdoc">Normal size.</div><div class="ttdef"><b>Definition</b> lj_os.h:727</div></div>
-<div class="ttc" id="agroup__os_html_ga75235a1fe56c1f5c7bb3df13009dc376"><div class="ttname"><a href="#ga75235a1fe56c1f5c7bb3df13009dc376">SCE_MSG_DIALOG_BUTTON_TYPE_3BUTTONS</a></div><div class="ttdeci">SceUInt32 SCE_MSG_DIALOG_BUTTON_TYPE_3BUTTONS</div><div class="ttdoc">3 buttons with your own text</div><div class="ttdef"><b>Definition</b> lj_os.h:722</div></div>
-<div class="ttc" id="agroup__os_html_gaec56950cd126f4704ad5e49fbb2be03c"><div class="ttname"><a href="#gaec56950cd126f4704ad5e49fbb2be03c">SCE_MSG_DIALOG_BUTTON_TYPE_YESNO</a></div><div class="ttdeci">SceUInt32 SCE_MSG_DIALOG_BUTTON_TYPE_YESNO</div><div class="ttdoc">Yes and No buttons.</div><div class="ttdef"><b>Definition</b> lj_os.h:718</div></div>
+<div class="ttc" id="agroup__os_html_ga04594470d026a30a2610639161f57973"><div class="ttname"><a href="#ga04594470d026a30a2610639161f57973">SCE_MSG_DIALOG_FONT_SIZE_DEFAULT</a></div><div class="ttdeci">SceUInt32 SCE_MSG_DIALOG_FONT_SIZE_DEFAULT</div><div class="ttdoc">Normal size.</div><div class="ttdef"><b>Definition</b> lj_os.h:706</div></div>
+<div class="ttc" id="agroup__os_html_ga75235a1fe56c1f5c7bb3df13009dc376"><div class="ttname"><a href="#ga75235a1fe56c1f5c7bb3df13009dc376">SCE_MSG_DIALOG_BUTTON_TYPE_3BUTTONS</a></div><div class="ttdeci">SceUInt32 SCE_MSG_DIALOG_BUTTON_TYPE_3BUTTONS</div><div class="ttdoc">3 buttons with your own text</div><div class="ttdef"><b>Definition</b> lj_os.h:701</div></div>
+<div class="ttc" id="agroup__os_html_gaec56950cd126f4704ad5e49fbb2be03c"><div class="ttname"><a href="#gaec56950cd126f4704ad5e49fbb2be03c">SCE_MSG_DIALOG_BUTTON_TYPE_YESNO</a></div><div class="ttdeci">SceUInt32 SCE_MSG_DIALOG_BUTTON_TYPE_YESNO</div><div class="ttdoc">Yes and No buttons.</div><div class="ttdef"><b>Definition</b> lj_os.h:697</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -2137,7 +2048,7 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 </div><div class="memdoc">
 <p>Shows a notification (the kind that slides in from the top of the screen) </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">text</td><td>The notification text </td></tr>
+    <tr><td class="paramname">text</td><td>The notification text (UTF-8, so any language works) </td></tr>
   </table>
   </dd>
 </dl>
@@ -2168,8 +2079,8 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
 
 </div>
 </div>
-<a id="gaf5a509c7002b7f134e8d3d757aa1fc7d" name="gaf5a509c7002b7f134e8d3d757aa1fc7d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaf5a509c7002b7f134e8d3d757aa1fc7d">&#9670;&#160;</a></span>os.photoreview()</h2>
+<a id="ga9264f1602918008610d97799152ccfac" name="ga9264f1602918008610d97799152ccfac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9264f1602918008610d97799152ccfac">&#9670;&#160;</a></span>os.photoreview()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2177,14 +2088,19 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
         <tr>
           <td class="memname">nil os.photoreview </td>
           <td>(</td>
-          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>path</em></span></td><td>)</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>view_only</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Opens a photo in the system's photo viewer </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">path</td><td>Path of the photo </td></tr>
+    <tr><td class="paramname">view_only</td><td><code>true</code> to only show the photo, without the viewer's options (like deleting it) <em>(optional, default: false)</em> </td></tr>
   </table>
   </dd>
 </dl>
@@ -2389,30 +2305,6 @@ SceSystemParamTimeFormat&#160;</td><td class="memItemRight" valign="bottom"><b>S
       </table>
 </div><div class="memdoc">
 <p>Restarts the PS Vita </p>
-
-</div>
-</div>
-<a id="ga3948ab2100b2ce5b06f6ada7ea2bff67" name="ga3948ab2100b2ce5b06f6ada7ea2bff67"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga3948ab2100b2ce5b06f6ada7ea2bff67">&#9670;&#160;</a></span>os.runningapps()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">table os.runningapps </td>
-          <td>(</td>
-          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>max</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Gets the title IDs of the apps that are running </p><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">max</td><td>Maximum number of apps to list <em>(optional, default: 100)</em> </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A list of title IDs </dd></dl>
 
 </div>
 </div>

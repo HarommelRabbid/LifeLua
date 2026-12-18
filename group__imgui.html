@@ -134,7 +134,7 @@ $(function(){initNavTree('group__imgui.html',''); initResizable(true); });
 <div class="line">    imgui.renderterm()</div>
 <div class="line">    draw.swapbuffers()</div>
 <div class="line">end</div>
-<div class="ttc" id="agroup__imgui_html_gaf049047ab4c8a5d0525d5dad23f6e82a"><div class="ttname"><a href="#gaf049047ab4c8a5d0525d5dad23f6e82a">ImGuiCond_FirstUseEver</a></div><div class="ttdeci">ImGuiCond ImGuiCond_FirstUseEver</div><div class="ttdoc">Apply it only if the window has no saved position/size yet.</div><div class="ttdef"><b>Definition</b> lj_imgui.h:374</div></div>
+<div class="ttc" id="agroup__imgui_html_gaf049047ab4c8a5d0525d5dad23f6e82a"><div class="ttname"><a href="#gaf049047ab4c8a5d0525d5dad23f6e82a">ImGuiCond_FirstUseEver</a></div><div class="ttdeci">ImGuiCond ImGuiCond_FirstUseEver</div><div class="ttdoc">Apply it only if the window has no saved position/size yet.</div><div class="ttdef"><b>Definition</b> lj_imgui.h:468</div></div>
 </div><!-- fragment --><p>You can draw other things (with <a class="el" href="group__draw.html">draw</a>, <a class="el" href="group__image.html">image</a>, ...) in the same frame; draw them before <a class="el" href="#ga750eb622b91b5dd05e2d491b34062e43">imgui.renderterm()</a> to have the ImGui windows on top of them.</p>
 <dl class="section note"><dt>Note</dt><dd>The text of <a class="el" href="#ga20eb8e083b59fdf039a4e36e0224aa34">imgui.text()</a>, <a class="el" href="#gabde3cc1e954c1e47cbfd1c070bcbb55d">imgui.disabledtext()</a>, <a class="el" href="#ga39f3bc4017c1a663df4d1e4d885d4976">imgui.wrappedtext()</a> and <a class="el" href="#ga23cf21371e132891d54f6791527b4fe3">imgui.tooltip()</a> is read as a C format string, so write <code>%%</code> to show a <code>%</code> sign. </dd></dl>
 <table class="memberdecls">
@@ -242,6 +242,106 @@ ImGuiWindowFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiWind
 <tr class="memdesc:gac3a350741af5a339048d9fb230b28eda"><td class="mdescLeft">&#160;</td><td class="mdescRight">Used internally by ImGui, don't use. <br /></td></tr>
 <tr class="separator:gac3a350741af5a339048d9fb230b28eda"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader">Color edit flags</h2></td></tr>
+<tr><td class="ititle" colspan="2"><p>Used with <a class="el" href="#gab316d10f79dffdaa2f31fa3c17f25a1d">imgui.coloredit()</a>, <a class="el" href="#gadb49f7c2d1ee5fd6af911b2d7ef5094b">imgui.colorpicker()</a> and <a class="el" href="#gaf7e3cf0bae9a0fe8c324f1679aafcd08">imgui.colorbutton()</a>. Add them together to combine them. </p>
+</td></tr>
+<tr class="memitem:ga70204b17e46ad22a8d85b60edae5668e" id="r_ga70204b17e46ad22a8d85b60edae5668e"><td class="memItemLeft" align="right" valign="top"><a id="ga70204b17e46ad22a8d85b60edae5668e" name="ga70204b17e46ad22a8d85b60edae5668e"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_None</b></td></tr>
+<tr class="memdesc:ga70204b17e46ad22a8d85b60edae5668e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default. <br /></td></tr>
+<tr class="separator:ga70204b17e46ad22a8d85b60edae5668e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2edccc672e89192ab5b3518af3241131" id="r_ga2edccc672e89192ab5b3518af3241131"><td class="memItemLeft" align="right" valign="top"><a id="ga2edccc672e89192ab5b3518af3241131" name="ga2edccc672e89192ab5b3518af3241131"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoAlpha</b></td></tr>
+<tr class="memdesc:ga2edccc672e89192ab5b3518af3241131"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ignore the alpha. <br /></td></tr>
+<tr class="separator:ga2edccc672e89192ab5b3518af3241131"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1f150f19c7e351ae92f79af74e0008b7" id="r_ga1f150f19c7e351ae92f79af74e0008b7"><td class="memItemLeft" align="right" valign="top"><a id="ga1f150f19c7e351ae92f79af74e0008b7" name="ga1f150f19c7e351ae92f79af74e0008b7"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoPicker</b></td></tr>
+<tr class="memdesc:ga1f150f19c7e351ae92f79af74e0008b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Don't open a picker when the color box is pressed. <br /></td></tr>
+<tr class="separator:ga1f150f19c7e351ae92f79af74e0008b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad134f2cb17fb03a17529899d6b9deca9" id="r_gad134f2cb17fb03a17529899d6b9deca9"><td class="memItemLeft" align="right" valign="top"><a id="gad134f2cb17fb03a17529899d6b9deca9" name="gad134f2cb17fb03a17529899d6b9deca9"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoOptions</b></td></tr>
+<tr class="memdesc:gad134f2cb17fb03a17529899d6b9deca9"><td class="mdescLeft">&#160;</td><td class="mdescRight">No options menu when holding the inputs or the preview. <br /></td></tr>
+<tr class="separator:gad134f2cb17fb03a17529899d6b9deca9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf6a2be4cbb776fe4609d77cf426cc4b1" id="r_gaf6a2be4cbb776fe4609d77cf426cc4b1"><td class="memItemLeft" align="right" valign="top"><a id="gaf6a2be4cbb776fe4609d77cf426cc4b1" name="gaf6a2be4cbb776fe4609d77cf426cc4b1"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoSmallPreview</b></td></tr>
+<tr class="memdesc:gaf6a2be4cbb776fe4609d77cf426cc4b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">No color box next to the inputs. <br /></td></tr>
+<tr class="separator:gaf6a2be4cbb776fe4609d77cf426cc4b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga528ad4f39eb1d28e2c1bf1e1e30501cb" id="r_ga528ad4f39eb1d28e2c1bf1e1e30501cb"><td class="memItemLeft" align="right" valign="top"><a id="ga528ad4f39eb1d28e2c1bf1e1e30501cb" name="ga528ad4f39eb1d28e2c1bf1e1e30501cb"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoInputs</b></td></tr>
+<tr class="memdesc:ga528ad4f39eb1d28e2c1bf1e1e30501cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">No number/hex inputs, only the color box. <br /></td></tr>
+<tr class="separator:ga528ad4f39eb1d28e2c1bf1e1e30501cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga623d7377ee02c12e2222b6092ed82bee" id="r_ga623d7377ee02c12e2222b6092ed82bee"><td class="memItemLeft" align="right" valign="top"><a id="ga623d7377ee02c12e2222b6092ed82bee" name="ga623d7377ee02c12e2222b6092ed82bee"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoTooltip</b></td></tr>
+<tr class="memdesc:ga623d7377ee02c12e2222b6092ed82bee"><td class="mdescLeft">&#160;</td><td class="mdescRight">No tooltip when hovering the preview. <br /></td></tr>
+<tr class="separator:ga623d7377ee02c12e2222b6092ed82bee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga16de3dca905df5f6d6e9b6e8030084fb" id="r_ga16de3dca905df5f6d6e9b6e8030084fb"><td class="memItemLeft" align="right" valign="top"><a id="ga16de3dca905df5f6d6e9b6e8030084fb" name="ga16de3dca905df5f6d6e9b6e8030084fb"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoLabel</b></td></tr>
+<tr class="memdesc:ga16de3dca905df5f6d6e9b6e8030084fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Don't show the label. <br /></td></tr>
+<tr class="separator:ga16de3dca905df5f6d6e9b6e8030084fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae7bc79c09b5f2fc8ca0d82a282884c93" id="r_gae7bc79c09b5f2fc8ca0d82a282884c93"><td class="memItemLeft" align="right" valign="top"><a id="gae7bc79c09b5f2fc8ca0d82a282884c93" name="gae7bc79c09b5f2fc8ca0d82a282884c93"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoSidePreview</b></td></tr>
+<tr class="memdesc:gae7bc79c09b5f2fc8ca0d82a282884c93"><td class="mdescLeft">&#160;</td><td class="mdescRight">No large preview next to the picker. <br /></td></tr>
+<tr class="separator:gae7bc79c09b5f2fc8ca0d82a282884c93"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4ca1aee725b49426768b13df1cda3b2d" id="r_ga4ca1aee725b49426768b13df1cda3b2d"><td class="memItemLeft" align="right" valign="top"><a id="ga4ca1aee725b49426768b13df1cda3b2d" name="ga4ca1aee725b49426768b13df1cda3b2d"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoDragDrop</b></td></tr>
+<tr class="memdesc:ga4ca1aee725b49426768b13df1cda3b2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Can't drag the color somewhere else. <br /></td></tr>
+<tr class="separator:ga4ca1aee725b49426768b13df1cda3b2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga392861c5c1817032b8d9be992904c7d0" id="r_ga392861c5c1817032b8d9be992904c7d0"><td class="memItemLeft" align="right" valign="top"><a id="ga392861c5c1817032b8d9be992904c7d0" name="ga392861c5c1817032b8d9be992904c7d0"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_NoBorder</b></td></tr>
+<tr class="memdesc:ga392861c5c1817032b8d9be992904c7d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">No border around the color button. <br /></td></tr>
+<tr class="separator:ga392861c5c1817032b8d9be992904c7d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac027884e1afd6a64401c702e089c0b21" id="r_gac027884e1afd6a64401c702e089c0b21"><td class="memItemLeft" align="right" valign="top"><a id="gac027884e1afd6a64401c702e089c0b21" name="gac027884e1afd6a64401c702e089c0b21"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_AlphaBar</b></td></tr>
+<tr class="memdesc:gac027884e1afd6a64401c702e089c0b21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show an alpha bar in the picker. <br /></td></tr>
+<tr class="separator:gac027884e1afd6a64401c702e089c0b21"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8cf907aad9246defc87eb413f42abd64" id="r_ga8cf907aad9246defc87eb413f42abd64"><td class="memItemLeft" align="right" valign="top"><a id="ga8cf907aad9246defc87eb413f42abd64" name="ga8cf907aad9246defc87eb413f42abd64"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_AlphaPreview</b></td></tr>
+<tr class="memdesc:ga8cf907aad9246defc87eb413f42abd64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show transparent colors over a checkerboard. <br /></td></tr>
+<tr class="separator:ga8cf907aad9246defc87eb413f42abd64"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaaea8a79d69e71e00e435dd3ce262ba0d" id="r_gaaea8a79d69e71e00e435dd3ce262ba0d"><td class="memItemLeft" align="right" valign="top"><a id="gaaea8a79d69e71e00e435dd3ce262ba0d" name="gaaea8a79d69e71e00e435dd3ce262ba0d"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_AlphaPreviewHalf</b></td></tr>
+<tr class="memdesc:gaaea8a79d69e71e00e435dd3ce262ba0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show half opaque, half checkerboard. <br /></td></tr>
+<tr class="separator:gaaea8a79d69e71e00e435dd3ce262ba0d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad435dab823ec37e7361c5f64cc8ca4f0" id="r_gad435dab823ec37e7361c5f64cc8ca4f0"><td class="memItemLeft" align="right" valign="top"><a id="gad435dab823ec37e7361c5f64cc8ca4f0" name="gad435dab823ec37e7361c5f64cc8ca4f0"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_HDR</b></td></tr>
+<tr class="memdesc:gad435dab823ec37e7361c5f64cc8ca4f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allow values above 1.0 (not useful with LifeLua's 0-255 colors) <br /></td></tr>
+<tr class="separator:gad435dab823ec37e7361c5f64cc8ca4f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga099ac5e133125417bc90171f399a85a7" id="r_ga099ac5e133125417bc90171f399a85a7"><td class="memItemLeft" align="right" valign="top"><a id="ga099ac5e133125417bc90171f399a85a7" name="ga099ac5e133125417bc90171f399a85a7"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_DisplayRGB</b></td></tr>
+<tr class="memdesc:ga099ac5e133125417bc90171f399a85a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show the values as RGB. <br /></td></tr>
+<tr class="separator:ga099ac5e133125417bc90171f399a85a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad22c28c758dd89a3c8260b569ddb9dc5" id="r_gad22c28c758dd89a3c8260b569ddb9dc5"><td class="memItemLeft" align="right" valign="top"><a id="gad22c28c758dd89a3c8260b569ddb9dc5" name="gad22c28c758dd89a3c8260b569ddb9dc5"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_DisplayHSV</b></td></tr>
+<tr class="memdesc:gad22c28c758dd89a3c8260b569ddb9dc5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show the values as HSV. <br /></td></tr>
+<tr class="separator:gad22c28c758dd89a3c8260b569ddb9dc5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7abf11088a16685bcf2051108666c25b" id="r_ga7abf11088a16685bcf2051108666c25b"><td class="memItemLeft" align="right" valign="top"><a id="ga7abf11088a16685bcf2051108666c25b" name="ga7abf11088a16685bcf2051108666c25b"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_DisplayHex</b></td></tr>
+<tr class="memdesc:ga7abf11088a16685bcf2051108666c25b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show the value as hexadecimal. <br /></td></tr>
+<tr class="separator:ga7abf11088a16685bcf2051108666c25b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae5d7e327a1ec2e980165006a9a46e3ac" id="r_gae5d7e327a1ec2e980165006a9a46e3ac"><td class="memItemLeft" align="right" valign="top"><a id="gae5d7e327a1ec2e980165006a9a46e3ac" name="gae5d7e327a1ec2e980165006a9a46e3ac"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_Uint8</b></td></tr>
+<tr class="memdesc:gae5d7e327a1ec2e980165006a9a46e3ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show values as 0-255. <br /></td></tr>
+<tr class="separator:gae5d7e327a1ec2e980165006a9a46e3ac"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga0730f682b0df0f169d72da77cf8f5c08" id="r_ga0730f682b0df0f169d72da77cf8f5c08"><td class="memItemLeft" align="right" valign="top"><a id="ga0730f682b0df0f169d72da77cf8f5c08" name="ga0730f682b0df0f169d72da77cf8f5c08"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_Float</b></td></tr>
+<tr class="memdesc:ga0730f682b0df0f169d72da77cf8f5c08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Show values as 0.0-1.0. <br /></td></tr>
+<tr class="separator:ga0730f682b0df0f169d72da77cf8f5c08"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab0a24b4e7a71beee2b4f577dc405b080" id="r_gab0a24b4e7a71beee2b4f577dc405b080"><td class="memItemLeft" align="right" valign="top"><a id="gab0a24b4e7a71beee2b4f577dc405b080" name="gab0a24b4e7a71beee2b4f577dc405b080"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_PickerHueBar</b></td></tr>
+<tr class="memdesc:gab0a24b4e7a71beee2b4f577dc405b080"><td class="mdescLeft">&#160;</td><td class="mdescRight">Picker with a hue bar. <br /></td></tr>
+<tr class="separator:gab0a24b4e7a71beee2b4f577dc405b080"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga75cec365de95241a4ec2f9aa4af4e369" id="r_ga75cec365de95241a4ec2f9aa4af4e369"><td class="memItemLeft" align="right" valign="top"><a id="ga75cec365de95241a4ec2f9aa4af4e369" name="ga75cec365de95241a4ec2f9aa4af4e369"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_PickerHueWheel</b></td></tr>
+<tr class="memdesc:ga75cec365de95241a4ec2f9aa4af4e369"><td class="mdescLeft">&#160;</td><td class="mdescRight">Picker with a hue wheel. <br /></td></tr>
+<tr class="separator:ga75cec365de95241a4ec2f9aa4af4e369"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga097f702fbf2fa7ad89b062699b2d7dd6" id="r_ga097f702fbf2fa7ad89b062699b2d7dd6"><td class="memItemLeft" align="right" valign="top"><a id="ga097f702fbf2fa7ad89b062699b2d7dd6" name="ga097f702fbf2fa7ad89b062699b2d7dd6"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_InputRGB</b></td></tr>
+<tr class="memdesc:ga097f702fbf2fa7ad89b062699b2d7dd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Edit the values as RGB. <br /></td></tr>
+<tr class="separator:ga097f702fbf2fa7ad89b062699b2d7dd6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac1574d501d1b2a9ba93e94ce83a24eab" id="r_gac1574d501d1b2a9ba93e94ce83a24eab"><td class="memItemLeft" align="right" valign="top"><a id="gac1574d501d1b2a9ba93e94ce83a24eab" name="gac1574d501d1b2a9ba93e94ce83a24eab"></a>
+ImGuiColorEditFlags&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiColorEditFlags_InputHSV</b></td></tr>
+<tr class="memdesc:gac1574d501d1b2a9ba93e94ce83a24eab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Edit the values as HSV. <br /></td></tr>
+<tr class="separator:gac1574d501d1b2a9ba93e94ce83a24eab"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader">Conditions</h2></td></tr>
 <tr><td class="ititle" colspan="2"><p>Used with <a class="el" href="#ga881b5e5e94b214bd8aebfeed3e66add6">imgui.nextwindowposition()</a> and <a class="el" href="#gad4abdf3d117992d4140d02b290938053">imgui.nextwindowsize()</a> </p>
 </td></tr>
@@ -345,6 +445,16 @@ ImGuiMouseCursor&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiMous
 <tr class="separator:ga750eb622b91b5dd05e2d491b34062e43"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gafd26e4078b7a147fe6b5e9fcd79227d7" id="r_gafd26e4078b7a147fe6b5e9fcd79227d7"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafd26e4078b7a147fe6b5e9fcd79227d7">imgui.metrics</a> ()</td></tr>
 <tr class="separator:gafd26e4078b7a147fe6b5e9fcd79227d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5fa3322ad12e847315531e9bbf148352" id="r_ga5fa3322ad12e847315531e9bbf148352"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5fa3322ad12e847315531e9bbf148352">imgui.demo</a> ()</td></tr>
+<tr class="separator:ga5fa3322ad12e847315531e9bbf148352"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga52c26346c471d677ef31a1de812a11d1" id="r_ga52c26346c471d677ef31a1de812a11d1"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga52c26346c471d677ef31a1de812a11d1">imgui.about</a> ()</td></tr>
+<tr class="separator:ga52c26346c471d677ef31a1de812a11d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga65a6636df6bd4af72b9716fe3a38aa27" id="r_ga65a6636df6bd4af72b9716fe3a38aa27"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga65a6636df6bd4af72b9716fe3a38aa27">imgui.userguide</a> ()</td></tr>
+<tr class="separator:ga65a6636df6bd4af72b9716fe3a38aa27"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga51c1d43d86e8eca9dad54c4e8689a254" id="r_ga51c1d43d86e8eca9dad54c4e8689a254"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga51c1d43d86e8eca9dad54c4e8689a254">imgui.styleeditor</a> ()</td></tr>
+<tr class="separator:ga51c1d43d86e8eca9dad54c4e8689a254"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga3b5a1b1da14e12fb7c2b2d6f14e238ad" id="r_ga3b5a1b1da14e12fb7c2b2d6f14e238ad"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga3b5a1b1da14e12fb7c2b2d6f14e238ad">imgui.stylesel</a> (string label)</td></tr>
+<tr class="separator:ga3b5a1b1da14e12fb7c2b2d6f14e238ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader">Windows</h2></td></tr>
 <tr class="memitem:ga881b5e5e94b214bd8aebfeed3e66add6" id="r_ga881b5e5e94b214bd8aebfeed3e66add6"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga881b5e5e94b214bd8aebfeed3e66add6">imgui.nextwindowposition</a> (number x, number y, ImGuiCond condition)</td></tr>
@@ -399,6 +509,14 @@ ImGuiMouseCursor&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiMous
 <tr class="separator:ga04d79040aa3d8c80371ec738a5fac1a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga6b20d9d4fa8e6e6577388bcbe879305d" id="r_ga6b20d9d4fa8e6e6577388bcbe879305d"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6b20d9d4fa8e6e6577388bcbe879305d">imgui.progressbar</a> (number percent, number width, number height)</td></tr>
 <tr class="separator:ga6b20d9d4fa8e6e6577388bcbe879305d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga797b2f20c6ac01d59c182d9459113be0" id="r_ga797b2f20c6ac01d59c182d9459113be0"><td class="memItemLeft" align="right" valign="top">number&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga797b2f20c6ac01d59c182d9459113be0">imgui.slider</a> (string label, number min, number max, number value)</td></tr>
+<tr class="separator:ga797b2f20c6ac01d59c182d9459113be0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab316d10f79dffdaa2f31fa3c17f25a1d" id="r_gab316d10f79dffdaa2f31fa3c17f25a1d"><td class="memItemLeft" align="right" valign="top">color&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab316d10f79dffdaa2f31fa3c17f25a1d">imgui.coloredit</a> (string label, color color, boolean alpha, ImGuiColorEditFlags flags)</td></tr>
+<tr class="separator:gab316d10f79dffdaa2f31fa3c17f25a1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadb49f7c2d1ee5fd6af911b2d7ef5094b" id="r_gadb49f7c2d1ee5fd6af911b2d7ef5094b"><td class="memItemLeft" align="right" valign="top">color&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gadb49f7c2d1ee5fd6af911b2d7ef5094b">imgui.colorpicker</a> (string label, color color, boolean alpha, ImGuiColorEditFlags flags)</td></tr>
+<tr class="separator:gadb49f7c2d1ee5fd6af911b2d7ef5094b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf7e3cf0bae9a0fe8c324f1679aafcd08" id="r_gaf7e3cf0bae9a0fe8c324f1679aafcd08"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf7e3cf0bae9a0fe8c324f1679aafcd08">imgui.colorbutton</a> (color color, string description, ImGuiColorEditFlags flags, number width, number height)</td></tr>
+<tr class="separator:gaf7e3cf0bae9a0fe8c324f1679aafcd08"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader">Layout &amp; style</h2></td></tr>
 <tr class="memitem:gac7da8cf9e0b33b1524b3c65a21532265" id="r_gac7da8cf9e0b33b1524b3c65a21532265"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac7da8cf9e0b33b1524b3c65a21532265">imgui.sameline</a> ()</td></tr>
@@ -415,6 +533,24 @@ ImGuiMouseCursor&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiMous
 <tr class="separator:gae50cd7b01df24ce08d8b5dd0bbf2fad4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
+<a id="ga52c26346c471d677ef31a1de812a11d1" name="ga52c26346c471d677ef31a1de812a11d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga52c26346c471d677ef31a1de812a11d1">&#9670;&#160;</a></span>imgui.about()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nil imgui.about </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shows ImGui's "About" window (version and credits) </p>
+
+</div>
+</div>
 <a id="ga9e543bd6693d6b83090761d03e5a9aca" name="ga9e543bd6693d6b83090761d03e5a9aca"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga9e543bd6693d6b83090761d03e5a9aca">&#9670;&#160;</a></span>imgui.button()</h2>
 
@@ -527,6 +663,137 @@ ImGuiMouseCursor&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiMous
 
 </div>
 </div>
+<a id="gaf7e3cf0bae9a0fe8c324f1679aafcd08" name="gaf7e3cf0bae9a0fe8c324f1679aafcd08"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf7e3cf0bae9a0fe8c324f1679aafcd08">&#9670;&#160;</a></span>imgui.colorbutton()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean imgui.colorbutton </td>
+          <td>(</td>
+          <td class="paramtype">color</td>          <td class="paramname"><span class="paramname"><em>color</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>description</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ImGuiColorEditFlags</td>          <td class="paramname"><span class="paramname"><em>flags</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>width</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>height</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shows a button filled with a color </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">color</td><td>The color </td></tr>
+    <tr><td class="paramname">description</td><td>Text for the button's tooltip <em>(optional, default: empty)</em> </td></tr>
+    <tr><td class="paramname">flags</td><td>Color edit flags, added together <em>(optional, default: ImGuiColorEditFlags_None)</em> </td></tr>
+    <tr><td class="paramname">width</td><td>Width of the button <em>(optional, default: automatic; give both width and height or neither)</em> </td></tr>
+    <tr><td class="paramname">height</td><td>Height of the button <em>(optional)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> on the frame the button is pressed </dd></dl>
+
+</div>
+</div>
+<a id="gab316d10f79dffdaa2f31fa3c17f25a1d" name="gab316d10f79dffdaa2f31fa3c17f25a1d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab316d10f79dffdaa2f31fa3c17f25a1d">&#9670;&#160;</a></span>imgui.coloredit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">color imgui.coloredit </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>label</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">color</td>          <td class="paramname"><span class="paramname"><em>color</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>alpha</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ImGuiColorEditFlags</td>          <td class="paramname"><span class="paramname"><em>flags</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shows a color box with an edit field and a button that opens a color picker </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">label</td><td>Text shown next to it </td></tr>
+    <tr><td class="paramname">color</td><td>Current color </td></tr>
+    <tr><td class="paramname">alpha</td><td><code>true</code> to also edit the alpha <em>(optional, default: false)</em> </td></tr>
+    <tr><td class="paramname">flags</td><td>Color edit flags, added together <em>(optional, default: ImGuiColorEditFlags_None)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The new color. Keep it in a variable and pass it back the next frame. </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">bgcolor = imgui.coloredit(<span class="stringliteral">&quot;Background&quot;</span>, bgcolor)</div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="gadb49f7c2d1ee5fd6af911b2d7ef5094b" name="gadb49f7c2d1ee5fd6af911b2d7ef5094b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadb49f7c2d1ee5fd6af911b2d7ef5094b">&#9670;&#160;</a></span>imgui.colorpicker()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">color imgui.colorpicker </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>label</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">color</td>          <td class="paramname"><span class="paramname"><em>color</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>alpha</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ImGuiColorEditFlags</td>          <td class="paramname"><span class="paramname"><em>flags</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shows a full color picker (a color square and a hue bar) </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">label</td><td>Text shown next to it </td></tr>
+    <tr><td class="paramname">color</td><td>Current color </td></tr>
+    <tr><td class="paramname">alpha</td><td><code>true</code> to also edit the alpha <em>(optional, default: false)</em> </td></tr>
+    <tr><td class="paramname">flags</td><td>Color edit flags, added together <em>(optional, default: ImGuiColorEditFlags_None)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The new color. Keep it in a variable and pass it back the next frame. </dd></dl>
+
+</div>
+</div>
 <a id="gab6c6a08a7726eff926cd34fdd863d1a3" name="gab6c6a08a7726eff926cd34fdd863d1a3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gab6c6a08a7726eff926cd34fdd863d1a3">&#9670;&#160;</a></span>imgui.combobox()</h2>
 
@@ -629,6 +896,24 @@ ImGuiMouseCursor&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiMous
       </table>
 </div><div class="memdoc">
 <p>Switches to the dark color theme </p>
+
+</div>
+</div>
+<a id="ga5fa3322ad12e847315531e9bbf148352" name="ga5fa3322ad12e847315531e9bbf148352"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5fa3322ad12e847315531e9bbf148352">&#9670;&#160;</a></span>imgui.demo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nil imgui.demo </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shows ImGui's demo window, which shows off every widget. Useful to see what ImGui can do. </p>
 
 </div>
 </div>
@@ -1205,6 +1490,49 @@ ImGuiMouseCursor&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiMous
 
 </div>
 </div>
+<a id="ga797b2f20c6ac01d59c182d9459113be0" name="ga797b2f20c6ac01d59c182d9459113be0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga797b2f20c6ac01d59c182d9459113be0">&#9670;&#160;</a></span>imgui.slider()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number imgui.slider </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>label</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>min</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>max</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shows a slider for picking a number </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">label</td><td>Text shown next to the slider </td></tr>
+    <tr><td class="paramname">min</td><td>Smallest value </td></tr>
+    <tr><td class="paramname">max</td><td>Biggest value </td></tr>
+    <tr><td class="paramname">value</td><td>Current value <em>(optional, default: 0)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The new value. Keep it in a variable and pass it back the next frame. </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">volume = imgui.slider(<span class="stringliteral">&quot;Volume&quot;</span>, 0, 100, volume)</div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
 <a id="ga702840bc8d9ef0c270fb46c0617547cf" name="ga702840bc8d9ef0c270fb46c0617547cf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga702840bc8d9ef0c270fb46c0617547cf">&#9670;&#160;</a></span>imgui.smallbutton()</h2>
 
@@ -1226,6 +1554,47 @@ ImGuiMouseCursor&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiMous
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> on the frame it's pressed </dd></dl>
+
+</div>
+</div>
+<a id="ga51c1d43d86e8eca9dad54c4e8689a254" name="ga51c1d43d86e8eca9dad54c4e8689a254"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga51c1d43d86e8eca9dad54c4e8689a254">&#9670;&#160;</a></span>imgui.styleeditor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nil imgui.styleeditor </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shows ImGui's style editor, for trying out colors, sizes and roundings of the widgets </p>
+
+</div>
+</div>
+<a id="ga3b5a1b1da14e12fb7c2b2d6f14e238ad" name="ga3b5a1b1da14e12fb7c2b2d6f14e238ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga3b5a1b1da14e12fb7c2b2d6f14e238ad">&#9670;&#160;</a></span>imgui.stylesel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nil imgui.stylesel </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>label</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shows a combo box for switching between the built-in themes (dark, light and classic) </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">label</td><td>Text shown next to the combo box </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -1336,6 +1705,24 @@ ImGuiMouseCursor&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiMous
 
 </div>
 </div>
+<a id="ga65a6636df6bd4af72b9716fe3a38aa27" name="ga65a6636df6bd4af72b9716fe3a38aa27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga65a6636df6bd4af72b9716fe3a38aa27">&#9670;&#160;</a></span>imgui.userguide()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nil imgui.userguide </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Shows ImGui's user guide (how to use the widgets) </p>
+
+</div>
+</div>
 <a id="ga967b5adb8db75d9a590c6882d1e1b184" name="ga967b5adb8db75d9a590c6882d1e1b184"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga967b5adb8db75d9a590c6882d1e1b184">&#9670;&#160;</a></span>imgui.version()</h2>
 
@@ -1382,8 +1769,8 @@ ImGuiMouseCursor&#160;</td><td class="memItemRight" valign="bottom"><b>ImGuiMous
 <dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">imgui.windowbegin(<span class="stringliteral">&quot;Info&quot;</span>, <a class="code hl_variable" href="#gaa97ca784a23e65d39cb085c8a160f0c5">ImGuiWindowFlags_NoMove</a> + <a class="code hl_variable" href="#ga4cc62487767dfe8032a4b3116f7ccb55">ImGuiWindowFlags_NoResize</a>)</div>
 <div class="line">imgui.text(<span class="stringliteral">&quot;This window can&#39;t be moved or resized&quot;</span>)</div>
 <div class="line">imgui.windowend()</div>
-<div class="ttc" id="agroup__imgui_html_ga4cc62487767dfe8032a4b3116f7ccb55"><div class="ttname"><a href="#ga4cc62487767dfe8032a4b3116f7ccb55">ImGuiWindowFlags_NoResize</a></div><div class="ttdeci">ImGuiWindowFlags ImGuiWindowFlags_NoResize</div><div class="ttdoc">Can&#39;t be resized by the user.</div><div class="ttdef"><b>Definition</b> lj_imgui.h:344</div></div>
-<div class="ttc" id="agroup__imgui_html_gaa97ca784a23e65d39cb085c8a160f0c5"><div class="ttname"><a href="#gaa97ca784a23e65d39cb085c8a160f0c5">ImGuiWindowFlags_NoMove</a></div><div class="ttdeci">ImGuiWindowFlags ImGuiWindowFlags_NoMove</div><div class="ttdoc">Can&#39;t be moved by the user.</div><div class="ttdef"><b>Definition</b> lj_imgui.h:345</div></div>
+<div class="ttc" id="agroup__imgui_html_ga4cc62487767dfe8032a4b3116f7ccb55"><div class="ttname"><a href="#ga4cc62487767dfe8032a4b3116f7ccb55">ImGuiWindowFlags_NoResize</a></div><div class="ttdeci">ImGuiWindowFlags ImGuiWindowFlags_NoResize</div><div class="ttdoc">Can&#39;t be resized by the user.</div><div class="ttdef"><b>Definition</b> lj_imgui.h:410</div></div>
+<div class="ttc" id="agroup__imgui_html_gaa97ca784a23e65d39cb085c8a160f0c5"><div class="ttname"><a href="#gaa97ca784a23e65d39cb085c8a160f0c5">ImGuiWindowFlags_NoMove</a></div><div class="ttdeci">ImGuiWindowFlags ImGuiWindowFlags_NoMove</div><div class="ttdoc">Can&#39;t be moved by the user.</div><div class="ttdef"><b>Definition</b> lj_imgui.h:411</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>

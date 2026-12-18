@@ -13,5 +13,6 @@ var group__audio =
     [ "audio.seek", "group__audio.html#gaca603a13783413e67652da0965b8b790", null ],
     [ "audio.stop", "group__audio.html#gabe831c854b6dc8a4f70b7a2a311894eb", null ],
     [ "audio.tags", "group__audio.html#ga8b75e8eb92aa6dca5d3ea033001a367c", null ],
+    [ "audio.trackerinfo", "group__audio.html#ga02938002f064f316cdf59f9d07d95fb1", null ],
     [ "audio.volume", "group__audio.html#ga08d5c080bcd6a40c8bd7ef442f407391", null ]
 ];

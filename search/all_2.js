@@ -2,7 +2,7 @@ var searchData=
 [
   ['dialogs_0',['System dialogs',['../group__os.html#autotoc_md0',1,'']]],
   ['documentation_1',['LifeLua Documentation',['../index.html',1,'']]],
-  ['documentation_2',['documentation',['../index.html#autotoc_md9',1,'About this documentation'],['../index.html#autotoc_md3',1,'How to read this documentation']]],
+  ['documentation_2',['documentation',['../index.html#autotoc_md12',1,'About this documentation'],['../index.html#autotoc_md6',1,'How to read this documentation']]],
   ['draw.circle_3',['draw.circle',['../group__draw.html#ga818bc981751ad2362b273413e8592501',1,'lj_draw.h']]],
   ['draw.clipcircle_4',['draw.clipcircle',['../group__draw.html#gae3f0cb482923a29dd66670a80d42050a',1,'lj_draw.h']]],
   ['draw.cliprect_5',['draw.cliprect',['../group__draw.html#gaa96071a799a6a24a592bc5721fd1c62d',1,'lj_draw.h']]],

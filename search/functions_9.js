@@ -1,9 +1,19 @@
 var searchData=
 [
-  ['sqlite3.close_0',['sqlite3.close',['../group__sqlite3.html#ga4a917d695b56155669c9c41b808e2022',1,'lj_sqlite.h']]],
-  ['sqlite3.open_1',['sqlite3.open',['../group__sqlite3.html#gad09f0f1eddd48d54c6a8a70b6f4d60bf',1,'lj_sqlite.h']]],
-  ['sqlite3.query_2',['sqlite3.query',['../group__sqlite3.html#gab697efd1a7eaa3fe13d8245a4a62ab4f',1,'lj_sqlite.h']]],
-  ['string.endswith_3',['string.endswith',['../group__string.html#ga7243eadeb8e61423af4532d84057625e',1,'lj_string.h']]],
-  ['string.split_4',['string.split',['../group__string.html#ga65f272aca55531cde1b5a9a3ab729071',1,'lj_string.h']]],
-  ['string.startswith_5',['string.startswith',['../group__string.html#ga789dc533a34288ab99d54f45b9243524',1,'lj_string.h']]]
+  ['socket.accept_0',['socket.accept',['../group__socket.html#ga8142bd74e9e46514963020f46289a55d',1,'lj_socket.h']]],
+  ['socket.close_1',['socket.close',['../group__socket.html#gad8bf8f4992c639e15f090a97a72c4720',1,'lj_socket.h']]],
+  ['socket.connect_2',['socket.connect',['../group__socket.html#ga5cf8b1ebf493608a841db3da52cfca6c',1,'lj_socket.h']]],
+  ['socket.host_3',['socket.host',['../group__socket.html#ga4f90e1bd25dc1174f4f3bbf01a138ae8',1,'lj_socket.h']]],
+  ['socket.receive_4',['socket.receive',['../group__socket.html#gab57e2bfc647dcd7ddd848eda3fea6745',1,'lj_socket.h']]],
+  ['socket.receivefrom_5',['socket.receivefrom',['../group__socket.html#ga6ca8f410e25e09913e4ec97798ab52bc',1,'lj_socket.h']]],
+  ['socket.send_6',['socket.send',['../group__socket.html#ga27a561548b6771e2bfdc3c1f5f363322',1,'lj_socket.h']]],
+  ['socket.sendto_7',['socket.sendto',['../group__socket.html#gab277afdcb51c3c071fa048ba3b35f59d',1,'lj_socket.h']]],
+  ['socket.setbroadcast_8',['socket.setbroadcast',['../group__socket.html#gad7ae47a01c796138399487ff4c76a3e9',1,'lj_socket.h']]],
+  ['socket.setnonblocking_9',['socket.setnonblocking',['../group__socket.html#gacd0c0fbe71082b5af2324dccf693c5a3',1,'lj_socket.h']]],
+  ['sqlite3.close_10',['sqlite3.close',['../group__sqlite3.html#ga4a917d695b56155669c9c41b808e2022',1,'lj_sqlite.h']]],
+  ['sqlite3.open_11',['sqlite3.open',['../group__sqlite3.html#gad09f0f1eddd48d54c6a8a70b6f4d60bf',1,'lj_sqlite.h']]],
+  ['sqlite3.query_12',['sqlite3.query',['../group__sqlite3.html#gab697efd1a7eaa3fe13d8245a4a62ab4f',1,'lj_sqlite.h']]],
+  ['string.endswith_13',['string.endswith',['../group__string.html#ga7243eadeb8e61423af4532d84057625e',1,'lj_string.h']]],
+  ['string.split_14',['string.split',['../group__string.html#ga65f272aca55531cde1b5a9a3ab729071',1,'lj_string.h']]],
+  ['string.startswith_15',['string.startswith',['../group__string.html#ga789dc533a34288ab99d54f45b9243524',1,'lj_string.h']]]
 ];

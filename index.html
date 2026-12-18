@@ -104,7 +104,7 @@ $(function(){initNavTree('index.html',''); initResizable(true); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p>LifeLua is a Lua interpreter for the PS Vita, based on LuaJIT 2.1. You write your app in Lua and LifeLua runs it, with libraries for drawing, images, sound, controls, files, networking, system dialogs and more.</p>
-<h2><a class="anchor" id="autotoc_md1"></a>
+<h2><a class="anchor" id="autotoc_md4"></a>
 Getting started</h2>
 <ol type="1">
 <li>Install the LifeLua VPK on your PS Vita.</li>
@@ -113,7 +113,7 @@ Getting started</h2>
 <li>Start LifeLua from the LiveArea. It runs <code>main.lua</code>.</li>
 </ol>
 <p>If <code>main.lua</code> is missing or has an error, LifeLua shows the error message on screen with three options: press <b>Cross</b> to run <code>main.lua</code> again, <b>Square</b> to start an FTP server (so you can upload a fixed <code>main.lua</code> from a computer without leaving the app) or <b>Circle</b> to close LifeLua. This makes it quick to fix mistakes and try again.</p>
-<h2><a class="anchor" id="autotoc_md2"></a>
+<h2><a class="anchor" id="autotoc_md5"></a>
 Your first app</h2>
 <p>A LifeLua app is usually one loop that runs once per frame: read the controls, draw everything, then show the frame.</p>
 <div class="fragment"><div class="line">local white = color.new(255, 255, 255)</div>
@@ -139,7 +139,7 @@ Your first app</h2>
 <div class="ttc" id="agroup__controls_html_ga9f507a805c7e695675ef66dce0ce57c8"><div class="ttname"><a href="group__controls.html#ga9f507a805c7e695675ef66dce0ce57c8">SCE_CTRL_LEFT</a></div><div class="ttdeci">SceCtrlButtons SCE_CTRL_LEFT</div><div class="ttdoc">D-pad left.</div><div class="ttdef"><b>Definition</b> lj_controls.h:31</div></div>
 <div class="ttc" id="agroup__controls_html_gaa0afec853485e1f99df5ea3de6ddf6c2"><div class="ttname"><a href="group__controls.html#gaa0afec853485e1f99df5ea3de6ddf6c2">SCE_CTRL_DOWN</a></div><div class="ttdeci">SceCtrlButtons SCE_CTRL_DOWN</div><div class="ttdoc">D-pad down.</div><div class="ttdef"><b>Definition</b> lj_controls.h:30</div></div>
 </div><!-- fragment --><p>More examples are in the <a href="examples.html">Examples</a> tab, and the <code>sample</code> folder of the <a href="https://github.com/HarommelRabbid/LifeLua/tree/main/sample">source code</a> has a full showcase app.</p>
-<h2><a class="anchor" id="autotoc_md3"></a>
+<h2><a class="anchor" id="autotoc_md6"></a>
 How to read this documentation</h2>
 <p>The libraries are listed in the <a href="topics.html">Libraries</a> tab. Every function is shown like this:</p>
 <div class="fragment"><div class="line">nil image.display(image image, number x, number y, color tint)</div>
@@ -150,7 +150,7 @@ How to read this documentation</h2>
 <li>Names in CAPITALS (like <code>SCE_CTRL_CROSS</code>) are <b>constants</b>: global variables holding numbers, ready to use.</li>
 <li>Functions whose first parameter is an object (an image, a color, an audio, ...) can also be called as <b>methods</b>, so <code>image.display(img, 0, 0)</code> can be written as <code>img:display(0, 0)</code>.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md4"></a>
+<h2><a class="anchor" id="autotoc_md7"></a>
 Libraries</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -178,9 +178,17 @@ Libraries</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="group__os.html">os</a>   </td><td class="markdownTableBodyNone">System dialogs (keyboard, messages), apps, battery, power, system info    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a class="el" href="group__io.html">io</a>   </td><td class="markdownTableBodyNone">Files, folders (copying, deleting), archives, hashes    </td></tr>
+<td class="markdownTableBodyNone"><a class="el" href="group__ime.html">ime</a>   </td><td class="markdownTableBodyNone">The system keyboard while your app keeps running    </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="group__clipboard.html">clipboard</a>   </td><td class="markdownTableBodyNone">The system clipboard    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="group__trophy.html">trophy</a>   </td><td class="markdownTableBodyNone">Trophies for your app    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="group__io.html">io</a>   </td><td class="markdownTableBodyNone">Files, folders (copying, deleting), archives, hashes    </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="group__network.html">network</a>   </td><td class="markdownTableBodyNone">Wi-Fi, downloads, FTP server    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="group__socket.html">socket</a>   </td><td class="markdownTableBodyNone">Sending and receiving data over TCP and UDP    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="group__json.html">json</a> / <a class="el" href="group__toml.html">toml</a>   </td><td class="markdownTableBodyNone">Reading and writing JSON, reading TOML    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -188,10 +196,13 @@ Libraries</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="group__thread.html">thread</a>   </td><td class="markdownTableBodyNone">Running code at the same time as your main loop    </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="group__atomic.html">atomic</a>   </td><td class="markdownTableBodyNone">Numbers and booleans shared between threads    </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="group__string.html">string</a> / <a class="el" href="group__table.html">table</a> / <a class="el" href="group__math.html">math</a>   </td><td class="markdownTableBodyNone">Extra functions added to Lua's standard libraries   </td></tr>
 </table>
+<p>LifeLua uses a current LuaJIT 2.1, so besides normal Lua 5.1 code it also understands the <a href="https://luajit.org/extensions.html#lj30_bp_syntax">syntax extensions LuaJIT backported from 3.0</a>: compound assignment (<code>x += 1</code>, <code>s ..= "!"</code>), bitwise operators (<code>&amp;</code>, <code>|</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>), <code>!=</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>, <code>continue</code>, <code>const</code>, <code>?.</code>, <code>??</code> and more. Scripts that use them won't run on older LifeLua versions.</p>
 <p>All of the standard Lua 5.1 libraries are available too (<code>string</code>, <code>table</code>, <code>math</code>, <code>io</code>, <code>os</code>, ...), plus LuaJIT's <code>bit</code>, <code>ffi</code> and <code>jit</code> libraries. They are documented in the <a href="https://www.lua.org/manual/5.1/manual.html">Lua 5.1 manual</a> and on the <a href="https://luajit.org/extensions.html">LuaJIT website</a>. The <a href="https://github.com/starwing/luautf8">luautf8</a> library by starwing is also included, as <code>utf8</code>, for working with UTF-8 text.</p>
-<h2><a class="anchor" id="autotoc_md5"></a>
+<h2><a class="anchor" id="autotoc_md8"></a>
 LifeLua's types</h2>
 <p>Besides Lua's own types, LifeLua functions use these objects:</p>
 <table class="markdownTable">
@@ -208,14 +219,18 @@ LifeLua's types</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>timer</code>   </td><td class="markdownTableBodyNone"><a class="el" href="group__timer.html#gacdc6f57153b775292bc6658f2e9e382c">timer.new()</a>   </td><td class="markdownTableBodyNone">A stopwatch    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>thread</code>   </td><td class="markdownTableBodyNone"><a class="el" href="group__thread.html#ga12b7a35376b699f918856f9ffc1f9e12">thread.new()</a>   </td><td class="markdownTableBodyNone">A function running at the same time as the main code    </td></tr>
+<td class="markdownTableBodyNone"><code>thread</code>   </td><td class="markdownTableBodyNone"><a class="el" href="group__thread.html#ga742c9a247043477037a6fa812d9aa0db">thread.new()</a>   </td><td class="markdownTableBodyNone">Lua code running at the same time as the main code    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>atomic</code>   </td><td class="markdownTableBodyNone"><a class="el" href="group__atomic.html#ga5c13233ebc6eaff8b58f387b667ff98d">atomic.new()</a>, <a class="el" href="group__atomic.html#gaaff6900d5d684088d2d89266f2d9f04d">atomic.find()</a>   </td><td class="markdownTableBodyNone">A number or boolean shared between threads    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>socket</code>   </td><td class="markdownTableBodyNone"><a class="el" href="group__socket.html#ga5cf8b1ebf493608a841db3da52cfca6c">socket.connect()</a>, <a class="el" href="group__socket.html#ga4f90e1bd25dc1174f4f3bbf01a138ae8">socket.host()</a>, <a class="el" href="group__socket.html#ga8142bd74e9e46514963020f46289a55d">socket.accept()</a>   </td><td class="markdownTableBodyNone">A network connection    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>sqlite3</code>   </td><td class="markdownTableBodyNone"><a class="el" href="group__sqlite3.html#gad09f0f1eddd48d54c6a8a70b6f4d60bf">sqlite3.open()</a>   </td><td class="markdownTableBodyNone">An open database    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>jsonnull</code>   </td><td class="markdownTableBodyNone">json.null   </td><td class="markdownTableBodyNone">JSON's <code>null</code> value   </td></tr>
 </table>
 <p>They are freed automatically when they're no longer used, like any other Lua value.</p>
-<h2><a class="anchor" id="autotoc_md6"></a>
+<h2><a class="anchor" id="autotoc_md9"></a>
 Callbacks</h2>
 <p>Some functions wait until they're done (like a download or a system dialog), so your main loop doesn't run in the meantime. To show progress or keep drawing during that time, define a <b>global function</b> with one of these names. LifeLua calls it for you:</p>
 <table class="markdownTable">
@@ -230,9 +245,11 @@ Callbacks</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>LifeLuaCopying</code>   </td><td class="markdownTableBodyNone"><a class="el" href="group__io.html#gaf2f909e4c41e451704af684840a5e19a">io.copy()</a>   </td><td class="markdownTableBodyNone">source path, destination path, copied bytes, file size, number    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>LifeLuaIMEDialog</code>, <code>LifeLuaMessageDialog</code>, ...   </td><td class="markdownTableBodyNone">The <a class="el" href="group__os.html">os</a> dialogs   </td><td class="markdownTableBodyNone">none (see the list in <a class="el" href="group__os.html">os</a>)   </td></tr>
+<td class="markdownTableBodyNone"><code>LifeLuaIMEDialog</code>, <code>LifeLuaMessageDialog</code>, ...   </td><td class="markdownTableBodyNone">The <a class="el" href="group__os.html">os</a> dialogs   </td><td class="markdownTableBodyNone">none (see the list in <a class="el" href="group__os.html">os</a>)    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>LifeLuaTrophySetupDialog</code>   </td><td class="markdownTableBodyNone"><a class="el" href="group__trophy.html#ga17b094a82fe77a82e00ff54784cff978">trophy.init()</a>   </td><td class="markdownTableBodyNone">none   </td></tr>
 </table>
-<h2><a class="anchor" id="autotoc_md7"></a>
+<h2><a class="anchor" id="autotoc_md10"></a>
 Tips</h2>
 <ul>
 <li><code>print()</code> writes to the debug console, which isn't visible on the PS Vita's screen. Use <a class="el" href="group__draw.html#gacaab7eae04248be20c8e3d8906f20d5b">draw.text()</a> to show values while testing.</li>
@@ -240,13 +257,13 @@ Tips</h2>
 <li>Save your app's files in its own folder in <code>ux0:data/</code> (e.g. <code>ux0:data/myapp/</code>), and create it with <a class="el" href="group__io.html#gaeb8893d8c6955069abbaf9c3c17d6ab1">io.newfolder()</a> first.</li>
 <li>Lua lists start at index <b>1</b>, and LifeLua's lists (touch points, folder contents, combo box items, ...) do too.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md8"></a>
+<h2><a class="anchor" id="autotoc_md11"></a>
 Compiling LifeLua</h2>
 <p>To get the newest features before a release, you can compile LifeLua yourself. See the <a href="https://github.com/HarommelRabbid/LifeLua#compiling">README</a> for the steps.</p>
-<h2><a class="anchor" id="autotoc_md9"></a>
+<h2><a class="anchor" id="autotoc_md12"></a>
 About this documentation</h2>
 <p>This documentation was largely rewritten with the help of AI (Claude by Anthropic), checked against LifeLua's source code. If you find something that doesn't match how LifeLua behaves, please <a href="https://github.com/HarommelRabbid/LifeLua/issues">open an issue</a>.</p>
-<h2><a class="anchor" id="autotoc_md10"></a>
+<h2><a class="anchor" id="autotoc_md13"></a>
 License</h2>
 <p>LifeLua is licensed under the <a href="https://github.com/HarommelRabbid/LifeLua/blob/main/LICENSE">GPLv3 license</a>.</p>
 <hr  />

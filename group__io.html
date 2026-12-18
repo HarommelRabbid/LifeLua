@@ -114,7 +114,10 @@ $(function(){initNavTree('group__io.html',''); initResizable(true); });
 <li><code>app0:</code> is your app's own folder, where <code>main.lua</code> is</li>
 <li><code>ux0:data/</code> is the usual place to save your app's files</li>
 <li><code>ux0:</code>, <code>ur0:</code>, <code>uma0:</code>, <code>imc0:</code>, ... are the memory card and other storage</li>
+<li><code>photo0:</code>, <code>music0:</code> and <code>video0:</code> are the folders of the Photos, Music and Videos apps</li>
+<li><code>cache0:</code> is a cache folder just for your app, for temporary files that are fine to lose</li>
 </ul>
+<dl class="section note"><dt>Note</dt><dd><code>cache0:</code> only exists if your app's title ID has the form of 4 capital letters and 5 digits (e.g. <code>ABCD12345</code>). With any other title ID, including LifeLua's own <code>LIFELUAJT</code>, the system doesn't create it and paths starting with <code>cache0:</code> fail. Use a folder in <code>ux0:data/</code> for temporary files in that case.</dd></dl>
 <div class="fragment"><div class="line"><span class="keywordflow">if</span> not io.exists(<span class="stringliteral">&quot;ux0:data/myapp&quot;</span>) then</div>
 <div class="line">    io.newfolder(<span class="stringliteral">&quot;ux0:data/myapp&quot;</span>)</div>
 <div class="line">end</div>
@@ -162,6 +165,12 @@ Functions</h2></td></tr>
 <tr class="separator:gadfd9513cfb5758e037e2e580c55ab7d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga3c59083548eb96cadf19cb2aca7d5e88" id="r_ga3c59083548eb96cadf19cb2aca7d5e88"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga3c59083548eb96cadf19cb2aca7d5e88">io.sha256</a> (string text)</td></tr>
 <tr class="separator:ga3c59083548eb96cadf19cb2aca7d5e88"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadaef1f2f2a21dc4f441218e0cfa960bc" id="r_gadaef1f2f2a21dc4f441218e0cfa960bc"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gadaef1f2f2a21dc4f441218e0cfa960bc">io.sha512</a> (string text)</td></tr>
+<tr class="separator:gadaef1f2f2a21dc4f441218e0cfa960bc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2546caaacaad8537d01ae3b2274bc548" id="r_ga2546caaacaad8537d01ae3b2274bc548"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga2546caaacaad8537d01ae3b2274bc548">io.base64encode</a> (string data, boolean url_safe)</td></tr>
+<tr class="separator:ga2546caaacaad8537d01ae3b2274bc548"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac00b5b00944faf4e2dfa1d27fbd06782" id="r_gac00b5b00944faf4e2dfa1d27fbd06782"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac00b5b00944faf4e2dfa1d27fbd06782">io.base64decode</a> (string text)</td></tr>
+<tr class="separator:gac00b5b00944faf4e2dfa1d27fbd06782"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="ga91876b1c76ef231873e9e0a9c1fa06ca" name="ga91876b1c76ef231873e9e0a9c1fa06ca"></a>
@@ -198,6 +207,61 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> when done </dd></dl>
 <dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">io.archive(<span class="stringliteral">&quot;ux0:data/myapp&quot;</span>, <span class="stringliteral">&quot;ux0:data/myapp_backup.zip&quot;</span>)</div>
 <div class="line">io.archive({[<span class="stringliteral">&quot;ux0:data/myapp/save.txt&quot;</span>] = <span class="stringliteral">&quot;save.txt&quot;</span>}, <span class="stringliteral">&quot;ux0:data/save.7z&quot;</span>, <span class="stringliteral">&quot;7z&quot;</span>)</div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="gac00b5b00944faf4e2dfa1d27fbd06782" name="gac00b5b00944faf4e2dfa1d27fbd06782"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac00b5b00944faf4e2dfa1d27fbd06782">&#9670;&#160;</a></span>io.base64decode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string io.base64decode </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Decodes Base64 text back into the original data </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">text</td><td>The Base64 text. Both the standard and the URL-safe alphabet work, the <code>=</code> padding is optional, and spaces or line breaks are ignored. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The decoded data, or <code>nil</code> if the text isn't valid Base64 </dd></dl>
+
+</div>
+</div>
+<a id="ga2546caaacaad8537d01ae3b2274bc548" name="ga2546caaacaad8537d01ae3b2274bc548"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2546caaacaad8537d01ae3b2274bc548">&#9670;&#160;</a></span>io.base64encode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string io.base64encode </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>url_safe</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Encodes data as Base64 text, e.g. to put binary data into JSON or a URL </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>The data to encode (any bytes) </td></tr>
+    <tr><td class="paramname">url_safe</td><td><code>true</code> to use the URL-safe alphabet (<code>-</code> and <code>_</code> instead of <code>+</code> and <code>/</code>, and no <code>=</code> padding at the end) <em>(optional, default: false)</em> </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The Base64 text </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">print(io.base64encode(<span class="stringliteral">&quot;hello&quot;</span>)) -- aGVsbG8=</div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -684,6 +748,30 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The hash as uppercase hexadecimal text </dd></dl>
+
+</div>
+</div>
+<a id="gadaef1f2f2a21dc4f441218e0cfa960bc" name="gadaef1f2f2a21dc4f441218e0cfa960bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadaef1f2f2a21dc4f441218e0cfa960bc">&#9670;&#160;</a></span>io.sha512()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string io.sha512 </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Calculates the SHA-512 hash of a text </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">text</td><td>The text (any data works, it doesn't need to be readable text) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The hash as uppercase hexadecimal text (128 characters) </dd></dl>
 
 </div>
 </div>

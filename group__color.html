@@ -137,6 +137,10 @@ Functions</h2></td></tr>
 <tr class="separator:ga1e56f53b61334870d8e288f0eb0472c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga59d5da0ed7be42ea5b6d827a4b1968fc" id="r_ga59d5da0ed7be42ea5b6d827a4b1968fc"><td class="memItemLeft" align="right" valign="top">color&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga59d5da0ed7be42ea5b6d827a4b1968fc">color.mix</a> (color color1, color color2, number p1, number p2)</td></tr>
 <tr class="separator:ga59d5da0ed7be42ea5b6d827a4b1968fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga3b159e144a1d0ccc4b31631011b5c374" id="r_ga3b159e144a1d0ccc4b31631011b5c374"><td class="memItemLeft" align="right" valign="top">color&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga3b159e144a1d0ccc4b31631011b5c374">color.invert</a> (color color)</td></tr>
+<tr class="separator:ga3b159e144a1d0ccc4b31631011b5c374"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf0bfe75990619330ad1f65c11e91e3fc" id="r_gaf0bfe75990619330ad1f65c11e91e3fc"><td class="memItemLeft" align="right" valign="top">color&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf0bfe75990619330ad1f65c11e91e3fc">color.grayscale</a> (color color)</td></tr>
+<tr class="separator:gaf0bfe75990619330ad1f65c11e91e3fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gafa84a40332bd023b59171a20f8386023" id="r_gafa84a40332bd023b59171a20f8386023"><td class="memItemLeft" align="right" valign="top">color&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafa84a40332bd023b59171a20f8386023">tocolor</a> (number color)</td></tr>
 <tr class="separator:gafa84a40332bd023b59171a20f8386023"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -291,6 +295,57 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The green value (0-255) if <code>g</code> is omitted, otherwise a new color with the changed green value </dd></dl>
+
+</div>
+</div>
+<a id="gaf0bfe75990619330ad1f65c11e91e3fc" name="gaf0bfe75990619330ad1f65c11e91e3fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf0bfe75990619330ad1f65c11e91e3fc">&#9670;&#160;</a></span>color.grayscale()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">color color.grayscale </td>
+          <td>(</td>
+          <td class="paramtype">color</td>          <td class="paramname"><span class="paramname"><em>color</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Turns a color into the matching shade of gray (the alpha stays the same)</p>
+<p>Also available as a method: <code>c:grayscale()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">color</td><td>The color </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The new color </dd></dl>
+
+</div>
+</div>
+<a id="ga3b159e144a1d0ccc4b31631011b5c374" name="ga3b159e144a1d0ccc4b31631011b5c374"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga3b159e144a1d0ccc4b31631011b5c374">&#9670;&#160;</a></span>color.invert()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">color color.invert </td>
+          <td>(</td>
+          <td class="paramtype">color</td>          <td class="paramname"><span class="paramname"><em>color</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Inverts a color (like a photo negative): every channel becomes 255 minus its value.</p>
+<p>Also available as a method: <code>c:invert()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">color</td><td>The color </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The new color </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>The alpha is inverted too, so a fully opaque color becomes fully transparent. Use <code>c:invert():a(c:a())</code> to keep the original alpha. </dd></dl>
 
 </div>
 </div>
@@ -467,7 +522,7 @@ Functions</h2></td></tr>
 <dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local red  = <a class="code hl_function" href="#gafa84a40332bd023b59171a20f8386023">tocolor</a>(0xFF0000FF) -- alpha FF, blue 00, green 00, red FF</div>
 <div class="line">local blue = <a class="code hl_function" href="#gafa84a40332bd023b59171a20f8386023">tocolor</a>(0xFFFF0000) -- alpha FF, blue FF, green 00, red 00</div>
 <div class="line">draw.rect(0, 0, 100, 100, 0xFF00FF00) -- green, without converting first</div>
-<div class="ttc" id="agroup__color_html_gafa84a40332bd023b59171a20f8386023"><div class="ttname"><a href="#gafa84a40332bd023b59171a20f8386023">tocolor</a></div><div class="ttdeci">color tocolor(number color)</div><div class="ttdef"><b>Definition</b> lj_draw.h:379</div></div>
+<div class="ttc" id="agroup__color_html_gafa84a40332bd023b59171a20f8386023"><div class="ttname"><a href="#gafa84a40332bd023b59171a20f8386023">tocolor</a></div><div class="ttdeci">color tocolor(number color)</div><div class="ttdef"><b>Definition</b> lj_draw.h:397</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>

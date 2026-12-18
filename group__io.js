@@ -1,6 +1,8 @@
 var group__io =
 [
     [ "io.archive", "group__io.html#ga91876b1c76ef231873e9e0a9c1fa06ca", null ],
+    [ "io.base64decode", "group__io.html#gac00b5b00944faf4e2dfa1d27fbd06782", null ],
+    [ "io.base64encode", "group__io.html#ga2546caaacaad8537d01ae3b2274bc548", null ],
     [ "io.copy", "group__io.html#gaf2f909e4c41e451704af684840a5e19a", null ],
     [ "io.crc32", "group__io.html#ga303d6f21c105ac6d731d41f54ba4e782", null ],
     [ "io.delete", "group__io.html#gab835b13b970fe00fd1d4b742295e6f3f", null ],
@@ -18,5 +20,6 @@ var group__io =
     [ "io.readsfo", "group__io.html#ga8c128ba8f6dcaac2f381017b9c129ab7", null ],
     [ "io.sha1", "group__io.html#gadfd9513cfb5758e037e2e580c55ab7d6", null ],
     [ "io.sha256", "group__io.html#ga3c59083548eb96cadf19cb2aca7d5e88", null ],
+    [ "io.sha512", "group__io.html#gadaef1f2f2a21dc4f441218e0cfa960bc", null ],
     [ "io.workpath", "group__io.html#ga5c1d89f75131930adbd4589e355562fe", null ]
 ];

@@ -148,6 +148,8 @@ Functions</h2></td></tr>
 <tr class="separator:ga724e30934f68b4c169c19e1e0f8c64d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga8b75e8eb92aa6dca5d3ea033001a367c" id="r_ga8b75e8eb92aa6dca5d3ea033001a367c"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8b75e8eb92aa6dca5d3ea033001a367c">audio.tags</a> (audio audio)</td></tr>
 <tr class="separator:ga8b75e8eb92aa6dca5d3ea033001a367c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga02938002f064f316cdf59f9d07d95fb1" id="r_ga02938002f064f316cdf59f9d07d95fb1"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga02938002f064f316cdf59f9d07d95fb1">audio.trackerinfo</a> (audio audio)</td></tr>
+<tr class="separator:ga02938002f064f316cdf59f9d07d95fb1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="ga724e30934f68b4c169c19e1e0f8c64d5" name="ga724e30934f68b4c169c19e1e0f8c64d5"></a>
@@ -171,7 +173,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>nil</code> if it isn't an .OGG file, otherwise a table with these string fields:<ul>
+<dl class="section return"><dt>Returns</dt><dd><code>nil</code> if it isn't an .OGG file, otherwise a table with these string fields (a field is missing if the file doesn't have it):<ul>
 <li><code>title</code></li>
 <li><code>album</code></li>
 <li><code>artist</code></li>
@@ -254,7 +256,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>nil</code> if there is no ID3v1 tag, otherwise a table with these string fields:<ul>
+<dl class="section return"><dt>Returns</dt><dd><code>nil</code> if there is no ID3v1 tag, otherwise a table with these string fields (a field is missing if the tag doesn't have it):<ul>
 <li><code>title</code></li>
 <li><code>artist</code></li>
 <li><code>album</code></li>
@@ -288,14 +290,14 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>nil</code> if there is no ID3v2 tag, otherwise a table with these fields:<ul>
+<dl class="section return"><dt>Returns</dt><dd><code>nil</code> if there is no ID3v2 tag, otherwise a table with these fields (a field is missing if the tag doesn't have it):<ul>
 <li><b>string</b> <code>title</code></li>
 <li><b>string</b> <code>artist</code></li>
 <li><b>string</b> <code>album</code></li>
 <li><b>string</b> <code>comment</code></li>
 <li><b>string</b> <code>year</code></li>
 <li><b>string</b> <code>genre</code></li>
-<li><b>image</b> <code>cover</code>: The album cover (.JPG or .PNG), if there is one </li>
+<li><b>image</b> <code>cover</code>: The album cover (.JPG or .PNG). If the tag has several pictures, the front cover is used. </li>
 </ul>
 </dd></dl>
 
@@ -512,7 +514,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><code>nil</code> if it isn't an .OPUS file, otherwise a table with these fields:<ul>
+<dl class="section return"><dt>Returns</dt><dd><code>nil</code> if it isn't an .OPUS file, otherwise a table with these fields (a field is missing if the file doesn't have it):<ul>
 <li><b>string</b> <code>title</code></li>
 <li><b>string</b> <code>album</code></li>
 <li><b>string</b> <code>artist</code></li>
@@ -520,6 +522,48 @@ Functions</h2></td></tr>
 <li><b>string</b> <code>comment</code></li>
 <li><b>string</b> <code>genre</code></li>
 <li><b>image</b> <code>image</code>: The front cover, if there is one </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="ga02938002f064f316cdf59f9d07d95fb1" name="ga02938002f064f316cdf59f9d07d95fb1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga02938002f064f316cdf59f9d07d95fb1">&#9670;&#160;</a></span>audio.trackerinfo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">table audio.trackerinfo </td>
+          <td>(</td>
+          <td class="paramtype">audio</td>          <td class="paramname"><span class="paramname"><em>audio</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Gets information about a tracker module (.MOD, .XM, .IT, .S3M, ...)</p>
+<p>Method form: <code>snd:trackerinfo()</code> </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">audio</td><td>The audio (tracker modules only) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>nil</code> if it isn't a tracker module, otherwise a table with these fields:<ul>
+<li><b>string</b> <code>title</code>: The module's name</li>
+<li><b>string</b> <code>format</code>: The module format, often with the tracker it was made with</li>
+<li><b>string</b> <code>comment</code>: The module's comment, if it has one</li>
+<li><b>number</b> <code>patterns</code>: Number of patterns</li>
+<li><b>number</b> <code>tracks</code>: Number of tracks</li>
+<li><b>number</b> <code>tracksperpattern</code>: Number of channels (tracks played at the same time)</li>
+<li><b>number</b> <code>instruments</code>: Number of instruments</li>
+<li><b>number</b> <code>samples</code>: Number of samples</li>
+<li><b>number</b> <code>speed</code>: Initial speed</li>
+<li><b>number</b> <code>bpm</code>: Initial tempo, in beats per minute</li>
+<li><b>number</b> <code>length</code>: Length of the song, in patterns</li>
+<li><b>number</b> <code>restartpos</code>: Position the song restarts from when it loops</li>
+<li><b>number</b> <code>volume</code>: Global volume</li>
+<li><b>number</b> <code>vol_base</code>: The volume scale used by the format</li>
+<li><b>number</b> <code>nsequences</code>: Number of sequences (separate songs) in the module </li>
 </ul>
 </dd></dl>
 

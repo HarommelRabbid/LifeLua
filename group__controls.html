@@ -141,10 +141,8 @@ Functions</h2></td></tr>
 <tr class="separator:ga0bf0dd31e71170ddabce857fa5f0a69e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga930bc66fc6e085d685c11630d6d42ff5" id="r_ga930bc66fc6e085d685c11630d6d42ff5"><td class="memItemLeft" align="right" valign="top">boolean&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga930bc66fc6e085d685c11630d6d42ff5">controls.check</a> (SceCtrlButtons button)</td></tr>
 <tr class="separator:ga930bc66fc6e085d685c11630d6d42ff5"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga9fe9b7b41cca2adf6d7f588877dbd3cb" id="r_ga9fe9b7b41cca2adf6d7f588877dbd3cb"><td class="memItemLeft" align="right" valign="top">number&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9fe9b7b41cca2adf6d7f588877dbd3cb">controls.leftanalog</a> ()</td></tr>
-<tr class="separator:ga9fe9b7b41cca2adf6d7f588877dbd3cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga96d00f0fcb72baca8596ca5d4ad2a369" id="r_ga96d00f0fcb72baca8596ca5d4ad2a369"><td class="memItemLeft" align="right" valign="top">number&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga96d00f0fcb72baca8596ca5d4ad2a369">controls.rightanalog</a> ()</td></tr>
-<tr class="separator:ga96d00f0fcb72baca8596ca5d4ad2a369"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga67a34ba8da58e61488d61a7c5a28f5da" id="r_ga67a34ba8da58e61488d61a7c5a28f5da"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga67a34ba8da58e61488d61a7c5a28f5da">controls.analogsticks</a> ()</td></tr>
+<tr class="separator:ga67a34ba8da58e61488d61a7c5a28f5da"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga255d4340279b32ce0f63fd518ae578af" id="r_ga255d4340279b32ce0f63fd518ae578af"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga255d4340279b32ce0f63fd518ae578af">controls.accelerometer</a> ()</td></tr>
 <tr class="separator:ga255d4340279b32ce0f63fd518ae578af"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gac6712bbf1ea732d1b0b4c06f04fc80a7" id="r_gac6712bbf1ea732d1b0b4c06f04fc80a7"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac6712bbf1ea732d1b0b4c06f04fc80a7">controls.gyroscope</a> ()</td></tr>
@@ -157,6 +155,8 @@ Functions</h2></td></tr>
 <tr class="separator:gad466d9e65e606bdd338ca32a722d61eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga9bdb63bd501274161a0ec7f0bb4b5f09" id="r_ga9bdb63bd501274161a0ec7f0bb4b5f09"><td class="memItemLeft" align="right" valign="top">nil&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9bdb63bd501274161a0ec7f0bb4b5f09">controls.lightbar</a> (number r, number g, number b, number port)</td></tr>
 <tr class="separator:ga9bdb63bd501274161a0ec7f0bb4b5f09"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga82bdb2cc4efcb741d35e7ed3008f38cf" id="r_ga82bdb2cc4efcb741d35e7ed3008f38cf"><td class="memItemLeft" align="right" valign="top">table&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga82bdb2cc4efcb741d35e7ed3008f38cf">controls.info</a> ()</td></tr>
+<tr class="separator:ga82bdb2cc4efcb741d35e7ed3008f38cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader">Buttons</h2></td></tr>
 <tr class="memitem:ga06e99d77a67035d1f4d2a27d38858f93" id="r_ga06e99d77a67035d1f4d2a27d38858f93"><td class="memItemLeft" align="right" valign="top"><a id="ga06e99d77a67035d1f4d2a27d38858f93" name="ga06e99d77a67035d1f4d2a27d38858f93"></a>
@@ -263,6 +263,30 @@ SceCtrlButtons&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_HE
 SceCtrlButtons&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_INTERCEPTED</b></td></tr>
 <tr class="memdesc:ga8bbcea0df733829413e549b64d99fdb0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The input is being used by the system (e.g. the quick menu is open) <br /></td></tr>
 <tr class="separator:ga8bbcea0df733829413e549b64d99fdb0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader">Controller types</h2></td></tr>
+<tr><td class="ititle" colspan="2"><p>Returned by <a class="el" href="#ga82bdb2cc4efcb741d35e7ed3008f38cf">controls.info()</a> </p>
+</td></tr>
+<tr class="memitem:ga49157486074734506bafc85828f1dbbb" id="r_ga49157486074734506bafc85828f1dbbb"><td class="memItemLeft" align="right" valign="top"><a id="ga49157486074734506bafc85828f1dbbb" name="ga49157486074734506bafc85828f1dbbb"></a>
+SceCtrlExternalInputMode&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_TYPE_UNPAIRED</b></td></tr>
+<tr class="memdesc:ga49157486074734506bafc85828f1dbbb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nothing connected. <br /></td></tr>
+<tr class="separator:ga49157486074734506bafc85828f1dbbb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8dd7fcbdc44a9da1f739e68d37c6fa60" id="r_ga8dd7fcbdc44a9da1f739e68d37c6fa60"><td class="memItemLeft" align="right" valign="top"><a id="ga8dd7fcbdc44a9da1f739e68d37c6fa60" name="ga8dd7fcbdc44a9da1f739e68d37c6fa60"></a>
+SceCtrlExternalInputMode&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_TYPE_PHY</b></td></tr>
+<tr class="memdesc:ga8dd7fcbdc44a9da1f739e68d37c6fa60"><td class="mdescLeft">&#160;</td><td class="mdescRight">The PS Vita's own buttons. <br /></td></tr>
+<tr class="separator:ga8dd7fcbdc44a9da1f739e68d37c6fa60"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga758c18ad94c47e69430d4facbf1797ae" id="r_ga758c18ad94c47e69430d4facbf1797ae"><td class="memItemLeft" align="right" valign="top"><a id="ga758c18ad94c47e69430d4facbf1797ae" name="ga758c18ad94c47e69430d4facbf1797ae"></a>
+SceCtrlExternalInputMode&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_TYPE_VIRT</b></td></tr>
+<tr class="memdesc:ga758c18ad94c47e69430d4facbf1797ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual controller (PS TV) <br /></td></tr>
+<tr class="separator:ga758c18ad94c47e69430d4facbf1797ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga912c5cd98da45dd7867d410280df5d9d" id="r_ga912c5cd98da45dd7867d410280df5d9d"><td class="memItemLeft" align="right" valign="top"><a id="ga912c5cd98da45dd7867d410280df5d9d" name="ga912c5cd98da45dd7867d410280df5d9d"></a>
+SceCtrlExternalInputMode&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_TYPE_DS3</b></td></tr>
+<tr class="memdesc:ga912c5cd98da45dd7867d410280df5d9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">DualShock 3. <br /></td></tr>
+<tr class="separator:ga912c5cd98da45dd7867d410280df5d9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab2dfd1463ce755211ba47a81e6d3eec6" id="r_gab2dfd1463ce755211ba47a81e6d3eec6"><td class="memItemLeft" align="right" valign="top"><a id="gab2dfd1463ce755211ba47a81e6d3eec6" name="gab2dfd1463ce755211ba47a81e6d3eec6"></a>
+SceCtrlExternalInputMode&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_TYPE_DS4</b></td></tr>
+<tr class="memdesc:gab2dfd1463ce755211ba47a81e6d3eec6"><td class="mdescLeft">&#160;</td><td class="mdescRight">DualShock 4. <br /></td></tr>
+<tr class="separator:gab2dfd1463ce755211ba47a81e6d3eec6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="ga255d4340279b32ce0f63fd518ae578af" name="ga255d4340279b32ce0f63fd518ae578af"></a>
@@ -282,6 +306,31 @@ SceCtrlButtons&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_IN
 <p>Gets the accelerometer (tilt) readings </p><dl class="section return"><dt>Returns</dt><dd>A table with the fields <code>x</code>, <code>y</code> and <code>z</code> </dd></dl>
 <dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local acc = controls.accelerometer()</div>
 <div class="line">draw.text(10, 10, <span class="stringliteral">&quot;X: &quot;</span>..acc.x..<span class="stringliteral">&quot; Y: &quot;</span>..acc.y..<span class="stringliteral">&quot; Z: &quot;</span>..acc.z, white)</div>
+</div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="ga67a34ba8da58e61488d61a7c5a28f5da" name="ga67a34ba8da58e61488d61a7c5a28f5da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga67a34ba8da58e61488d61a7c5a28f5da">&#9670;&#160;</a></span>controls.analogsticks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">table controls.analogsticks </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Gets the positions of both analog sticks </p><dl class="section return"><dt>Returns</dt><dd>A table with these fields, each from -128 to 127 (0 is the center, negative is left/up):<ul>
+<li><code>lx</code>, <code>ly</code>: The left stick</li>
+<li><code>rx</code>, <code>ry</code>: The right stick </li>
+</ul>
+</dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local sticks = controls.analogsticks()</div>
+<div class="line"><span class="keywordflow">if</span> math.abs(sticks.lx) &gt; 20 then player_x = player_x + sticks.lx / 32 end -- ignore small movements (dead zone)</div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -383,23 +432,26 @@ SceCtrlButtons&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_IN
 
 </div>
 </div>
-<a id="ga9fe9b7b41cca2adf6d7f588877dbd3cb" name="ga9fe9b7b41cca2adf6d7f588877dbd3cb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga9fe9b7b41cca2adf6d7f588877dbd3cb">&#9670;&#160;</a></span>controls.leftanalog()</h2>
+<a id="ga82bdb2cc4efcb741d35e7ed3008f38cf" name="ga82bdb2cc4efcb741d35e7ed3008f38cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga82bdb2cc4efcb741d35e7ed3008f38cf">&#9670;&#160;</a></span>controls.info()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">number controls.leftanalog </td>
+          <td class="memname">table controls.info </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Gets the position of the left analog stick </p><dl class="section return"><dt>Returns</dt><dd>2 numbers, X and Y, each from -128 to 127 (0 is the center, negative is left/up) </dd></dl>
-<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local lx, ly = controls.leftanalog()</div>
-<div class="line"><span class="keywordflow">if</span> math.abs(lx) &gt; 20 then player_x = player_x + lx / 32 end -- ignore small movements (dead zone)</div>
+<p>Gets which kind of controller is connected to each port </p><dl class="section return"><dt>Returns</dt><dd>A list of 5 controller type constants (see below), or nothing if the information isn't available. Item 1 is the system's own controls; items 2 to 5 are controller ports 1 to 4, the ports used by <a class="el" href="#gad466d9e65e606bdd338ca32a722d61eb">controls.vibrate()</a> and <a class="el" href="#ga9bdb63bd501274161a0ec7f0bb4b5f09">controls.lightbar()</a>. </dd></dl>
+<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local ports = controls.info()</div>
+<div class="line"><span class="keywordflow">if</span> ports and ports[2] == <a class="code hl_variable" href="#gab2dfd1463ce755211ba47a81e6d3eec6">SCE_CTRL_TYPE_DS4</a> then</div>
+<div class="line">    controls.lightbar(0, 0, 255) -- the first controller is a DualShock 4</div>
+<div class="line">end</div>
+<div class="ttc" id="agroup__controls_html_gab2dfd1463ce755211ba47a81e6d3eec6"><div class="ttname"><a href="#gab2dfd1463ce755211ba47a81e6d3eec6">SCE_CTRL_TYPE_DS4</a></div><div class="ttdeci">SceCtrlExternalInputMode SCE_CTRL_TYPE_DS4</div><div class="ttdoc">DualShock 4.</div><div class="ttdef"><b>Definition</b> lj_controls.h:176</div></div>
 </div><!-- fragment --> </dd></dl>
 
 </div>
@@ -507,26 +559,6 @@ SceCtrlButtons&#160;</td><td class="memItemRight" valign="bottom"><b>SCE_CTRL_IN
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> on the frame the button was released </dd></dl>
-
-</div>
-</div>
-<a id="ga96d00f0fcb72baca8596ca5d4ad2a369" name="ga96d00f0fcb72baca8596ca5d4ad2a369"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga96d00f0fcb72baca8596ca5d4ad2a369">&#9670;&#160;</a></span>controls.rightanalog()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">number controls.rightanalog </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Gets the position of the right analog stick </p><dl class="section return"><dt>Returns</dt><dd>2 numbers, X and Y, each from -128 to 127 (0 is the center, negative is left/up) </dd></dl>
-<dl class="section user"><dt>Example:</dt><dd><div class="fragment"><div class="line">local rx, ry = controls.rightanalog()</div>
-</div><!-- fragment --> </dd></dl>
 
 </div>
 </div>
