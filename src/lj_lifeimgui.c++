@@ -360,7 +360,7 @@ static int imgui_colorpicker(lua_State *L) {
 	clr[1] = (float)((color->color >> 8) & 0xFF) / 255.0f;
 	clr[2] = (float)((color->color >> 16) & 0xFF) / 255.0f;
 	clr[3] = (float)((color->color >> 24) & 0xFF) / 255.0f;
-	if(lua_isnone(L, 3)) alpha = lua_toboolean(L, 3);
+	if(!lua_isnone(L, 3)) alpha = lua_toboolean(L, 3);
     ImGuiColorEditFlags flags = luaL_optint(L, 4, 0);
 	
 	if (alpha)
@@ -385,7 +385,7 @@ static int imgui_coloredit(lua_State *L) {
 	clr[1] = (float)((color->color >> 8) & 0xFF) / 255.0f;
 	clr[2] = (float)((color->color >> 16) & 0xFF) / 255.0f;
 	clr[3] = (float)((color->color >> 24) & 0xFF) / 255.0f;
-	if(lua_isnone(L, 3)) alpha = lua_toboolean(L, 3);
+	if(!lua_isnone(L, 3)) alpha = lua_toboolean(L, 3);
     ImGuiColorEditFlags flags = luaL_optint(L, 4, 0);
 	
 	if (alpha)
