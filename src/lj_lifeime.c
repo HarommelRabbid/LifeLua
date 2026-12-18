@@ -42,6 +42,7 @@ static void lifelua_ime_handler(void *arg, const SceImeEventData *e){
             break;
         case SCE_IME_EVENT_OPEN:
         case SCE_IME_EVENT_CHANGE_SIZE:  // keyboard panel geometry
+        case SCE_IME_EVENT_PRESS_CLOSE:
             ime_x = e->param.rect.x;
             ime_y = e->param.rect.y;
             ime_width = e->param.rect.width;
