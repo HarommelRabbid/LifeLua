@@ -318,16 +318,23 @@ static int lua_imagesave(lua_State *L){
     const char *filename = luaL_checkstring(L, 2);
     const char *format = luaL_optstring(L, 3, "png");
 	uint8_t *pdata = NULL;
-	if(strcasecmp(format, "png") != 0){
-		pdata = convert_abgr_to_rgb_from_u32(vita2d_texture_get_datap(image->tex), vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), vita2d_texture_get_stride(image->tex));
-	}
-	if(strcasecmp(format, "png") == 0) stbi_write_png(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb_alpha, vita2d_texture_get_datap(image->tex), vita2d_texture_get_stride(image->tex));
-	else if(strcasecmp(format, "bmp") == 0) stbi_write_bmp(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb, pdata);
-	else if(strcasecmp(format, "tga") == 0) stbi_write_tga(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb, pdata);
-	//else if(strcasecmp(format, "hdr") == 0) stbi_write_hdr(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb, (const float *)pdata);
+    uint32_t *pixels = vita2d_texture_get_datap(image->tex);
+    unsigned int width = vita2d_texture_get_width(image->tex);
+    unsigned int height = vita2d_texture_get_height(image->tex);
+    unsigned int stride = vita2d_texture_get_stride(image->tex);
+	if(strcasecmp(format, "png") != 0)
+		pdata = convert_abgr_to_rgb_from_u32(pixels, width, height, stride);
+	if(strcasecmp(format, "png") == 0)
+        stbi_write_png(filename, width, height, STBI_rgb_alpha, pixels, stride);
+	else if(strcasecmp(format, "bmp") == 0)
+        stbi_write_bmp(filename, width, height, STBI_rgb, pdata);
+	else if(strcasecmp(format, "tga") == 0)
+        stbi_write_tga(filename, width, height, STBI_rgb, pdata);
+	//else if(strcasecmp(format, "hdr") == 0)
+        //stbi_write_hdr(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), STBI_rgb, (const float *)pdata);
 	else if(strcasecmp(format, "jpg") == 0 || strcasecmp(format, "jpeg") == 0){
 		int quality = luaL_optinteger(L, 4, 100); // JPEG quality must be between 1 to 100
-		stbi_write_jpg(filename, vita2d_texture_get_width(image->tex), vita2d_texture_get_height(image->tex), 3, pdata, quality);
+		stbi_write_jpg(filename, width, height, 3, pdata, quality);
 	}else luaL_argerror(L, 3, "Invalid format");
     free(pdata);
     return 0;
