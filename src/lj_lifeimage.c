@@ -527,14 +527,9 @@ static int lua_qrscan(lua_State *L) {
 
     uint8_t *gray = quirc_begin(qr, &width, &height);
 
-    for (int y = 0; y < height; y++) {
-        for (int x = 0; x < width; x++) {
-            uint32_t pixel = pixels[y * width + x];
-            uint8_t r = (pixel >> 0) & 0xFF;
-            uint8_t g = (pixel >> 8) & 0xFF;
-            uint8_t b = (pixel >> 16) & 0xFF;
-            gray[y * width + x] = (r * 299 + g * 587 + b * 114) / 1000;
-        }
+    for (int i = 0; i < width * height; i++) {
+        uint32_t pixel = pixels[i];
+        gray[i] = MIN(MIN((pixel & 0x000000FF), (pixel & 0x0000FF00)), (pixel & 0x00FF0000));
     }
 
     quirc_end(qr);
