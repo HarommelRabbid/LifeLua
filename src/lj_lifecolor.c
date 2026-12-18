@@ -190,7 +190,7 @@ static int color_invert(lua_State *L){
 		CLAMP(255-(color->color & 0xFF), 0, 255),
 		CLAMP(255-((color->color >> 8) & 0xFF), 0, 255),
 		CLAMP(255-((color->color >> 16) & 0xFF), 0, 255),
-		CLAMP(255-((color->color >> 24) & 0xFF), 0, 255));
+		((color->color >> 24) & 0xFF));
 	
 	luaL_getmetatable(L, "color");
     lua_setmetatable(L, -2);

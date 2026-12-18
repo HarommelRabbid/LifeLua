@@ -652,10 +652,10 @@ static int image_crop(lua_State *L){
     unsigned int height = vita2d_texture_get_height(image->tex);
     unsigned int stride = vita2d_texture_get_stride(image->tex) / 4;
 
-    unsigned int crop_x = CLAMP(luaL_checkint(L, 2), 0, width-1);
-    unsigned int crop_y = CLAMP(luaL_checkint(L, 3), 0, height-1);
-    unsigned int new_width = CLAMP(luaL_checkint(L, 4), 0, width-1);
-    unsigned int new_height = CLAMP(luaL_checkint(L, 5), 0, height-1);
+    unsigned int crop_x = CLAMP(luaL_checkint(L, 2), 0, width);
+    unsigned int crop_y = CLAMP(luaL_checkint(L, 3), 0, height);
+    unsigned int new_width = luaL_checkint(L, 4);
+    unsigned int new_height = luaL_checkint(L, 5);
 
     uint32_t *datap = vita2d_texture_get_datap(image->tex);
 
