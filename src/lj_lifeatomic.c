@@ -88,12 +88,12 @@ static int atomic_find(lua_State *L){
 
     sceKernelLockLwMutex(&atomic_mutex, 1, NULL);
 
-    int i;
-    for (i = 0; i < atomic_count; i++)
-        if (strcmp(atomic_list[i]->name, name) == 0) break;
-    if(i == -1) return lua_pushnil(L), 1;
-    c = atomic_list[i];
-    if(c) sceKernelAtomicAddAndGet32(&c->refs, 1);
+    c = find_atomic(name);
+    if(c == NULL){
+        sceKernelUnlockLwMutex(&atomic_mutex, 1);
+        return lua_pushnil(L), 1;
+    }
+    else sceKernelAtomicAddAndGet32(&c->refs, 1);
 
     sceKernelUnlockLwMutex(&atomic_mutex, 1);
 
