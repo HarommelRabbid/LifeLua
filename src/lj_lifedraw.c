@@ -511,30 +511,23 @@ static int lua_gradientline(lua_State *L) {
     Color *color = lua_tocolor(L, 5);
     Color *color1 = lua_tocolor(L, 6);
 
-    // Allocate two vertices for the line
     vita2d_color_vertex *vertices = (vita2d_color_vertex *)vita2d_pool_memalign(
         2 * sizeof(vita2d_color_vertex), sizeof(vita2d_color_vertex));
 
     vertices[0] = (vita2d_color_vertex){x0, y0, 0.5f, color->color};
     vertices[1] = (vita2d_color_vertex){x1, y1, 0.5f, color1->color};
 
-    // Draw the line with the vertex array so colors interpolate
+    sceGxmSetFrontPolygonMode(vita2d_get_context(), SCE_GXM_POLYGON_MODE_LINE);
     vita2d_draw_array(SCE_GXM_PRIMITIVE_LINES, vertices, 2);
+	sceGxmSetFrontPolygonMode(vita2d_get_context(), SCE_GXM_POLYGON_MODE_TRIANGLE_FILL);
     return 0;
 }
 
 static int lua_gradientpolyline(lua_State *L) {
     int arg_count = lua_gettop(L);
 
-    // Must have at least 2 points: (x,y,color) + (x,y,color)
-    if (arg_count < 6 || (arg_count % 3) != 0) {
-        return luaL_error(L, "Usage: draw.gradientpolyline(x1, y1, color1, x2, y2, color2, ...)");
-    }
-
     int point_count = arg_count / 3;
 
-    // Allocate vertex array (2 vertices per line segment)
-    // Number of segments = point_count - 1, so total vertices = (point_count - 1) * 2
     int vert_count = (point_count - 1) * 2;
     vita2d_color_vertex *vertices = (vita2d_color_vertex *)vita2d_pool_memalign(
         vert_count * sizeof(vita2d_color_vertex), sizeof(vita2d_color_vertex));
@@ -553,7 +546,9 @@ static int lua_gradientpolyline(lua_State *L) {
         vertices[vi++] = (vita2d_color_vertex){x1, y1, 0.5f, c1->color};
     }
 
+	sceGxmSetFrontPolygonMode(vita2d_get_context(), SCE_GXM_POLYGON_MODE_LINE);
     vita2d_draw_array(SCE_GXM_PRIMITIVE_LINES, vertices, vert_count);
+	sceGxmSetFrontPolygonMode(vita2d_get_context(), SCE_GXM_POLYGON_MODE_TRIANGLE_FILL);
     return 0;
 }
 
