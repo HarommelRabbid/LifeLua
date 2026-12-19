@@ -124,7 +124,7 @@ static int lua_videoload(lua_State *L){
 
 	memset(&video_frame, 0, sizeof(SceAvPlayerFrameInfo));
 
-    video_ready = true;
+    video_ready = true, have_frame = false;
 
 	int res = sceAvPlayerAddSource(avplayer, path);
 	if (res < 0) luaL_error(L, "sceAvPlayerAddSource failed: 0x%08X", res);
@@ -199,7 +199,7 @@ static int lua_videoclose(lua_State *L){
 	sceAvPlayerClose(avplayer);
 	vita2d_wait_rendering_done();
 	//vita2d_free_texture(videobuf->tex);
-	video_ready = false;
+	have_frame = false, video_ready = false;
 	return 0;
 }
 
