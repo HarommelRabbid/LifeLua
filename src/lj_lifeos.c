@@ -1727,10 +1727,13 @@ static int os_crosscontroller(lua_State *L){
 	SceCrossControllerDialogResult result;
 	sceCrossControllerDialogGetResult(&result);
 
-	char ip_str[16];
-    sceNetInetNtop(SCE_NET_AF_INET, &result.inaddr, ip_str, sizeof(ip_str));
+    if(result.result == 0){
+    	char ip_str[16];
+        sceNetInetNtop(SCE_NET_AF_INET, &result.inaddr, ip_str, sizeof(ip_str));
 
-	lua_pushstring(L, ip_str);
+    	lua_pushstring(L, ip_str);
+    }else
+        lua_pushnil(L);
     
     sceCrossControllerDialogTerm();
 	return 1;
