@@ -1731,6 +1731,8 @@ static int os_crosscontroller(lua_State *L){
     sceNetInetNtop(SCE_NET_AF_INET, &result.inaddr, ip_str, sizeof(ip_str));
 
 	lua_pushstring(L, ip_str);
+    
+    sceCrossControllerDialogTerm();
 	return 1;
 }
 
@@ -1752,13 +1754,12 @@ static int os_liveareareplace(lua_State *L){
 
 	if(!file_exists(path)) return luaL_error(L, "Path for LiveArea resources doesn't exist");
 	if(async)
-		sceLiveAreaReplaceAllAsync(path), ret = sceLiveAreaGetStatus();
+		ret = sceLiveAreaReplaceAllAsync(path);
 	else
 		ret = sceLiveAreaReplaceAllSync(path);
 
 	lua_pushboolean(L, ret == 0);
 	return 1;
-
 }
 
 SceInt32 sceLiveAreaUpdateFrameSync(const char* formatVer, const char* frameXmlStr, SceInt32 frameXmlLen, const char* dirpathTop, SceUInt32 flag);
@@ -1768,19 +1769,24 @@ SceInt32 sceLiveAreaUpdateFrameAsync(const char* formatVer, const char* frameXml
 static int os_liveareaupdateframe(lua_State *L){
 	size_t len;
 	const char *frame = luaL_checklstring(L, 1, &len);
-	bool async = lua_toboolean(L, 2);
+    const char *path = luaL_checkstring(L, 2);
+	bool async = lua_toboolean(L, 3);
 	SceInt32 ret;
-	const char *path = luaL_checkstring(L, 3);
 	bool temp = lua_toboolean(L, 4);
 
-	if(async){
-		sceLiveAreaUpdateFrameAsync("01.00", frame, (SceInt32)len, path, temp ? 1 : 0);
-		ret = sceLiveAreaGetStatus();
-	}else
+	if(async)
+		ret = sceLiveAreaUpdateFrameAsync("01.00", frame, (SceInt32)len, path, temp ? 1 : 0);
+	else
 		ret = sceLiveAreaUpdateFrameSync("01.00", frame, (SceInt32)len, path, temp ? 1 : 0);
 
 	lua_pushboolean(L, ret == 0);
 	return 1;
+}
+
+static int os_liveareastatus(lua_State *L){
+    SceInt32 status = sceLiveAreaGetStatus();
+    lua_pushboolean(L, status == 0);
+    return 1;
 }
 
 static int lua_bgmacquire(lua_State *L){
@@ -1892,6 +1898,7 @@ static const luaL_Reg os_lib[] = {
 	{"isdex", lua_dex},
 	{"liveareareplace", os_liveareareplace},
 	{"liveareaupdateframe", os_liveareaupdateframe},
+    {"liveareastatus", os_liveareastatus},
 	//{"requiremodule", lua_mrequire},
     {NULL, NULL}
 };
