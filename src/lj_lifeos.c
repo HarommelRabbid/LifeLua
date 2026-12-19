@@ -1738,6 +1738,50 @@ static int os_crosscontrollerabort(lua_State *L){
 	return 0;
 }
 
+SceInt32 sceLiveAreaReplaceAllSync(const char* dirpath);
+
+SceInt32 sceLiveAreaReplaceAllAsync(const char* dirpath);
+
+SceInt32 sceLiveAreaGetStatus();
+
+static int os_liveareareplace(lua_State *L){
+	const char *path = luaL_checkstring(L, 1);
+	bool async = lua_toboolean(L, 2);
+	SceInt32 ret;
+
+	if(!file_exists(path)) return luaL_error(L, "Path for LiveArea resources doesn't exist");
+	if(async)
+		sceLiveAreaReplaceAllAsync(path), ret = sceLiveAreaGetStatus();
+	else
+		ret = sceLiveAreaReplaceAllSync(path);
+
+	lua_pushboolean(L, ret == 0);
+	return 1;
+
+}
+
+SceInt32 sceLiveAreaUpdateFrameSync(const char* formatVer, const char* frameXmlStr, SceInt32 frameXmlLen, const char* dirpathTop, SceUInt32 flag);
+
+SceInt32 sceLiveAreaUpdateFrameAsync(const char* formatVer, const char* frameXmlStr, SceInt32 frameXmlLen, const char* dirpathTop, SceUInt32 flag);
+
+static int os_liveareaupdateframe(lua_State *L){
+	size_t len;
+	const char *frame = luaL_checklstring(L, 1, &len);
+	bool async = lua_toboolean(L, 2);
+	SceInt32 ret;
+	const char *path = luaL_checkstring(L, 3);
+	bool temp = lua_toboolean(L, 4);
+
+	if(async){
+		sceLiveAreaUpdateFrameAsync("01.00", frame, (SceInt32)len, path, temp ? 1 : 0);
+		ret = sceLiveAreaGetStatus();
+	}else
+		ret = sceLiveAreaUpdateFrameSync("01.00", frame, (SceInt32)len, path, temp ? 1 : 0);
+
+	lua_pushboolean(L, ret == 0);
+	return 1;
+}
+
 static int lua_bgmacquire(lua_State *L){
 	bool acq = lua_toboolean(L, 1);
 	if(acq) sceAppMgrAcquireBgmPort();
@@ -1845,6 +1889,8 @@ static const luaL_Reg os_lib[] = {
 	{"isvita", lua_vita},
 	{"iscex", lua_cex},
 	{"isdex", lua_dex},
+	{"liveareareplace", os_liveareareplace},
+	{"liveareaupdateframe", os_liveareaupdateframe},
 	//{"requiremodule", lua_mrequire},
     {NULL, NULL}
 };
