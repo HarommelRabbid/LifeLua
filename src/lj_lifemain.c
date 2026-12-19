@@ -179,6 +179,7 @@ int main(){
 	sceSysmoduleLoadModule(SCE_SYSMODULE_APPUTIL_EXT);
 	sceSysmoduleLoadModule(SCE_SYSMODULE_NP_TROPHY);
 	sceSysmoduleLoadModule(SCE_SYSMODULE_LIVEAREA);
+	sceSysmoduleLoadModule(SCE_SYSMODULE_NGS);
 	sqlite3_rw_init();
 	SceAppUtilInitParam appUtilParam;
 	SceAppUtilBootParam appUtilBootParam;
@@ -266,6 +267,7 @@ int main(){
 		vitaAudioEnd();
 		audio_active = false;
 	}
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_NGS);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_LIVEAREA);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_NP_TROPHY);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_APPUTIL_EXT);

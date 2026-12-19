@@ -722,6 +722,7 @@ static int lua_sysmessage(lua_State *L) {
 	SceMsgDialogSystemMessageParam msg_param;
   	sceClibMemset(&msg_param, 0, sizeof(msg_param));
   	msg_param.sysMsgType = type;
+	if(!lua_isnoneornil(L, 2)) msg_param.value = luaL_checkint(L, 2);
 
   	SceMsgDialogParam param;
   	sceMsgDialogParamInit(&param);
@@ -1947,14 +1948,23 @@ LUALIB_API int luaL_extendos(lua_State *L) {
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_WAIT);
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_NOSPACE);
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_MAGNETIC_CALIBRATION);
+	luaL_pushglobalint_as(L, 4, "SCE_MSG_DIALOG_SYSMSG_TYPE_MIC_DISABLED");
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_WAIT_SMALL);
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_WAIT_CANCEL);
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_NEED_MC_CONTINUE);
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_NEED_MC_OPERATION);
+	luaL_pushglobalint_as(L, 9, "SCE_MSG_DIALOG_SYSMSG_TYPE_NOSPACE_CONTINUABLE");
+	luaL_pushglobalint_as(L, 10, "SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_OBTAINING");
+	luaL_pushglobalint_as(L, 11, "SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE");
+	luaL_pushglobalint_as(L, 12, "SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE_RETRY");
+	luaL_pushglobalint_as(L, 13, "SCE_MSG_DIALOG_SYSMSG_TYPE_PATCH_FOUND");
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_MIC_DISABLED);
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_WIFI_REQUIRED_OPERATION);
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_WIFI_REQUIRED_APPLICATION);
 	luaL_pushglobalint(L, SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_EMPTY_STORE);
+	luaL_pushglobalint_as(L, 104, "SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_PSN_AGE_RESTRICTION");
+	luaL_pushglobalint_as(L, 105, "SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_PSN_CHAT_RESTRICTION");
+	luaL_pushglobalint_as(L, 106, "SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_MIC_DISABLED_CONTINUABLE");
 	luaL_pushglobalint(L, SCE_KERNEL_POWER_TICK_DEFAULT);
 	luaL_pushglobalint(L, SCE_KERNEL_POWER_TICK_DISABLE_AUTO_SUSPEND);
 	luaL_pushglobalint(L, SCE_KERNEL_POWER_TICK_DISABLE_OLED_OFF);
