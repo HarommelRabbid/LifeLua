@@ -536,7 +536,7 @@ static int lua_qrscan(lua_State *L) {
 
     for (int i = 0; i < width * height; i++) {
         uint32_t pixel = pixels[i];
-        gray[i] = MIN(MIN((pixel & 0x000000FF), (pixel & 0x0000FF00)), (pixel & 0x00FF0000));
+        gray[i] = MIN(MIN((pixel & 0xFF), (pixel >> 8) & 0xFF), (pixel >> 16) & 0xFF);
     }
 
     quirc_end(qr);
