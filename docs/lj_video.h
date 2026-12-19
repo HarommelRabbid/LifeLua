@@ -10,7 +10,10 @@
  * video.load("ux0:data/myapp/intro.mp4", true) -- load and start playing
  * while video.active() do
  *     controls.update()
- *     video.output() -- draw the current frame
+ *     local frame = video.output() -- the current frame, as an image
+ *     if frame then
+ *         frame:scaledisplay(0, 0, 960 / frame:width(), 544 / frame:height()) -- stretch it to fill the screen
+ *     end
  *     if controls.pressed(SCE_CTRL_CROSS) then video.stop() end
  *     draw.swapbuffers()
  * end
@@ -28,10 +31,18 @@
 */
 nil videoꓸload(string path, boolean autostart, boolean loop) {}
 /**
- * Draws the current video frame, scaled to fill the screen's height and centered.
- * Call it every frame, before drawꓸswapbuffers().
+ * Gets the current video frame as an image, which you draw yourself with the image functions
+ * (imageꓸdisplay(), imageꓸscaledisplay(), imageꓸrotatedisplay(), ...), like the camera's image.
+ * Call it every frame: the video decides when the next frame is due, so it returns the same frame until then.
+ *
+ * It's always the same image object, updated in place, so you don't need to free it.
+ * @return The frame as an image, or `nil` if no frame has been decoded yet
+ * @warning The image holds the video's own frame data (in YUV, not RGBA), so only draw it.
+ * Functions that read or change the pixels (imageꓸsave(), imageꓸpixel(), imageꓸdata(), imageꓸcopy(), imageꓸcrop(),
+ * imageꓸresize(), imageꓸinvert(), imageꓸgrayscale(), imageꓸqrscan(), ...) won't work correctly on it.
+ * Don't draw it after videoꓸclose() either, its frame memory is freed.
 */
-nil videoꓸoutput() {}
+image videoꓸoutput() {}
 /**
  * Checks if the video is playing
  * @return `true` while the video is playing, `false` once it has ended or was stopped

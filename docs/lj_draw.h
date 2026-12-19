@@ -363,13 +363,12 @@ color colorꓸblend(color color1, color color2) {}
 */
 color colorꓸmix(color color1, color color2, number p1, number p2) {}
 /**
- * Inverts a color (like a photo negative): every channel becomes 255 minus its value.
+ * Inverts a color (like a photo negative): red, green and blue each become 255 minus their value.
  *
  * Also available as a method: `c:invert()`
  * @param color The color
  * @return The new color
- * @note The alpha is inverted too, so a fully opaque color becomes fully transparent.
- * Use `c:invert():a(c:a())` to keep the original alpha.
+ * The alpha stays the same.
 */
 color colorꓸinvert(color color) {}
 /**
@@ -682,8 +681,8 @@ image imageꓸcopy(image image) {}
  * @param image The image
  * @param x X of the rectangle's top-left corner
  * @param y Y of the rectangle's top-left corner
- * @param width Width of the rectangle (at most the image's width - 1)
- * @param height Height of the rectangle (at most the image's height - 1)
+ * @param width Width of the rectangle
+ * @param height Height of the rectangle
  * @return The new image
  * @warning The rectangle must fit inside the image: x + width and y + height must not go past its edges.
 */

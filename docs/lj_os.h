@@ -22,6 +22,7 @@
  * | osꓸimportvideo() | `LifeLuaVideoImportDialog()` |
  * | osꓸphotoreview() | `LifeLuaPhotoReviewDialog()` |
  * | osꓸcameraimport() | `LifeLuaCameraImportDialog()` |
+ * | osꓸcrosscontroller() | `LifeLuaCrossControllerDialog()` |
  *
  * Don't call drawꓸswapbuffers() inside these callbacks, LifeLua does it for you.
  * @code
@@ -85,9 +86,10 @@ any osꓸmessage(string text, SceUInt32 buttons, ...) {}
 /**
  * Shows one of the system's built-in messages and waits until it's closed
  * @param type One of the system message type constants
+ * @param value Extra number that some message types show (like how much space is needed, for the "not enough space" types) *(optional)*
  * @return `false` if the user chose "No", otherwise `true`
 */
-boolean osꓸsystemmessage(SceUInt32 type) {}
+boolean osꓸsystemmessage(SceUInt32 type, number value) {}
 /**
  * Shows the system's error message for an error code (like `C1-2345-6`) and waits until it's closed
  * @param errorcode The error code number (e.g. `0x80010002`)
@@ -178,6 +180,24 @@ image osꓸcameraimport() {}
 */
 nil osꓸabortcameraimport() {}
 /**
+ * Opens the system's cross-controller dialog, which connects the PS Vita to a PS3 game
+ * (so the PS Vita can be used as that game's controller), and waits until it's closed
+ * @param titleid Title ID of the PS3 game (9 characters, e.g. `"BCES00000"`)
+ * @param minversion The minimum version of the PS3 game (5 characters, e.g. `"01.00"`)
+ * @param nocancel `true` to hide the dialog's cancel option *(optional, default: false)*
+ * @return The PS3's IP address as a string (e.g. `"192.168.1.20"`)
+ * @par Example:
+ * @code
+ * local ip = os.crosscontroller("BCES00000", "01.00")
+ * local ps3 = socket.connect(ip, 9000) -- then talk to the PS3 game over the network
+ * @endcode
+*/
+string osꓸcrosscontroller(string titleid, string minversion, boolean nocancel) {}
+/**
+ * Aborts the cross-controller dialog
+*/
+nil osꓸcrosscontrollerabort() {}
+/**
  * Shows a notification (the kind that slides in from the top of the screen)
  * @param text The notification text (UTF-8, so any language works)
 */
@@ -246,6 +266,22 @@ nil osꓸexecute(string path, ...) {}
 */
 string osꓸlaunchparams() {}
 /**
+ * Mounts an app's game data, so its (normally encrypted) files can be read, like the app itself reads `app0:`
+ * @param path Path of the app's folder (e.g. `"ux0:app/PCSE00000"`)
+ * @param patchpath Path of the app's patch (update) folder (e.g. `"ux0:patch/PCSE00000"`) *(optional)*
+ * @return The mount point (a name like `gpXXXXXXXXXXXd:`), or `nil` if it couldn't be mounted
+ * @par Example:
+ * @code
+ * local mp = os.mountgamedata("ux0:app/PCSE00000")
+ * if mp then
+ *     local list = io.list(mp) -- the app's files
+ *     os.unmountmountpoint(mp)
+ * end
+ * @endcode
+ * @see osꓸunmountmountpoint()
+*/
+string osꓸmountgamedata(string path, string patchpath) {}
+/**
  * Unmounts a mount point
  * @param mountpoint The mount point
 */
@@ -259,6 +295,35 @@ nil osꓸrequiremodule(string path) {}
  * Exits the app (standard Lua function)
 */
 nil osꓸexit() {}
+/** @} */
+
+/** @name LiveArea
+ * Change your app's LiveArea (the screen shown when its bubble is tapped on the home screen) while it runs.
+ * @{ */
+/**
+ * Replaces your app's whole LiveArea with the one in a folder
+ * @param path Path of the folder. It must have the same contents as `sce_sys/livearea/contents`:
+ * a `template.xml` and the images it uses.
+ * @param async `true` to start the update and return right away, `false` to wait until it's done *(optional, default: false)*
+ * @return `true` if it worked
+ * @note With `async`, the return value only comes from checking the status right after starting, before the update is done.
+*/
+boolean osꓸliveareareplace(string path, boolean async) {}
+/**
+ * Updates one frame of your app's LiveArea
+ * @param frame The new frame as XML, in the same `<frame>` format as in `template.xml`
+ * @param async `true` to start the update and return right away, `false` to wait until it's done
+ * @param path Path of the folder with the images the frame uses
+ * @param temp `true` for a temporary update *(optional, default: false)*
+ * @return `true` if it worked
+ * @par Example:
+ * @code
+ * local xml = [[<frame id="frame2"><liveitem><text><str size="30" color="#FFFFFF">Level 5 cleared!</str></text></liveitem></frame>]]
+ * os.liveareaupdateframe(xml, false, "ux0:data/myapp/livearea")
+ * @endcode
+ * @note With `async`, the return value only comes from checking the status right after starting, before the update is done.
+*/
+boolean osꓸliveareaupdateframe(string frame, boolean async, string path, boolean temp) {}
 /** @} */
 
 /** @name Timing
@@ -716,10 +781,19 @@ SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_NOSPACE; ///< Not enough free space
 SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_MAGNETIC_CALIBRATION; ///< Magnetometer calibration
 SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_NEED_MC_CONTINUE; ///< A memory card is needed to continue
 SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_NEED_MC_OPERATION; ///< A memory card is needed for this operation
+SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_MIC_DISABLED; ///< The microphone is disabled
+SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_NOSPACE_CONTINUABLE; ///< Not enough free space, but the app can continue
+SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_OBTAINING; ///< Getting location data
+SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE; ///< Location data couldn't be obtained
+SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_LOCATION_DATA_FAILURE_RETRY; ///< Location data couldn't be obtained, with an option to retry
+SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_PATCH_FOUND; ///< An update (patch) for the app was found
 SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_MIC_DISABLED; ///< The microphone is disabled
 SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_WIFI_REQUIRED_OPERATION; ///< Wi-Fi is required for this operation
 SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_WIFI_REQUIRED_APPLICATION; ///< Wi-Fi is required for this application
 SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_EMPTY_STORE; ///< No content available in the store
+SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_PSN_AGE_RESTRICTION; ///< PSN features are restricted because of the account's age
+SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_PSN_CHAT_RESTRICTION; ///< PSN chat is restricted
+SceUInt32 SCE_MSG_DIALOG_SYSMSG_TYPE_TRC_MIC_DISABLED_CONTINUABLE; ///< The microphone is disabled, but the app can continue
 /** @} */
 /** @name Power tick types
  * Used with osꓸpowertick(), osꓸpowerlock() and osꓸpowerunlock()
