@@ -185,11 +185,13 @@ nil osꓸabortcameraimport() {}
  * @param titleid Title ID of the PS3 game (9 characters, e.g. `"BCES00000"`)
  * @param minversion The minimum version of the PS3 game (5 characters, e.g. `"01.00"`)
  * @param nocancel `true` to hide the dialog's cancel option *(optional, default: false)*
- * @return The PS3's IP address as a string (e.g. `"192.168.1.20"`)
+ * @return The PS3's IP address as a string (e.g. `"192.168.1.20"`), or `nil` if it wasn't connected (e.g. the user canceled)
  * @par Example:
  * @code
  * local ip = os.crosscontroller("BCES00000", "01.00")
- * local ps3 = socket.connect(ip, 9000) -- then talk to the PS3 game over the network
+ * if ip then
+ *     local ps3 = socket.connect(ip, 9000) -- then talk to the PS3 game over the network
+ * end
  * @endcode
 */
 string osꓸcrosscontroller(string titleid, string minversion, boolean nocancel) {}
@@ -266,7 +268,8 @@ nil osꓸexecute(string path, ...) {}
 */
 string osꓸlaunchparams() {}
 /**
- * Mounts an app's game data, so its (normally encrypted) files can be read, like the app itself reads `app0:`
+ * Mounts an app's game data, so its PFS-encrypted files can be read, like the app itself reads `app0:`.
+ * This works for official games in `ux0:app` and their updates in `ux0:patch`.
  * @param path Path of the app's folder (e.g. `"ux0:app/PCSE00000"`)
  * @param patchpath Path of the app's patch (update) folder (e.g. `"ux0:patch/PCSE00000"`) *(optional)*
  * @return The mount point (a name like `gpXXXXXXXXXXXd:`), or `nil` if it couldn't be mounted
@@ -305,25 +308,29 @@ nil osꓸexit() {}
  * @param path Path of the folder. It must have the same contents as `sce_sys/livearea/contents`:
  * a `template.xml` and the images it uses.
  * @param async `true` to start the update and return right away, `false` to wait until it's done *(optional, default: false)*
- * @return `true` if it worked
- * @note With `async`, the return value only comes from checking the status right after starting, before the update is done.
+ * @return `true` if it worked. With `async`, `true` only means the update was started: check osꓸliveareastatus() to see when it's done.
 */
 boolean osꓸliveareareplace(string path, boolean async) {}
 /**
  * Updates one frame of your app's LiveArea
  * @param frame The new frame as XML, in the same `<frame>` format as in `template.xml`
- * @param async `true` to start the update and return right away, `false` to wait until it's done
  * @param path Path of the folder with the images the frame uses
- * @param temp `true` for a temporary update *(optional, default: false)*
- * @return `true` if it worked
+ * @param async `true` to start the update and return right away, `false` to wait until it's done *(optional, default: false)*
+ * @param temp `true` for a temporary update: the frame only stays changed until the LiveArea page is closed,
+ * and is back to normal the next time it's opened *(optional, default: false)*
+ * @return `true` if it worked. With `async`, `true` only means the update was started: check osꓸliveareastatus() to see when it's done.
  * @par Example:
  * @code
  * local xml = [[<frame id="frame2"><liveitem><text><str size="30" color="#FFFFFF">Level 5 cleared!</str></text></liveitem></frame>]]
- * os.liveareaupdateframe(xml, false, "ux0:data/myapp/livearea")
+ * os.liveareaupdateframe(xml, "ux0:data/myapp/livearea")
  * @endcode
- * @note With `async`, the return value only comes from checking the status right after starting, before the update is done.
 */
-boolean osꓸliveareaupdateframe(string frame, boolean async, string path, boolean temp) {}
+boolean osꓸliveareaupdateframe(string frame, string path, boolean async, boolean temp) {}
+/**
+ * Checks the status of the LiveArea functions, e.g. after starting an update with `async`
+ * @return `true` if the status is OK (no update running and no error)
+*/
+boolean osꓸliveareastatus() {}
 /** @} */
 
 /** @name Timing
