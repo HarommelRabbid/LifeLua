@@ -1227,7 +1227,7 @@ static int audio_seek(lua_State *L) {
 }
 
 static int audio_stop(lua_State *L) {
-    if (lua_isnoneornil(L, 1)) { // audio.stop() stops everything
+    if (lua_isnoneornil(L, 1)) {
         audio_stopall();
         return 0;
     }
@@ -1353,7 +1353,7 @@ static int audio_id3v1(lua_State *L){
         lua_pushtablestring(L, audio->mp3.v1->comment, "comment");
         lua_pushtablestring(L, audio->mp3.v1->year, "year");
         lua_pushtablestring(L, audio->mp3.v1->tag, "tag");
-        if(audio->mp3.v1->genre < GENRE_COUNT) // fixed: genre 255 ("none") used to read past the table
+        if(audio->mp3.v1->genre < GENRE_COUNT)
             lua_pushtablestring(L, genreList[audio->mp3.v1->genre].text, "genre");
     }else lua_pushnil(L);
     return 1;
@@ -1365,10 +1365,8 @@ static const char *id3_str(mpg123_string *s){
 
 static int audio_id3v2(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
-    if(audio->type != AUDIO_TYPE_MP3 || audio->mp3.v2 == NULL){
-        lua_pushnil(L);
-        return 1;
-    }
+    if(audio->type != AUDIO_TYPE_MP3 || audio->mp3.v2 == NULL)
+        return lua_pushnil(L), 1;
     mpg123_id3v2 *v2 = audio->mp3.v2;
     lua_newtable(L);
     lua_pushtablestring(L, id3_str(v2->title), "title");
@@ -1406,7 +1404,7 @@ static int audio_comment(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     if(audio->type == AUDIO_TYPE_OGG){
         vorbis_comment *comment = ov_comment(&audio->ogg.ogg, -1);
-        if(comment == NULL){lua_pushnil(L); return 1;} // fixed: this check was inverted
+        if(comment == NULL) return lua_pushnil(L), 1;
         lua_newtable(L);
         lua_pushtablestring(L, vorbis_comment_query(comment, "title", 0), "title");
         lua_pushtablestring(L, vorbis_comment_query(comment, "album", 0), "album");
@@ -1429,7 +1427,6 @@ static int audio_tags(lua_State *L){
         lua_pushtablestring(L, opus_tags_query(tags, "date", 0), "date");
         lua_pushtablestring(L, opus_tags_query(tags, "comment", 0), "comment");
         lua_pushtablestring(L, opus_tags_query(tags, "genre", 0), "genre");
-        // fixed: the image userdata used to be pushed even without a picture, so the function returned it instead of the table
         const char* metadata_block = opus_tags_query(tags, "METADATA_BLOCK_PICTURE", 0);
         if(metadata_block != NULL){
             OpusPictureTag picture_tag;
