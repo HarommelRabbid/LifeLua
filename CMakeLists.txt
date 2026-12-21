@@ -155,6 +155,7 @@ target_link_libraries(${PROJECT_NAME}
     SceNpTrophy_stub
     SceLiveArea_stub
     SceNgs_stub
+    SceNgsUser_stub
     luajit-5.1
     dl
     SceSblSsMgr_stub
