@@ -18,7 +18,6 @@
 #include <vitasdk.h>
 #include <taihen.h>
 #include <vita2d.h>
-#include "include/vitaaudiolib.h"
 
 #include "lj_lifeinit.h"
 
@@ -27,6 +26,7 @@
 SceAvPlayerHandle avplayer;
 Image *videobuf;
 SceAvPlayerFrameInfo video_frame;
+SceUID audio_thread;
 int videobuf_ref = LUA_NOREF;
 bool video_ready = false;
 static bool have_frame = false;
@@ -57,6 +57,8 @@ static int vaudio_thread(SceSize args, void* argp){
 			sceKernelDelayThread(1000);
 		}
 	}
+
+	sceAudioOutReleasePort(ch);
 	
 	return sceKernelExitDeleteThread(0);
 }
@@ -131,14 +133,14 @@ static int lua_videoload(lua_State *L){
 	sceAvPlayerSetLooping(avplayer, loop);
 	sceAvPlayerSetTrickSpeed(avplayer, 100);
 
-	SceUID audio_thread = sceKernelCreateThread("LifeLua Video Audio Thread", &vaudio_thread, 0x10000100, 0x10000, 0, 0, NULL);
+	audio_thread = sceKernelCreateThread("LifeLua Video Audio Thread", &vaudio_thread, 0x10000100, 0x10000, 0, 0, NULL);
 	sceKernelStartThread(audio_thread, 0, NULL);
     return 0;
 }
 
 static int video_start(lua_State *L){
 	if(!video_ready) return luaL_error(L, "Video isn't initialized");
-	if(sceAvPlayerIsActive(avplayer))
+	if(!sceAvPlayerIsActive(avplayer))
 		sceAvPlayerStart(avplayer);
 	return 0;
 }
@@ -195,6 +197,7 @@ static int lua_seek(lua_State *L){
 }
 
 static int video_speed(lua_State *L){
+	if(!video_ready) return luaL_error(L, "Video isn't initialized");
 	SceAvPlayerTrickSpeeds speed = luaL_checkint(L, 1);
 	sceAvPlayerSetTrickSpeed(avplayer, speed);
 	return 0;
@@ -202,10 +205,14 @@ static int video_speed(lua_State *L){
 
 static int lua_videoclose(lua_State *L){
 	if(!video_ready) return luaL_error(L, "Video isn't initialized");
-	sceAvPlayerClose(avplayer);
+	video_ready = false;
+	sceKernelWaitThreadEnd(audio_thread, NULL, NULL);
+	sceKernelDeleteThread(audio_thread);
 	vita2d_wait_rendering_done();
+	sceAvPlayerClose(avplayer);
 	luaL_unref(L, LUA_REGISTRYINDEX, videobuf_ref);
-	have_frame = false, video_ready = false;
+	videobuf_ref = LUA_NOREF;
+	have_frame = false;
 	return 0;
 }
 
