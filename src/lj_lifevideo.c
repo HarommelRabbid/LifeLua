@@ -204,7 +204,7 @@ static int lua_videoclose(lua_State *L){
 	if(!video_ready) return luaL_error(L, "Video isn't initialized");
 	sceAvPlayerClose(avplayer);
 	vita2d_wait_rendering_done();
-	//vita2d_free_texture(videobuf->tex);
+	luaL_unref(L, LUA_REGISTRYINDEX, videobuf_ref);
 	have_frame = false, video_ready = false;
 	return 0;
 }

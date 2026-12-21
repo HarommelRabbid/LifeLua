@@ -124,7 +124,7 @@ static int lua_stop(lua_State *L){
 	camera = false;
 	sceCameraStop(cam_type);
 	sceCameraClose(cam_type);
-	//vita2d_free_texture(camerabuf->tex);
+	luaL_unref(L, LUA_REGISTRYINDEX, camerabuf_ref);
 	return 0;
 }
 
