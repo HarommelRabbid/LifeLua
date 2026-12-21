@@ -56,12 +56,7 @@ void luaL_lifelua_dofile(lua_State *L){
 		vita2d_end_drawing();
 		vita2d_swap_buffers();
 		sceAppMgrSetInfobarState(SCE_APPMGR_INFOBAR_VISIBILITY_INVISIBLE, SCE_APPMGR_INFOBAR_COLOR_BLACK, SCE_APPMGR_INFOBAR_TRANSPARENCY_OPAQUE);
-		if(audio_active){
-			vitaAudioSetChannelCallback(0, NULL, NULL);
-			vitaAudioEndPre();
-			vitaAudioEnd();
-			audio_active = false;
-		}
+		audio_stopall();
 		lua_gc(L, LUA_GCCOLLECT, 0);
 		error = true;
 		const char *error_str = lua_tostring(L, -1) != NULL ? lua_tostring(L, -1) : "Unknown error";
@@ -261,12 +256,7 @@ int main(){
 	sceNetCtlTerm();
 	sceNetTerm();
 	sqlite3_rw_exit();
-	if(audio_active){
-		vitaAudioSetChannelCallback(0, NULL, NULL);
-		vitaAudioEndPre();
-		vitaAudioEnd();
-		audio_active = false;
-	}
+	audio_shutdown();
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_NGS);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_LIVEAREA);
 	sceSysmoduleUnloadModule(SCE_SYSMODULE_NP_TROPHY);

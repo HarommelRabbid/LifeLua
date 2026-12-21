@@ -131,16 +131,16 @@ static int lua_videoload(lua_State *L){
 	sceAvPlayerSetLooping(avplayer, loop);
 	sceAvPlayerSetTrickSpeed(avplayer, 100);
 
-	if(audio_active){
-		vitaAudioSetChannelCallback(0, NULL, NULL);
-		vitaAudioEndPre();
-		vitaAudioEnd();
-		audio_active = false;
-	}
 	SceUID audio_thread = sceKernelCreateThread("LifeLua Video Audio Thread", &vaudio_thread, 0x10000100, 0x10000, 0, 0, NULL);
 	sceKernelStartThread(audio_thread, 0, NULL);
-	audio_active = true;
     return 0;
+}
+
+static int video_start(lua_State *L){
+	if(!video_ready) return luaL_error(L, "Video isn't initialized");
+	if(sceAvPlayerIsActive(avplayer))
+		sceAvPlayerStart(avplayer);
+	return 0;
 }
 
 static int lua_output(lua_State *L){
@@ -194,6 +194,12 @@ static int lua_seek(lua_State *L){
 	return 0;
 }
 
+static int video_speed(lua_State *L){
+	SceAvPlayerTrickSpeeds speed = luaL_checkint(L, 1);
+	sceAvPlayerSetTrickSpeed(avplayer, speed);
+	return 0;
+}
+
 static int lua_videoclose(lua_State *L){
 	if(!video_ready) return luaL_error(L, "Video isn't initialized");
 	sceAvPlayerClose(avplayer);
@@ -205,12 +211,14 @@ static int lua_videoclose(lua_State *L){
 
 static const luaL_Reg video_lib[] = {
     {"load", lua_videoload},
+	{"start", video_start},
     {"output", lua_output},
 	{"active", lua_active},
 	{"pause", lua_vpause},
 	{"resume", lua_vresume},
 	{"elapsed", lua_time},
 	{"seek", lua_seek},
+	{"speed", video_speed},
     {"stop", lua_stop},
 	{"close", lua_videoclose},
     {NULL, NULL}
@@ -225,5 +233,14 @@ static const luaL_Reg video_lib[] = {
 
 LUALIB_API int luaL_openvideo(lua_State *L) {
 	luaL_register(L, "video", video_lib);
+	luaL_pushglobalint(L, SCE_AVPLAYER_TRICK_SPEED_REWIND_32X);
+	luaL_pushglobalint(L, SCE_AVPLAYER_TRICK_SPEED_REWIND_16X);
+	luaL_pushglobalint(L, SCE_AVPLAYER_TRICK_SPEED_REWIND_8X);
+	luaL_pushglobalint(L, SCE_AVPLAYER_TRICK_SPEED_NORMAL);
+	luaL_pushglobalint(L, SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_2X);
+	luaL_pushglobalint(L, SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_4X);
+	luaL_pushglobalint(L, SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_8X);
+	luaL_pushglobalint(L, SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_16X);
+	luaL_pushglobalint(L, SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_32X);
     return 1;
 }

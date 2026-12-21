@@ -1,19 +1,8 @@
 /*
-    LifeLua WIP
+    LifeLua PS Vita
     Audio library
 */
 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <malloc.h>
-#include <math.h>
-#include <ctype.h>
-#include <errno.h>
-#include <stdarg.h>
-#include <unistd.h>
-#include <stdbool.h>
-#include <zlib.h>
 #include <mpg123.h>
 #include <vorbis/codec.h>
 #include <vorbis/vorbisfile.h>
@@ -24,37 +13,210 @@
 #include <opus/opusfile.h>
 #include <xmp.h>
 
-#include <vitasdk.h>
-#include <taihen.h>
-#include <vita2d.h>
-#include "include/vitaaudiolib.h"
-
 #include "lj_lifeinit.h"
+
+#define SCE_NGS_MAX_SYSTEM_CHANNELS 2
+typedef SceUInt32 SceNgsParamsID;
+
+struct SceNgsBufferInfo { void *data; SceSize size; };
+struct SceNgsSystemInitParams { SceInt32 max_racks, max_voices, granularity, sample_rate, reserved; };
+struct SceNgsRackDescription {
+    const SceNgsVoiceDefinition *voice_definition;
+    SceInt32 voice_count, channels_per_voice, max_patches_per_input, patches_per_output;
+    void *user_data;
+};
+struct SceNgsPatchSetupInfo {
+    SceNgsHVoice source_voice;
+    SceInt32 source_output_index, source_output_sub_index;
+    SceNgsHVoice destination_voice;
+    SceInt32 destination_input_index;
+};
+struct SceNgsCallbackInfo {
+    SceNgsHVoice voice_handle;
+    SceNgsHRack rack_handle;
+    SceNgsModuleID module_id;
+    SceUInt32 callback_reason, callback_reason2;
+    void *callback_ptr, *user_data;
+};
+struct SceNgsParamsDescriptor { SceNgsParamsID id; SceSize size; };
+typedef struct SceNgsVolumeMatrix { SceFloat32 matrix[SCE_NGS_MAX_SYSTEM_CHANNELS][SCE_NGS_MAX_SYSTEM_CHANNELS]; } SceNgsVolumeMatrix;
+typedef struct SceNgsVoiceInfo {
+    SceUInt32 voice_state, num_modules, num_inputs, num_outputs, num_patches_per_output, update_passed;
+} SceNgsVoiceInfo;
+typedef struct SceNgsAT9SkipBufferInfo {
+    SceInt32 start_byte_offset, num_bytes;
+    SceInt16 start_skip, end_skip;
+    SceInt32 is_super_packet;
+} SceNgsAT9SkipBufferInfo;
+
+#define SCE_NGS_ERROR_INTERNAL_ALLOC  ((int)0x804A0011)
+#define SCE_NGS_VOICE_INIT_BASE       0x00000000
+#define SCE_NGS_VOICE_INIT_ROUTING    0x00000001
+#define SCE_NGS_VOICE_INIT_PRESET     0x00000002
+#define SCE_NGS_VOICE_INIT_CALLBACKS  0x00000004
+#define SCE_NGS_VOICE_INIT_ALL        0x00000007
+#define SCE_NGS_VOICE_STATE_ACTIVE    0x00000001
+#define SCE_NGS_VOICE_STATE_PENDING   0x00000010
+
+SceInt32 sceNgsSystemGetRequiredMemorySize(const SceNgsSystemInitParams *synth_params, SceSize *size);
+SceInt32 sceNgsSystemInit(void *synth_sys_memory, SceSize mem_size, const SceNgsSystemInitParams *synth_params, SceNgsHSynSystem *system_handle);
+SceInt32 sceNgsSystemUpdate(SceNgsHSynSystem system_handle);
+SceInt32 sceNgsSystemRelease(SceNgsHSynSystem system_handle);
+SceInt32 sceNgsRackGetRequiredMemorySize(SceNgsHSynSystem system_handle, const SceNgsRackDescription *rack_desc, SceSize *size);
+SceInt32 sceNgsRackInit(SceNgsHSynSystem system_handle, const SceNgsBufferInfo *rack_buffer, const SceNgsRackDescription *rack_desc, SceNgsHRack *rack_handle);
+SceInt32 sceNgsRackGetVoiceHandle(SceNgsHRack rack_handle, SceUInt32 index, SceNgsHVoice *voice_handle);
+SceInt32 sceNgsRackRelease(SceNgsHRack rack_handle, SceNgsRackReleaseCallbackFunc callback_func_ptr);
+SceInt32 sceNgsVoiceInit(SceNgsHVoice voice_handle, const SceNgsVoicePreset *preset, SceUInt32 init_flags);
+SceInt32 sceNgsVoicePlay(SceNgsHVoice voice_handle);
+SceInt32 sceNgsVoiceKill(SceNgsHVoice voice_handle);
+SceInt32 sceNgsVoicePause(SceNgsHVoice voice_handle);
+SceInt32 sceNgsVoiceResume(SceNgsHVoice voice_handle);
+SceInt32 sceNgsVoiceLockParams(SceNgsHVoice voice_handle, SceUInt32 module, SceNgsParamsID params_interface_id, SceNgsBufferInfo *params_buffer);
+SceInt32 sceNgsVoiceUnlockParams(SceNgsHVoice voice_handle, SceUInt32 module);
+SceInt32 sceNgsVoiceSetModuleCallback(SceNgsHVoice voice_handle, SceUInt32 module, SceNgsModuleCallbackFunc callback_func_ptr, void *user_data);
+SceInt32 sceNgsVoiceSetFinishedCallback(SceNgsHVoice voice_handle, SceNgsCallbackFunc callback_func_ptr, void *user_data);
+SceInt32 sceNgsVoiceGetStateData(SceNgsHVoice voice_handle, SceUInt32 module, void *memory, SceSize mem_size);
+SceInt32 sceNgsVoiceGetInfo(SceNgsHVoice voice_handle, SceNgsVoiceInfo *info);
+SceInt32 sceNgsPatchCreateRouting(const SceNgsPatchSetupInfo *patch_info, SceNgsHPatch *patch_handle);
+SceInt32 sceNgsVoicePatchSetVolumesMatrix(SceNgsHPatch patch_handle, const SceNgsVolumeMatrix *matrix);
+SceInt32 sceNgsAT9GetSectionDetails(SceInt32 start_sample_offset, SceInt32 num_samples, SceInt32 config_data, SceNgsAT9SkipBufferInfo *at9_info_buffer);
+const SceNgsVoiceDefinition *sceNgsVoiceDefGetMasterBuss(void);
+const SceNgsVoiceDefinition *sceNgsVoiceDefGetSimpleVoice(void);
+const SceNgsVoiceDefinition *sceNgsVoiceDefGetSimpleAtrac9Voice(void);
+
+#define SCE_NGS_MAKE_PARAMS_ID(module_id, index, ver)  ( ((module_id) & 0x0000ffff) | (((ver) & 0x000000ff) << 16) | (((index) & 0x000000ff) << 24) )
+
+#define SCE_NGS_PLAYER_ID                   (0x5CE6)
+#define SCE_NGS_PLAYER_PARAMS_STRUCT_ID     (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_PLAYER_ID,1,1))
+#define SCE_NGS_PLAYER_MAX_BUFFERS          (4)
+#define SCE_NGS_PLAYER_LOOP_CONTINUOUS      (-1)
+#define SCE_NGS_PLAYER_NO_NEXT_BUFFER       (-1)
+#define SCE_NGS_PLAYER_MAX_PCM_CHANNELS     (2)
+#define SCE_NGS_PLAYER_LEFT_CHANNEL         (0)
+#define SCE_NGS_PLAYER_RIGHT_CHANNEL        (1)
+#define SCE_NGS_PLAYER_TYPE_PCM             (0)
+#define SCE_NGS_PLAYER_TYPE_ADPCM           (1)
+#define SCE_NGS_PLAYER_END_OF_DATA          (0)
+#define SCE_NGS_PLAYER_SWAPPED_BUFFER       (1)
+#define SCE_NGS_PLAYER_LOOPED_BUFFER        (2)
+
+typedef struct SceNgsPlayerBufferParams {
+    const void* pBuffer;
+    SceInt32 nNumBytes;
+    SceInt16 nLoopCount;
+    SceInt16 nNextBuff;
+} SceNgsPlayerBufferParams;
+
+typedef struct SceNgsPlayerStates {
+    SceInt32 nCurrentBytePositionInBuffer;
+    SceInt32 nCurrentBuffer;
+    SceInt32 nSamplesGeneratedSinceKeyOn;
+    SceInt32 nBytesConsumedSinceKeyOn;
+    SceInt32 nSamplesGeneratedTotal;
+    SceInt32 nBytesConsumedTotal;
+} SceNgsPlayerStates;
+
+typedef struct SceNgsPlayerParams {
+    SceNgsParamsDescriptor    desc;
+    SceNgsPlayerBufferParams  buffs[SCE_NGS_PLAYER_MAX_BUFFERS];
+    SceFloat32                fPlaybackFrequency;
+    SceFloat32                fPlaybackScalar;
+    SceInt32                  nLeadInSamples;
+    SceInt32                  nLimitNumberOfSamplesPlayed;
+    SceInt32                  nStartByte;
+    SceInt8                   nChannels;
+    SceInt8                   nChannelMap[SCE_NGS_PLAYER_MAX_PCM_CHANNELS];
+    SceInt8                   nType;
+    SceInt8                   reserved;
+    SceInt8                   nStartBuffer;
+    SceInt8                   pad[2];
+} SceNgsPlayerParams;
+
+#define SCE_NGS_AT9_ID                      (0x5CAA)
+#define SCE_NGS_AT9_PARAMS_STRUCT_ID        (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_AT9_ID,1,1))
+#define SCE_NGS_AT9_MAX_BUFFERS             (4)
+#define SCE_NGS_AT9_LOOP_CONTINUOUS         (-1)
+#define SCE_NGS_AT9_NO_NEXT_BUFFER          (-1)
+#define SCE_NGS_AT9_MAX_PCM_CHANNELS        (2)
+#define SCE_NGS_AT9_LEFT_CHANNEL            (0)
+#define SCE_NGS_AT9_RIGHT_CHANNEL           (1)
+#define SCE_NGS_AT9_END_OF_DATA             (0)
+#define SCE_NGS_AT9_SWAPPED_BUFFER          (1)
+#define SCE_NGS_AT9_HEADER_ERROR            (2)
+#define SCE_NGS_AT9_DECODE_ERROR            (3)
+#define SCE_NGS_AT9_LOOPED_BUFFER           (4)
+
+typedef struct SceNgsAT9BufferParams {
+    const void* pBuffer;
+    SceInt32 nNumBytes;
+    SceInt16 nLoopCount;
+    SceInt16 nNextBuff;
+    SceInt16 nSamplesDiscardStart;
+    SceInt16 nSamplesDiscardEnd;
+} SceNgsAT9BufferParams;
+
+typedef struct SceNgsAT9States {
+    SceInt32 nCurrentBytePositionInBuffer;
+    SceInt32 nCurrentBuffer;
+    SceInt32 nSamplesGeneratedSinceKeyOn;
+    SceInt32 nBytesConsumedSinceKeyOn;
+    SceInt32 nSamplesGeneratedTotal;
+    SceInt32 nBytesConsumedTotal;
+} SceNgsAT9States;
+
+typedef struct SceNgsAT9Params {
+    SceNgsParamsDescriptor    desc;
+    SceNgsAT9BufferParams     buffs[SCE_NGS_AT9_MAX_BUFFERS];
+    SceFloat32                fPlaybackFrequency;
+    SceFloat32                fPlaybackScalar;
+    SceInt32                  nLeadInSamples;
+    SceInt32                  nLimitNumberOfSamplesPlayed;
+    SceInt8                   nChannels;
+    SceInt8                   nChannelMap[SCE_NGS_AT9_MAX_PCM_CHANNELS];
+    SceInt8                   reserved;
+    SceInt32                  configData;
+} SceNgsAT9Params;
+
+#define SCE_NGS_SIMPLE_VOICE_PCM_PLAYER     (0)
+#define SCE_NGS_SIMPLE_VOICE_AT9_PLAYER     (0)
+#define SCE_NGS_MASTER_BUSS_OUTPUT_MODULE   (1)
+
+#define SCE_NGS_SAMPLE_OFFSET_FROM_AT9_HEADER (0x80000000)
+
+#define NGS_GRANULARITY     512                         // samples per update (~10.7 ms at 48 kHz)
+#define NGS_SAMPLE_RATE     48000
+#define NGS_PORT_TYPE       SCE_AUDIO_OUT_PORT_TYPE_MAIN // change to SCE_AUDIO_OUT_PORT_TYPE_BGM to move everything onto the BGM port
+#define NGS_PCM_VOICES      16                          // streamed sounds playing at once
+#define NGS_AT9_VOICES      8                           // AT9 sounds playing at once
+#define RING_SLOTS          4                           // must be <= SCE_NGS_PLAYER_MAX_BUFFERS
+#define SLOT_FRAMES         4096                        // stereo frames per ring slot (~85 ms at 48 kHz)
+#define SLOT_BYTES          (SLOT_FRAMES * 2 * sizeof(int16_t))
 
 // For MP3 ID3 tags
 struct genre {
-	int code;
-	char text[112];
+    int code;
+    char text[112];
 };
 
 // For MP3 ID3 tags
 struct genre genreList[] = {
-	{0 , "Blues"}, {1 , "Classic Rock"}, {2 , "Country"}, {3 , "Dance"}, {4 , "Disco"}, {5 , "Funk"}, {6 , "Grunge"}, {7 , "Hip-Hop"}, {8 , "Jazz"}, {9 , "Metal"}, {10 , "New Age"},
-	{11 , "Oldies"}, {12 , "Other"}, {13 , "Pop"}, {14 , "R&B"}, {15 , "Rap"}, {16 , "Reggae"}, {17 , "Rock"}, {18 , "Techno"}, {19 , "Industrial"}, {20 , "Alternative"},
-	{21 , "Ska"}, {22 , "Death Metal"}, {23 , "Pranks"}, {24 , "Soundtrack"}, {25 , "Euro-Techno"}, {26 , "Ambient"}, {27 , "Trip-Hop"}, {28 , "Vocal"}, {29 , "Jazz+Funk"}, {30 , "Fusion"},
-	{31 , "Trance"}, {32 , "Classical"}, {33 , "Instrumental"}, {34 , "Acid"}, {35 , "House"}, {36 , "Game"}, {37 , "Sound Clip"}, {38 , "Gospel"}, {39 , "Noise"}, {40 , "Alternative Rock"},
-	{41 , "Bass"}, {42 , "Soul"}, {43 , "Punk"}, {44 , "Space"}, {45 , "Meditative"}, {46 , "Instrumental Pop"}, {47 , "Instrumental Rock"}, {48 , "Ethnic"}, {49 , "Gothic"}, {50 , "Darkwave"},
-	{51 , "Techno-Industrial"}, {52 , "Electronic"}, {53 , "Pop-Folk"}, {54 , "Eurodance"}, {55 , "Dream"}, {56 , "Southern Rock"}, {57 , "Comedy"}, {58 , "Cult"}, {59 , "Gangsta"}, {60 , "Top 40"},
-	{61 , "Christian Rap"}, {62 , "Pop/Funk"}, {63 , "Jungle"}, {64 , "Native US"}, {65 , "Cabaret"}, {66 , "New Wave"}, {67 , "Psychadelic"}, {68 , "Rave"}, {69 , "Showtunes"}, {70 , "Trailer"},
-	{71 , "Lo-Fi"}, {72 , "Tribal"}, {73 , "Acid Punk"}, {74 , "Acid Jazz"}, {75 , "Polka"}, {76 , "Retro"}, {77 , "Musical"}, {78 , "Rock & Roll"}, {79 , "Hard Rock"}, {80 , "Folk"},
-	{81 , "Folk-Rock"}, {82 , "National Folk"}, {83 , "Swing"}, {84 , "Fast Fusion"}, {85 , "Bebob"}, {86 , "Latin"}, {87 , "Revival"}, {88 , "Celtic"}, {89 , "Bluegrass"}, {90 , "Avantgarde"},
-	{91 , "Gothic Rock"}, {92 , "Progressive Rock"}, {93 , "Psychedelic Rock"}, {94 , "Symphonic Rock"}, {95 , "Slow Rock"}, {96 , "Big Band"}, {97 , "Chorus"}, {98 , "Easy Listening"}, {99 , "Acoustic"},
-	{100 , "Humour"}, {101 , "Speech"}, {102 , "Chanson"}, {103 , "Opera"}, {104 , "Chamber Music"}, {105 , "Sonata"}, {106 , "Symphony"}, {107 , "Booty Bass"}, {108 , "Primus"}, {109 , "Porn Groove"},
-	{110 , "Satire"}, {111 , "Slow Jam"}, {112 , "Club"}, {113 , "Tango"}, {114 , "Samba"}, {115 , "Folklore"}, {116 , "Ballad"}, {117 , "Power Ballad"}, {118 , "Rhytmic Soul"}, {119 , "Freestyle"}, {120 , "Duet"},
-	{121 , "Punk Rock"}, {122 , "Drum Solo"}, {123 , "A capella"}, {124 , "Euro-House"}, {125 , "Dance Hall"}, {126 , "Goa"}, {127 , "Drum & Bass"}, {128 , "Club-House"}, {129 , "Hardcore"}, {130 , "Terror"},
-	{131 , "Indie"}, {132 , "BritPop"}, {133 , "Negerpunk"}, {134 , "Polsk Punk"}, {135 , "Beat"}, {136 , "Christian Gangsta"}, {137 , "Heavy Metal"}, {138 , "Black Metal"}, {139 , "Crossover"}, {140 , "Contemporary C"},
-	{141 , "Christian Rock"}, {142 , "Merengue"}, {143 , "Salsa"}, {144 , "Thrash Metal"}, {145 , "Anime"}, {146 , "JPop"}, {147 , "SynthPop"}
+    {0 , "Blues"}, {1 , "Classic Rock"}, {2 , "Country"}, {3 , "Dance"}, {4 , "Disco"}, {5 , "Funk"}, {6 , "Grunge"}, {7 , "Hip-Hop"}, {8 , "Jazz"}, {9 , "Metal"}, {10 , "New Age"},
+    {11 , "Oldies"}, {12 , "Other"}, {13 , "Pop"}, {14 , "R&B"}, {15 , "Rap"}, {16 , "Reggae"}, {17 , "Rock"}, {18 , "Techno"}, {19 , "Industrial"}, {20 , "Alternative"},
+    {21 , "Ska"}, {22 , "Death Metal"}, {23 , "Pranks"}, {24 , "Soundtrack"}, {25 , "Euro-Techno"}, {26 , "Ambient"}, {27 , "Trip-Hop"}, {28 , "Vocal"}, {29 , "Jazz+Funk"}, {30 , "Fusion"},
+    {31 , "Trance"}, {32 , "Classical"}, {33 , "Instrumental"}, {34 , "Acid"}, {35 , "House"}, {36 , "Game"}, {37 , "Sound Clip"}, {38 , "Gospel"}, {39 , "Noise"}, {40 , "Alternative Rock"},
+    {41 , "Bass"}, {42 , "Soul"}, {43 , "Punk"}, {44 , "Space"}, {45 , "Meditative"}, {46 , "Instrumental Pop"}, {47 , "Instrumental Rock"}, {48 , "Ethnic"}, {49 , "Gothic"}, {50 , "Darkwave"},
+    {51 , "Techno-Industrial"}, {52 , "Electronic"}, {53 , "Pop-Folk"}, {54 , "Eurodance"}, {55 , "Dream"}, {56 , "Southern Rock"}, {57 , "Comedy"}, {58 , "Cult"}, {59 , "Gangsta"}, {60 , "Top 40"},
+    {61 , "Christian Rap"}, {62 , "Pop/Funk"}, {63 , "Jungle"}, {64 , "Native US"}, {65 , "Cabaret"}, {66 , "New Wave"}, {67 , "Psychadelic"}, {68 , "Rave"}, {69 , "Showtunes"}, {70 , "Trailer"},
+    {71 , "Lo-Fi"}, {72 , "Tribal"}, {73 , "Acid Punk"}, {74 , "Acid Jazz"}, {75 , "Polka"}, {76 , "Retro"}, {77 , "Musical"}, {78 , "Rock & Roll"}, {79 , "Hard Rock"}, {80 , "Folk"},
+    {81 , "Folk-Rock"}, {82 , "National Folk"}, {83 , "Swing"}, {84 , "Fast Fusion"}, {85 , "Bebob"}, {86 , "Latin"}, {87 , "Revival"}, {88 , "Celtic"}, {89 , "Bluegrass"}, {90 , "Avantgarde"},
+    {91 , "Gothic Rock"}, {92 , "Progressive Rock"}, {93 , "Psychedelic Rock"}, {94 , "Symphonic Rock"}, {95 , "Slow Rock"}, {96 , "Big Band"}, {97 , "Chorus"}, {98 , "Easy Listening"}, {99 , "Acoustic"},
+    {100 , "Humour"}, {101 , "Speech"}, {102 , "Chanson"}, {103 , "Opera"}, {104 , "Chamber Music"}, {105 , "Sonata"}, {106 , "Symphony"}, {107 , "Booty Bass"}, {108 , "Primus"}, {109 , "Porn Groove"},
+    {110 , "Satire"}, {111 , "Slow Jam"}, {112 , "Club"}, {113 , "Tango"}, {114 , "Samba"}, {115 , "Folklore"}, {116 , "Ballad"}, {117 , "Power Ballad"}, {118 , "Rhytmic Soul"}, {119 , "Freestyle"}, {120 , "Duet"},
+    {121 , "Punk Rock"}, {122 , "Drum Solo"}, {123 , "A capella"}, {124 , "Euro-House"}, {125 , "Dance Hall"}, {126 , "Goa"}, {127 , "Drum & Bass"}, {128 , "Club-House"}, {129 , "Hardcore"}, {130 , "Terror"},
+    {131 , "Indie"}, {132 , "BritPop"}, {133 , "Negerpunk"}, {134 , "Polsk Punk"}, {135 , "Beat"}, {136 , "Christian Gangsta"}, {137 , "Heavy Metal"}, {138 , "Black Metal"}, {139 , "Crossover"}, {140 , "Contemporary C"},
+    {141 , "Christian Rock"}, {142 , "Merengue"}, {143 , "Salsa"}, {144 , "Thrash Metal"}, {145 , "Anime"}, {146 , "JPop"}, {147 , "SynthPop"}
 };
+#define GENRE_COUNT ((int)(sizeof(genreList) / sizeof(genreList[0])))
 
 typedef enum {
     AUDIO_TYPE_RAW,
@@ -68,34 +230,52 @@ typedef enum {
     AUDIO_TYPE_AT3
 } AudioType;
 
+typedef struct Audio Audio;
+
 typedef struct {
+    SceNgsHVoice handle;
+    SceNgsHPatch patch;
+    Audio *owner;
+    SceUInt64 start_tick;
+    bool at9;
+} VoiceSlot;
+
+typedef struct {
+    int16_t *pcm;
+    int frames;
+    uint64_t start_frame;
+    volatile bool free;
+} RingSlot;
+
+struct Audio {
     AudioType type;
     bool loop;
     volatile bool paused;
-    bool playing;
-    int channel;
-    SceKernelLwMutexWork mutex;
-    SceKernelLwCondWork cond;
+    volatile bool playing;
+    int rate, channels;
+    uint64_t total_frames;
+    int vol_l, vol_r;
+    VoiceSlot *voice;
+    volatile bool dec_busy;
+    bool eof;
+    uint64_t pos;
+    uint64_t stop_frame;
+    RingSlot ring[RING_SLOTS];
     union {
         struct {
-            FILE *file;
-            uint64_t frames_played;
+            SceUID fd;
         } raw;
         struct {
             mpg123_handle *handle;
             mpg123_id3v1 *v1;
             mpg123_id3v2 *v2;
-            off_t start_frame;
         } mp3;
         struct {
             drwav wav;
-            size_t framePos;
-            drwav_uint64 frames_played;
         } wav;
         struct {
             OggVorbis_File ogg;
             vorbis_info *info;
-            ogg_int64_t total_frames;
         } ogg;
         struct {
             FLAC__StreamDecoder *decoder;
@@ -104,7 +284,6 @@ typedef struct {
             FLAC__uint8 channels;
             FLAC__uint8 bps;
             FLAC__uint64 totalSamples;
-            FLAC__uint64 playedSamples;
             FLAC__int16 *decode_buffer;
             size_t decode_buffer_capacity;
             size_t decode_buffer_offset;
@@ -117,12 +296,65 @@ typedef struct {
             xmp_context ctx;
             struct xmp_frame_info fi;
             struct xmp_module_info mi;
+            int time_offset_ms;
+            int last_time_ms;
         } xmp;
+        struct {
+            uint8_t *file;
+            const uint8_t *data;
+            int data_size;
+            SceInt32 config;
+            int skip_samples;
+            uint64_t seek_sample;
+            SceUInt64 play_start;
+            SceUInt64 pause_start;
+            SceUInt64 paused_total;
+        } at9;
     };
-} Audio;
+};
 
-volatile bool audio_active = false;
-static int channel = 0;
+static struct {
+    bool ready;
+    SceNgsHSynSystem sys;
+    SceNgsHRack master_rack, pcm_rack, at9_rack;
+    SceNgsHVoice master;
+    void *sys_mem, *master_mem, *pcm_mem, *at9_mem;
+    VoiceSlot pcm[NGS_PCM_VOICES];
+    VoiceSlot at9[NGS_AT9_VOICES];
+    int port;
+    SceUID out_thread, dec_thread, dec_sema;
+    volatile bool running;
+    SceKernelLwMutexWork lock;
+    int global_l, global_r;
+} ngs = { .port = -1, .out_thread = -1, .dec_thread = -1, .dec_sema = -1, .global_l = 100, .global_r = 100 };
+
+#define NGS_LOCK()   sceKernelLockLwMutex(&ngs.lock, 1, NULL)
+#define NGS_UNLOCK() sceKernelUnlockLwMutex(&ngs.lock, 1)
+
+static const char *ngs_strerror(int err){
+    switch((unsigned int)err){
+        case 0x804A0001: return "NGS error";
+        case 0x804A0002: return "invalid parameter";
+        case 0x804A0003: return "invalid buffer alignment";
+        case 0x804A0004: return "not implemented";
+        case 0x804A0005: return "dependency error";
+        case 0x804A0006: return "out of assets";
+        case 0x804A0007: return "module not available";
+        case 0x804A0008: return "resource locked";
+        case 0x804A0009: return "parameter out of range";
+        case 0x804A000A: return "invalid voice type";
+        case 0x804A000B: return "system mismatch";
+        case 0x804A000C: return "invalid handle";
+        case 0x804A000D: return "size mismatch";
+        case 0x804A000E: return "patch not available";
+        case 0x804A000F: return "parameter type mismatch";
+        case 0x804A0010: return "invalid state";
+        case 0x804A0011: return "internal allocation failed";
+        case 0x804A0012: return "internal processing error";
+        case 0x804A0013: return "invalid buffer";
+        default: return "unknown error";
+    }
+}
 
 static void flac_metadata_callback(const FLAC__StreamDecoder *decoder, const FLAC__StreamMetadata *metadata, void *client_data) {
     Audio *aud = (Audio *)client_data;
@@ -140,35 +372,27 @@ static FLAC__StreamDecoderWriteStatus flac_write_callback(const FLAC__StreamDeco
     const size_t samples_in_frame = frame->header.blocksize;
     const size_t total_interleaved_samples = samples_in_frame * aud->flac.channels;
 
-    // Ensure our decode buffer is large enough for the entire frame
     if (total_interleaved_samples > aud->flac.decode_buffer_capacity) {
         free(aud->flac.decode_buffer);
         aud->flac.decode_buffer = malloc(total_interleaved_samples * sizeof(FLAC__int16));
         if (!aud->flac.decode_buffer) {
+            aud->flac.decode_buffer_capacity = 0;
             return FLAC__STREAM_DECODER_WRITE_STATUS_ABORT;
         }
         aud->flac.decode_buffer_capacity = total_interleaved_samples;
     }
 
-    // Reset buffer state for the new frame
     aud->flac.decode_buffer_offset = 0;
     aud->flac.decode_buffer_samples = samples_in_frame;
 
     FLAC__int16 *out_ptr = aud->flac.decode_buffer;
-
-    // Interleave and convert the full frame into our intermediate buffer
     for (size_t i = 0; i < samples_in_frame; i++) {
         for (FLAC__uint8 c = 0; c < aud->flac.channels; c++) {
             FLAC__int32 pSample = buffer[c][i];
-            // Scale sample to 16-bit
-            if (aud->flac.bps > 16) {
-                *out_ptr++ = (FLAC__int16)(pSample >> (aud->flac.bps - 16));
-            } else {
-                *out_ptr++ = (FLAC__int16)(pSample << (16 - aud->flac.bps));
-            }
+            if (aud->flac.bps > 16) *out_ptr++ = (FLAC__int16)(pSample >> (aud->flac.bps - 16));
+            else *out_ptr++ = (FLAC__int16)(pSample << (16 - aud->flac.bps));
         }
     }
-
     return FLAC__STREAM_DECODER_WRITE_STATUS_CONTINUE;
 }
 
@@ -176,307 +400,778 @@ static void flac_error_callback(const FLAC__StreamDecoder *decoder, FLAC__Stream
     //sceClibPrintf("FLAC decoding error: %s\n", FLAC__StreamDecoderErrorStatusString[status]);
 }
 
-static void audio_callback(void *stream, unsigned int length, void *userdata){
-    channel++;
-    Audio *aud = (Audio *)userdata;
-    if (!aud || !audio_active) return;
-
-    sceKernelLockLwMutex(&aud->mutex, 1, NULL);
-    while (aud->paused) {
-        sceKernelWaitLwCond(&aud->cond, NULL);
+static void mono_to_stereo(int16_t *buf, int n){
+    for (int i = n - 1; i >= 0; i--) {
+        int16_t s = buf[i];
+        buf[i * 2] = s;
+        buf[i * 2 + 1] = s;
     }
-    sceKernelUnlockLwMutex(&aud->mutex, 1);
+}
 
-    int channels;
-    switch (aud->type){
+static int codec_read(Audio *aud, int16_t *dst, int max_frames){
+    int n = 0;
+    switch (aud->type) {
+        case AUDIO_TYPE_RAW: {
+            int got = sceIoRead(aud->raw.fd, dst, (SceSize)max_frames * 4);
+            n = got > 0 ? got / 4 : 0;
+            break;
+        }
+        case AUDIO_TYPE_MP3: {
+            size_t done = 0;
+            int bpf = aud->channels * 2;
+            int err;
+            do {
+                err = mpg123_read(aud->mp3.handle, (unsigned char *)dst, (size_t)max_frames * bpf, &done);
+            } while (err == MPG123_NEW_FORMAT && done == 0);
+            if (err != MPG123_OK && err != MPG123_DONE && done == 0) return 0;
+            n = (int)(done / bpf);
+            break;
+        }
+        case AUDIO_TYPE_WAV: {
+            n = (int)drwav_read_pcm_frames_s16(&aud->wav.wav, (drwav_uint64)max_frames, dst);
+            break;
+        }
+        case AUDIO_TYPE_OGG: {
+            int bpf = aud->channels * 2;
+            for (;;) {
+                int section;
+                long ret = ov_read(&aud->ogg.ogg, (char *)dst, max_frames * bpf, 0, 2, 1, &section);
+                if (ret == OV_HOLE) continue; // recoverable gap in the data
+                if (ret <= 0) return 0;
+                n = (int)(ret / bpf);
+                break;
+            }
+            break;
+        }
+        case AUDIO_TYPE_FLAC: {
+            int ch = aud->flac.channels;
+            while (n < max_frames) {
+                size_t avail = aud->flac.decode_buffer_samples - aud->flac.decode_buffer_offset;
+                if (avail == 0) {
+                    if (FLAC__stream_decoder_get_state(aud->flac.decoder) == FLAC__STREAM_DECODER_END_OF_STREAM) break;
+                    if (!FLAC__stream_decoder_process_single(aud->flac.decoder)) break;
+                    if (aud->flac.decode_buffer_samples == aud->flac.decode_buffer_offset &&
+                        FLAC__stream_decoder_get_state(aud->flac.decoder) == FLAC__STREAM_DECODER_END_OF_STREAM) break;
+                    continue;
+                }
+                size_t copy = (size_t)(max_frames - n);
+                if (copy > avail) copy = avail;
+                memcpy(dst + n * ch, aud->flac.decode_buffer + aud->flac.decode_buffer_offset * ch, copy * ch * sizeof(int16_t));
+                aud->flac.decode_buffer_offset += copy;
+                n += (int)copy;
+            }
+            break;
+        }
+        case AUDIO_TYPE_OPUS: {
+            for (;;) {
+                int ret = op_read_stereo(aud->opus.opus, dst, max_frames * 2); // always stereo, always 48 kHz
+                if (ret == OP_HOLE) continue;
+                if (ret <= 0) return 0;
+                return ret;
+            }
+        }
+        case AUDIO_TYPE_XM: {
+            // loop count: 0 = loop forever, 1 = stop after playing once
+            if (xmp_play_buffer(aud->xmp.ctx, dst, max_frames * 4, !aud->loop) != 0) return 0;
+            return max_frames;
+        }
+        default:
+            return 0;
+    }
+    if (aud->channels == 1 && n > 0) mono_to_stereo(dst, n);
+    return n;
+}
+
+static bool codec_seek(Audio *aud, uint64_t frame){
+    switch (aud->type) {
+        case AUDIO_TYPE_RAW:
+            return sceIoLseek(aud->raw.fd, (SceOff)(frame * 4), SCE_SEEK_SET) >= 0;
         case AUDIO_TYPE_MP3:
-            mpg123_getformat(aud->mp3.handle, NULL, &channels, NULL);
+            return mpg123_seek(aud->mp3.handle, (off_t)frame, SEEK_SET) >= 0;
+        case AUDIO_TYPE_WAV:
+            return drwav_seek_to_pcm_frame(&aud->wav.wav, frame);
+        case AUDIO_TYPE_OGG:
+            return ov_pcm_seek(&aud->ogg.ogg, (ogg_int64_t)frame) == 0;
+        case AUDIO_TYPE_FLAC:
+            aud->flac.decode_buffer_offset = aud->flac.decode_buffer_samples = 0;
+            if (FLAC__stream_decoder_seek_absolute(aud->flac.decoder, frame)) return true;
+            // a failed seek leaves the decoder in SEEK_ERROR; flush and try once more
+            FLAC__stream_decoder_flush(aud->flac.decoder);
+            aud->flac.decode_buffer_offset = aud->flac.decode_buffer_samples = 0;
+            return FLAC__stream_decoder_seek_absolute(aud->flac.decoder, frame);
+        case AUDIO_TYPE_OPUS:
+            return op_pcm_seek(aud->opus.opus, (ogg_int64_t)frame) == 0;
+        case AUDIO_TYPE_XM:
+            if (frame == 0) {
+                // restart the player, so a sound that already ended can play again
+                aud->xmp.time_offset_ms = 0;
+                aud->xmp.last_time_ms = 0;
+                xmp_end_player(aud->xmp.ctx);
+                return xmp_start_player(aud->xmp.ctx, NGS_SAMPLE_RATE, 0) == 0;
+            }
+        {
+            int target_ms = (int)(frame * 1000 / NGS_SAMPLE_RATE);
+            if (xmp_seek_time(aud->xmp.ctx, target_ms) < 0) return false;
+            xmp_play_frame(aud->xmp.ctx);
+            struct xmp_frame_info fi;
+            xmp_get_frame_info(aud->xmp.ctx, &fi);
+            int rows = 0;
+            double row_ms = (double)fi.speed * fi.frame_time / 1000.0;
+            if (row_ms > 0 && target_ms > fi.time) {
+                rows = (int)((target_ms - fi.time) / row_ms);
+                if (fi.row + rows > fi.num_rows - 1) rows = fi.num_rows - 1 - fi.row;
+                if (rows < 0) rows = 0;
+                if (rows > 0) xmp_set_row(aud->xmp.ctx, fi.row + rows);
+            }
+            aud->xmp.time_offset_ms = (int)(rows * row_ms);
+            aud->xmp.last_time_ms = fi.time;
+            return true;
+        }
+        default:
+            return false;
+    }
+}
+
+static void codec_close(Audio *aud){
+    switch (aud->type) {
+        case AUDIO_TYPE_RAW:
+            if (aud->raw.fd > 0) sceIoClose(aud->raw.fd);
+            break;
+        case AUDIO_TYPE_MP3:
+            if (aud->mp3.handle) mpg123_close(aud->mp3.handle), mpg123_delete(aud->mp3.handle);
             break;
         case AUDIO_TYPE_WAV:
-            channels = aud->wav.wav.channels;
-            break;
-        case AUDIO_TYPE_OGG:
-            channels = aud->ogg.info->channels;
+            drwav_uninit(&aud->wav.wav);
             break;
         case AUDIO_TYPE_FLAC:
-            channels = aud->flac.channels;
+            if (aud->flac.decoder) FLAC__stream_decoder_finish(aud->flac.decoder), FLAC__stream_decoder_delete(aud->flac.decoder);
+            free(aud->flac.decode_buffer);
+            break;
+        case AUDIO_TYPE_OGG:
+            ov_clear(&aud->ogg.ogg);
             break;
         case AUDIO_TYPE_OPUS:
-            channels = op_channel_count(aud->opus.opus, -1);
+            if (aud->opus.opus) op_free(aud->opus.opus);
             break;
-        default:
-            channels = 2;
+        case AUDIO_TYPE_XM:
+            xmp_end_player(aud->xmp.ctx);
+            xmp_release_module(aud->xmp.ctx);
+            xmp_free_context(aud->xmp.ctx);
             break;
+        case AUDIO_TYPE_AT9:
+            free(aud->at9.file);
+            break;
+        default: break;
     }
+    for (int i = 0; i < RING_SLOTS; i++) {
+        free(aud->ring[i].pcm);
+        aud->ring[i].pcm = NULL;
+    }
+}
 
-    unsigned int bytes_needed = length * channels * 2;
-    unsigned int bytes_filled = 0;
-
-    while (bytes_filled < bytes_needed) {
-        aud->playing = true;
-        size_t done = 0;
-        unsigned char *dst = ((unsigned char*)stream) + bytes_filled;
-        bool stream_done = false;
-
-        switch (aud->type) {
-            case AUDIO_TYPE_RAW: {
-                size_t read = fread(dst, 1, bytes_needed - bytes_filled, aud->raw.file);
-                bytes_filled += read;
-                aud->raw.frames_played += read;
-
-                if (read == 0) {
-                    if (aud->loop) {
-                        fseek(aud->raw.file, 0, SEEK_SET);
-                        aud->raw.frames_played = 0;
-                    } else {
-                        stream_done = true;
-                    }
-                }
-                break;
-            }
-            case AUDIO_TYPE_MP3: {
-                int err = mpg123_read(aud->mp3.handle, dst, bytes_needed - bytes_filled, &done);
-                bytes_filled += done;
-
-                if (err == MPG123_DONE) {
-                    if (aud->loop) {
-                        mpg123_seek(aud->mp3.handle, aud->mp3.start_frame, SEEK_SET);
-                    } else {
-                        stream_done = true;
-                    }
-                }
-                break;
-            }
-            case AUDIO_TYPE_WAV: {
-                int bytes_per_frame = aud->wav.wav.channels * sizeof(drwav_int16);
-                int frames_to_read = (bytes_needed - bytes_filled) / bytes_per_frame;
-
-                drwav_uint64 frames_read = drwav_read_pcm_frames_s16(&aud->wav.wav, (drwav_uint64)frames_to_read, (drwav_int16 *)dst);
-                int bytes_read = frames_read * bytes_per_frame;
-                bytes_filled += bytes_read;
-                aud->wav.frames_played += bytes_read;
-
-                if (frames_read == 0) {
-                    if (aud->loop) {
-                        drwav_seek_to_pcm_frame(&aud->wav.wav, 0);
-                        aud->wav.frames_played = 0;
-                    } else {
-                        stream_done = true;
-                    }
-                }
-                break;
-            }
-            case AUDIO_TYPE_OGG: {
-                int current_section;
-                long ret = ov_read(&aud->ogg.ogg, (char *)dst, bytes_needed - bytes_filled, 0, 2, 1, &current_section);
-                if (ret == 0) {
-                    if (aud->loop) {
-                        ov_raw_seek(&aud->ogg.ogg, 0);
-                    } else {
-                        stream_done = true;
-                    }
-                } else if (ret < 0) {
-                    stream_done = true;
-                } else {
-                    bytes_filled += ret;
-                }
-                break;
-            }
-            case AUDIO_TYPE_FLAC: {
-                size_t bytes_per_sample_frame = aud->flac.channels * sizeof(FLAC__int16);
-                size_t samples_to_fill = (bytes_needed - bytes_filled) / bytes_per_sample_frame;
-                size_t samples_filled = 0;
-
-                while (samples_filled < samples_to_fill) {
-                    size_t samples_in_buffer = aud->flac.decode_buffer_samples - aud->flac.decode_buffer_offset;
-
-                    // If our buffer is empty, decode a new frame.
-                    if (samples_in_buffer == 0) {
-                        if (FLAC__stream_decoder_get_state(aud->flac.decoder) == FLAC__STREAM_DECODER_END_OF_STREAM) {
-                            if (aud->loop) {
-                                FLAC__stream_decoder_seek_absolute(aud->flac.decoder, 0);
-                            } else {
-                                stream_done = true;
-                                break;
-                            }
-                        }
-                        
-                        // This calls flac_write_callback, which will fill our intermediate buffer
-                        if (!FLAC__stream_decoder_process_single(aud->flac.decoder)) {
-                            stream_done = true;
-                            break; 
-                        }
-                        // Loop again to re-check samples_in_buffer with the new data
-                        continue;
-                    }
-
-                    size_t samples_to_copy = samples_to_fill - samples_filled;
-                    if (samples_to_copy > samples_in_buffer) {
-                        samples_to_copy = samples_in_buffer;
-                    }
-
-                    // Copy from our buffer to the hardware stream buffer
-                    memcpy(dst, 
-                           aud->flac.decode_buffer + (aud->flac.decode_buffer_offset * aud->flac.channels),
-                           samples_to_copy * bytes_per_sample_frame);
-
-                    dst += samples_to_copy * bytes_per_sample_frame;
-                    aud->flac.decode_buffer_offset += samples_to_copy;
-                    samples_filled += samples_to_copy;
-                    aud->flac.playedSamples += samples_to_copy;
-                }
-
-                bytes_filled += samples_filled * bytes_per_sample_frame;
-                break;
-            }
-            case AUDIO_TYPE_OPUS: {
-                int current_section;
-                long ret = op_read(aud->opus.opus, (opus_int16 *)dst, (bytes_needed - bytes_filled) / 2, &current_section);
-                if (ret == 0) {
-                    if (aud->loop) {
-                        op_raw_seek(aud->opus.opus, 0);
-                    } else {
-                        stream_done = true;
-                    }
-                } else if (ret < 0) {
-                    stream_done = true;
-                } else {
-                    int bytes_read = ret * channels * sizeof(opus_int16);
-                    bytes_filled += bytes_read;
-                }
-                break;
-            }
-            case AUDIO_TYPE_XM: {
-                int ret = xmp_play_buffer(aud->xmp.ctx, dst, bytes_needed - bytes_filled, !aud->loop); //loop inversed because 0 is loop and 1 is no loop
-                if (ret == 0) {
-                    bytes_filled += (bytes_needed - bytes_filled);
-                } else {
-                    stream_done = true;
-                }
-                break;
-            }
-            default:
-                stream_done = true;
-                break;
+static int stream_fill(Audio *aud, RingSlot *slot){
+    slot->start_frame = aud->pos;
+    if (aud->type == AUDIO_TYPE_XM) {
+        struct xmp_frame_info fi;
+        xmp_get_frame_info(aud->xmp.ctx, &fi);
+        if (fi.time < aud->xmp.last_time_ms) aud->xmp.time_offset_ms = 0;
+        aud->xmp.last_time_ms = fi.time;
+        slot->start_frame = (uint64_t)(fi.time + aud->xmp.time_offset_ms) * NGS_SAMPLE_RATE / 1000;
+    }
+    int total = 0;
+    bool rewound = false;
+    while (total < SLOT_FRAMES) {
+        int n = codec_read(aud, slot->pcm + total * 2, SLOT_FRAMES - total);
+        if (n > 0) {
+            total += n;
+            aud->pos += n;
+            rewound = false;
+            continue;
         }
+        if (aud->loop && !rewound && aud->type != AUDIO_TYPE_XM && codec_seek(aud, 0)) {
+            aud->pos = 0;
+            rewound = true;
+            continue;
+        }
+        aud->eof = true;
+        break;
+    }
+    if (total == 0) {
+        memset(slot->pcm, 0, NGS_GRANULARITY * 4);
+        total = NGS_GRANULARITY;
+    }
+    slot->frames = total;
+    return total;
+}
 
-        if (stream_done) {
-            // Fill the rest of the buffer with silence
-            memset(((unsigned char*)stream) + bytes_filled, 0, bytes_needed - bytes_filled);
-            aud->playing = false;
-            vitaAudioSetChannelCallback(channel, NULL, NULL);
-            channel--;
-            aud->channel--;
-            break;
+static uint32_t rd32(const uint8_t *p){ return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24); }
+static uint16_t rd16(const uint8_t *p){ return p[0] | (p[1] << 8); }
+
+static const uint8_t at9_guid[16] = { 0xD2, 0x42, 0xE1, 0x47, 0xBA, 0x36, 0x8D, 0x4D, 0x88, 0xFC, 0x61, 0x65, 0x4F, 0x8C, 0x83, 0x6C };
+
+static const char *at9_parse(Audio *aud, size_t size){
+    const uint8_t *f = aud->at9.file;
+    if (size < 12 || memcmp(f, "RIFF", 4) || memcmp(f + 8, "WAVE", 4)) return "not a RIFF/WAVE file";
+    bool have_fmt = false, have_fact = false;
+    size_t off = 12;
+    while (off + 8 <= size) {
+        const uint8_t *ck = f + off;
+        uint32_t len = rd32(ck + 4);
+        const uint8_t *d = ck + 8;
+        if (off + 8 + len > size) len = (uint32_t)(size - off - 8);
+        if (!memcmp(ck, "fmt ", 4)) {
+            if (len < 52 || rd16(d) != 0xFFFE || memcmp(d + 24, at9_guid, 16)) return "not an ATRAC9 file";
+            aud->channels = rd16(d + 2);
+            aud->rate = (int)rd32(d + 4);
+            memcpy(&aud->at9.config, d + 44, 4); // keep the file's byte order
+            have_fmt = true;
+        } else if (!memcmp(ck, "fact", 4)) {
+            if (len >= 4) aud->total_frames = rd32(d);
+            if (len >= 12) aud->at9.skip_samples = (int)rd32(d + 8);
+            else if (len >= 8) aud->at9.skip_samples = (int)rd32(d + 4);
+            have_fact = true;
+        } else if (!memcmp(ck, "data", 4)) {
+            aud->at9.data = d;
+            aud->at9.data_size = (int)len;
+        }
+        off += 8 + len + (len & 1);
+    }
+    if (!have_fmt) return "missing fmt chunk";
+    if (!have_fact || aud->total_frames == 0) return "missing fact chunk";
+    if (!aud->at9.data) return "missing data chunk";
+    if (aud->channels < 1 || aud->channels > 2) return "only mono and stereo ATRAC9 files are supported";
+    return NULL;
+}
+
+static void apply_volume(Audio *aud){
+    if (!aud->voice) return;
+    SceNgsVolumeMatrix m;
+    memset(&m, 0, sizeof(m));
+    m.matrix[0][0] = (aud->vol_l / 100.0f) * (ngs.global_l / 100.0f);
+    m.matrix[1][1] = (aud->vol_r / 100.0f) * (ngs.global_r / 100.0f);
+    sceNgsVoicePatchSetVolumesMatrix(aud->voice->patch, &m);
+}
+
+static uint64_t voice_elapsed_frames(Audio *aud){
+    VoiceSlot *v = aud->voice;
+    if (v->at9) {
+        SceUInt64 now = aud->at9.pause_start ? aud->at9.pause_start : sceKernelGetProcessTimeWide();
+        SceUInt64 played = now - aud->at9.play_start - aud->at9.paused_total;
+        return aud->at9.seek_sample + played * (SceUInt64)aud->rate / 1000000;
+    }
+    SceNgsPlayerStates st;
+    if (sceNgsVoiceGetStateData(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER, &st, sizeof(st)) < 0 ||
+        st.nCurrentBuffer < 0 || st.nCurrentBuffer >= RING_SLOTS) return aud->stop_frame;
+    return aud->ring[st.nCurrentBuffer].start_frame + (uint64_t)(st.nCurrentBytePositionInBuffer / 4);
+}
+
+static uint64_t wrap_frames(Audio *aud, uint64_t frames){
+    if (aud->total_frames > 0 && frames > aud->total_frames)
+        frames = aud->loop ? frames % aud->total_frames : aud->total_frames;
+    return frames;
+}
+
+static void voice_release(Audio *aud){
+    VoiceSlot *v = aud->voice;
+    if (!v) return;
+    aud->stop_frame = wrap_frames(aud, voice_elapsed_frames(aud));
+    sceNgsVoiceKill(v->handle);
+    v->owner = NULL;
+    aud->voice = NULL;
+    aud->playing = false;
+    aud->paused = false;
+}
+
+static void wait_decoder(Audio *aud){
+    while (aud->dec_busy) {
+        NGS_UNLOCK();
+        sceKernelDelayThread(500);
+        NGS_LOCK();
+    }
+}
+
+static VoiceSlot *voice_acquire(bool at9){
+    VoiceSlot *pool = at9 ? ngs.at9 : ngs.pcm;
+    int count = at9 ? NGS_AT9_VOICES : NGS_PCM_VOICES;
+    VoiceSlot *oldest = NULL;
+    for (int i = 0; i < count; i++) {
+        if (!pool[i].owner) return &pool[i];
+        if (!oldest || pool[i].start_tick < oldest->start_tick) oldest = &pool[i];
+    }
+    voice_release(oldest->owner);
+    return oldest;
+}
+
+static void player_callback(const SceNgsCallbackInfo *info){
+    VoiceSlot *v = (VoiceSlot *)info->user_data;
+    Audio *aud = v->owner;
+    if (!aud) return;
+    if (info->callback_reason == SCE_NGS_PLAYER_SWAPPED_BUFFER) {
+        int i = (int)info->callback_reason2; // the buffer that just finished
+        if (i >= 0 && i < RING_SLOTS && !aud->eof) {
+            aud->ring[i].free = true;
+            sceKernelSignalSema(ngs.dec_sema, 1);
         }
     }
 }
 
-static int lua_audioload(lua_State *L) {
+static void finished_callback(const SceNgsCallbackInfo *info){
+    VoiceSlot *v = (VoiceSlot *)info->user_data;
+    Audio *aud = v->owner;
+    if (!aud) return;
+    SceNgsVoiceInfo vi;
+    if (sceNgsVoiceGetInfo(v->handle, &vi) == 0 && (vi.voice_state & (SCE_NGS_VOICE_STATE_ACTIVE | SCE_NGS_VOICE_STATE_PENDING)))
+        return;
+    aud->stop_frame = aud->total_frames;
+    v->owner = NULL;
+    aud->voice = NULL;
+    aud->playing = false;
+    aud->paused = false;
+}
+
+static int16_t ngs_out_buf[2][NGS_GRANULARITY * 2] __attribute__((aligned(64)));
+
+static int ngs_output_thread(SceSize args, void *argp){
+    int cur = 0;
+    while (ngs.running) {
+        NGS_LOCK();
+        sceNgsSystemUpdate(ngs.sys); // also runs the player/finished callbacks
+        sceNgsVoiceGetStateData(ngs.master, SCE_NGS_MASTER_BUSS_OUTPUT_MODULE, ngs_out_buf[cur], sizeof(ngs_out_buf[cur]));
+        NGS_UNLOCK();
+        sceAudioOutOutput(ngs.port, ngs_out_buf[cur]); // blocks until the port can take more
+        cur ^= 1;
+    }
+    sceAudioOutOutput(ngs.port, NULL); // wait for the last buffer to finish
+    return sceKernelExitThread(0);
+}
+
+// Refills the ring slots that NGS has finished with, for every playing stream.
+static int ngs_decoder_thread(SceSize args, void *argp){
+    while (ngs.running) {
+        SceUInt timeout = 100000;
+        sceKernelWaitSema(ngs.dec_sema, 1, &timeout);
+        bool did_work = true;
+        while (did_work && ngs.running) {
+            did_work = false;
+            for (int n = 0; n < NGS_PCM_VOICES && ngs.running; n++) {
+                NGS_LOCK();
+                VoiceSlot *v = &ngs.pcm[n];
+                Audio *aud = v->owner;
+                int i = -1;
+                if (aud && !aud->eof) {
+                    for (int k = 0; k < RING_SLOTS; k++)
+                        if (aud->ring[k].free) { i = k; break; }
+                }
+                if (i < 0) { NGS_UNLOCK(); continue; }
+                aud->dec_busy = true; // from here, only this thread touches aud's decoder
+                NGS_UNLOCK();
+
+                int frames = stream_fill(aud, &aud->ring[i]); // decode without holding the lock
+
+                NGS_LOCK();
+                aud->dec_busy = false;
+                if (aud->voice == v) { // still playing on the same voice: hand the slot back to NGS
+                    SceNgsBufferInfo bi;
+                    if (sceNgsVoiceLockParams(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER, SCE_NGS_PLAYER_PARAMS_STRUCT_ID, &bi) >= 0) {
+                        SceNgsPlayerParams *p = (SceNgsPlayerParams *)bi.data;
+                        p->buffs[i].nNumBytes = frames * 4;
+                        p->buffs[i].nNextBuff = aud->eof ? SCE_NGS_PLAYER_NO_NEXT_BUFFER : (SceInt16)((i + 1) % RING_SLOTS);
+                        sceNgsVoiceUnlockParams(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER);
+                    }
+                    aud->ring[i].free = false;
+                }
+                NGS_UNLOCK();
+                did_work = true;
+            }
+        }
+    }
+    return sceKernelExitThread(0);
+}
+
+static void ngs_free_all(void){
+    if (ngs.at9_rack) { sceNgsRackRelease(ngs.at9_rack, NULL); ngs.at9_rack = 0; }
+    if (ngs.pcm_rack) { sceNgsRackRelease(ngs.pcm_rack, NULL); ngs.pcm_rack = 0; }
+    if (ngs.master_rack) { sceNgsRackRelease(ngs.master_rack, NULL); ngs.master_rack = 0; }
+    if (ngs.sys) { sceNgsSystemRelease(ngs.sys); ngs.sys = 0; }
+    free(ngs.at9_mem); free(ngs.pcm_mem); free(ngs.master_mem); free(ngs.sys_mem);
+    ngs.at9_mem = ngs.pcm_mem = ngs.master_mem = ngs.sys_mem = NULL;
+    if (ngs.port >= 0) { sceAudioOutReleasePort(ngs.port); ngs.port = -1; }
+    if (ngs.dec_sema >= 0) { sceKernelDeleteSema(ngs.dec_sema); ngs.dec_sema = -1; }
+}
+
+static int ngs_rack_init(const SceNgsVoiceDefinition *def, int voices, int max_patches_in, int patches_out, void **mem, SceNgsHRack *rack){
+    SceNgsRackDescription desc;
+    memset(&desc, 0, sizeof(desc));
+    desc.voice_definition = def;
+    desc.voice_count = voices;
+    desc.channels_per_voice = 2;
+    desc.max_patches_per_input = max_patches_in;
+    desc.patches_per_output = patches_out;
+
+    SceSize size;
+    int ret = sceNgsRackGetRequiredMemorySize(ngs.sys, &desc, &size);
+    if (ret < 0) return ret;
+    *mem = memalign(16, size);
+    if (!*mem) return SCE_NGS_ERROR_INTERNAL_ALLOC;
+    SceNgsBufferInfo buf = { *mem, size };
+    return sceNgsRackInit(ngs.sys, &buf, &desc, rack);
+}
+
+static int ngs_voice_pool_init(VoiceSlot *pool, int count, SceNgsHRack rack, bool at9){
+    for (int i = 0; i < count; i++) {
+        int ret = sceNgsRackGetVoiceHandle(rack, i, &pool[i].handle);
+        if (ret < 0) return ret;
+        ret = sceNgsVoiceInit(pool[i].handle, NULL, SCE_NGS_VOICE_INIT_ALL);
+        if (ret < 0) return ret;
+        SceNgsPatchSetupInfo patch;
+        memset(&patch, 0, sizeof(patch));
+        patch.source_voice = pool[i].handle;
+        patch.source_output_index = 0;
+        patch.source_output_sub_index = -1;
+        patch.destination_voice = ngs.master;
+        patch.destination_input_index = 0;
+        ret = sceNgsPatchCreateRouting(&patch, &pool[i].patch);
+        if (ret < 0) return ret;
+        pool[i].owner = NULL;
+        pool[i].at9 = at9;
+    }
+    return 0;
+}
+
+static int ngs_init(void){
+    if (ngs.ready) return 0;
+    int ret;
+
+    SceNgsSystemInitParams sp;
+    memset(&sp, 0, sizeof(sp));
+    sp.max_racks = 4;
+    sp.max_voices = 1 + NGS_PCM_VOICES + NGS_AT9_VOICES;
+    sp.granularity = NGS_GRANULARITY;
+    sp.sample_rate = NGS_SAMPLE_RATE;
+    sp.reserved = 16; // nMaxModules in the SCE SDK; ignored on FW 3.60, but must not be negative
+
+    SceSize size;
+    if ((ret = sceNgsSystemGetRequiredMemorySize(&sp, &size)) < 0) goto fail;
+    if (!(ngs.sys_mem = memalign(16, size))) { ret = SCE_NGS_ERROR_INTERNAL_ALLOC; goto fail; }
+    if ((ret = sceNgsSystemInit(ngs.sys_mem, size, &sp, &ngs.sys)) < 0) goto fail;
+
+    // master buss: one voice, every playing voice patches into its input
+    if ((ret = ngs_rack_init(sceNgsVoiceDefGetMasterBuss(), 1, NGS_PCM_VOICES + NGS_AT9_VOICES, 0, &ngs.master_mem, &ngs.master_rack)) < 0) goto fail;
+    if ((ret = sceNgsRackGetVoiceHandle(ngs.master_rack, 0, &ngs.master)) < 0) goto fail;
+    if ((ret = sceNgsVoiceInit(ngs.master, NULL, SCE_NGS_VOICE_INIT_ALL)) < 0) goto fail;
+    if ((ret = sceNgsVoicePlay(ngs.master)) < 0) goto fail;
+
+    if ((ret = ngs_rack_init(sceNgsVoiceDefGetSimpleVoice(), NGS_PCM_VOICES, 0, 1, &ngs.pcm_mem, &ngs.pcm_rack)) < 0) goto fail;
+    if ((ret = ngs_voice_pool_init(ngs.pcm, NGS_PCM_VOICES, ngs.pcm_rack, false)) < 0) goto fail;
+    if ((ret = ngs_rack_init(sceNgsVoiceDefGetSimpleAtrac9Voice(), NGS_AT9_VOICES, 0, 1, &ngs.at9_mem, &ngs.at9_rack)) < 0) goto fail;
+    if ((ret = ngs_voice_pool_init(ngs.at9, NGS_AT9_VOICES, ngs.at9_rack, true)) < 0) goto fail;
+
+    if ((ret = sceAudioOutOpenPort(NGS_PORT_TYPE, NGS_GRANULARITY, NGS_SAMPLE_RATE, SCE_AUDIO_OUT_MODE_STEREO)) < 0) goto fail;
+    ngs.port = ret;
+    int vol[2] = { SCE_AUDIO_OUT_MAX_VOL, SCE_AUDIO_OUT_MAX_VOL };
+    sceAudioOutSetVolume(ngs.port, SCE_AUDIO_VOLUME_FLAG_L_CH | SCE_AUDIO_VOLUME_FLAG_R_CH, vol);
+
+    if ((ret = sceKernelCreateSema("LifeLua NGS Decoder Sema", 0, 0, 1000, NULL)) < 0) goto fail;
+    ngs.dec_sema = ret;
+    sceKernelCreateLwMutex(&ngs.lock, "LifeLua NGS Mutex", 0, 0, NULL);
+
+    ngs.running = true;
+    ngs.out_thread = sceKernelCreateThread("LifeLua NGS Output", ngs_output_thread, 65, 0x4000, 0, 0, NULL);
+    ngs.dec_thread = sceKernelCreateThread("LifeLua NGS Decoder", ngs_decoder_thread, 100, 0x40000, 0, 0, NULL);
+    if (ngs.out_thread < 0 || ngs.dec_thread < 0) {
+        ret = ngs.out_thread < 0 ? ngs.out_thread : ngs.dec_thread;
+        ngs.running = false;
+        if (ngs.out_thread >= 0) sceKernelDeleteThread(ngs.out_thread);
+        if (ngs.dec_thread >= 0) sceKernelDeleteThread(ngs.dec_thread);
+        ngs.out_thread = ngs.dec_thread = -1;
+        sceKernelDeleteLwMutex(&ngs.lock);
+        goto fail;
+    }
+    sceKernelStartThread(ngs.out_thread, 0, NULL);
+    sceKernelStartThread(ngs.dec_thread, 0, NULL);
+    ngs.ready = true;
+    return 0;
+
+fail:
+    ngs_free_all();
+    return ret;
+}
+
+void audio_stopall(void){
+    if (!ngs.ready) return;
+    NGS_LOCK();
+    for (int i = 0; i < NGS_PCM_VOICES; i++) if (ngs.pcm[i].owner) voice_release(ngs.pcm[i].owner);
+    for (int i = 0; i < NGS_AT9_VOICES; i++) if (ngs.at9[i].owner) voice_release(ngs.at9[i].owner);
+    NGS_UNLOCK();
+}
+
+void audio_shutdown(void){
+    if (!ngs.ready) return;
+    audio_stopall();
+    ngs.running = false;
+    sceKernelSignalSema(ngs.dec_sema, 1);
+    sceKernelWaitThreadEnd(ngs.dec_thread, NULL, NULL);
+    sceKernelWaitThreadEnd(ngs.out_thread, NULL, NULL);
+    sceKernelDeleteThread(ngs.dec_thread);
+    sceKernelDeleteThread(ngs.out_thread);
+    ngs.dec_thread = ngs.out_thread = -1;
+    ngs_free_all();
+    sceKernelDeleteLwMutex(&ngs.lock);
+    ngs.ready = false;
+}
+
+// Starts a stopped sound from its decoder's current position. The sound must not have a voice.
+// Returns 0 or a negative error code.
+static int start_playback(Audio *aud){
+    bool at9 = aud->type == AUDIO_TYPE_AT9;
+    int filled = 0;
+
+    if (!at9) {
+        // fill the ring before taking a voice; nothing else touches aud while it has no voice
+        aud->eof = false;
+        for (int k = 0; k < RING_SLOTS; k++) aud->ring[k].free = false;
+        while (filled < RING_SLOTS && !aud->eof) {
+            stream_fill(aud, &aud->ring[filled]);
+            filled++;
+        }
+    }
+
+    NGS_LOCK();
+    VoiceSlot *v = voice_acquire(at9);
+    int ret = sceNgsVoiceInit(v->handle, NULL, SCE_NGS_VOICE_INIT_BASE | SCE_NGS_VOICE_INIT_PRESET | SCE_NGS_VOICE_INIT_CALLBACKS);
+    if (ret < 0) { NGS_UNLOCK(); return ret; }
+
+    SceNgsBufferInfo bi;
+    if (!at9) {
+        ret = sceNgsVoiceLockParams(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER, SCE_NGS_PLAYER_PARAMS_STRUCT_ID, &bi);
+        if (ret < 0) { NGS_UNLOCK(); return ret; }
+        SceNgsPlayerParams *p = (SceNgsPlayerParams *)bi.data;
+        memset(p, 0, sizeof(*p));
+        p->desc.id = SCE_NGS_PLAYER_PARAMS_STRUCT_ID;
+        p->desc.size = sizeof(*p);
+        for (int k = 0; k < filled; k++) {
+            p->buffs[k].pBuffer = aud->ring[k].pcm;
+            p->buffs[k].nNumBytes = aud->ring[k].frames * 4;
+            p->buffs[k].nLoopCount = 0;
+            p->buffs[k].nNextBuff = (aud->eof && k == filled - 1) ? SCE_NGS_PLAYER_NO_NEXT_BUFFER : (SceInt16)((k + 1) % RING_SLOTS);
+        }
+        p->fPlaybackFrequency = (SceFloat32)aud->rate;
+        p->fPlaybackScalar = 1.0f;
+        p->nChannels = 2;
+        p->nChannelMap[0] = SCE_NGS_PLAYER_LEFT_CHANNEL;
+        p->nChannelMap[1] = SCE_NGS_PLAYER_RIGHT_CHANNEL;
+        p->nType = SCE_NGS_PLAYER_TYPE_PCM;
+        p->nStartBuffer = 0;
+        ret = sceNgsVoiceUnlockParams(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER);
+        if (ret < 0) { NGS_UNLOCK(); return ret; }
+        sceNgsVoiceSetModuleCallback(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER, player_callback, v);
+    } else {
+        int start = (int)aud->at9.seek_sample;
+        SceNgsAT9SkipBufferInfo first, whole;
+        ret = sceNgsAT9GetSectionDetails(aud->at9.skip_samples + start, (int)aud->total_frames - start, aud->at9.config, &first);
+        if (ret < 0) { NGS_UNLOCK(); return ret; }
+        if (aud->loop) {
+            ret = sceNgsAT9GetSectionDetails(aud->at9.skip_samples, (int)aud->total_frames, aud->at9.config, &whole);
+            if (ret < 0) { NGS_UNLOCK(); return ret; }
+        }
+        ret = sceNgsVoiceLockParams(v->handle, SCE_NGS_SIMPLE_VOICE_AT9_PLAYER, SCE_NGS_AT9_PARAMS_STRUCT_ID, &bi);
+        if (ret < 0) { NGS_UNLOCK(); return ret; }
+        SceNgsAT9Params *p = (SceNgsAT9Params *)bi.data;
+        memset(p, 0, sizeof(*p));
+        p->desc.id = SCE_NGS_AT9_PARAMS_STRUCT_ID;
+        p->desc.size = sizeof(*p);
+        // buffer 0: from the seek point to the end; buffer 1 (looping only): the whole sound, forever
+        p->buffs[0].pBuffer = aud->at9.data + first.start_byte_offset;
+        p->buffs[0].nNumBytes = first.num_bytes;
+        p->buffs[0].nLoopCount = 0;
+        p->buffs[0].nNextBuff = aud->loop ? 1 : SCE_NGS_AT9_NO_NEXT_BUFFER;
+        p->buffs[0].nSamplesDiscardStart = first.start_skip;
+        p->buffs[0].nSamplesDiscardEnd = first.end_skip;
+        if (aud->loop) {
+            p->buffs[1].pBuffer = aud->at9.data + whole.start_byte_offset;
+            p->buffs[1].nNumBytes = whole.num_bytes;
+            p->buffs[1].nLoopCount = SCE_NGS_AT9_LOOP_CONTINUOUS;
+            p->buffs[1].nNextBuff = SCE_NGS_AT9_NO_NEXT_BUFFER;
+            p->buffs[1].nSamplesDiscardStart = whole.start_skip;
+            p->buffs[1].nSamplesDiscardEnd = whole.end_skip;
+        }
+        p->fPlaybackFrequency = (SceFloat32)aud->rate;
+        p->fPlaybackScalar = 1.0f;
+        p->nChannels = (SceInt8)aud->channels;
+        p->nChannelMap[0] = SCE_NGS_AT9_LEFT_CHANNEL;
+        p->nChannelMap[1] = aud->channels == 2 ? SCE_NGS_AT9_RIGHT_CHANNEL : SCE_NGS_AT9_LEFT_CHANNEL; // mono: both outputs get channel 0
+        p->configData = aud->at9.config;
+        ret = sceNgsVoiceUnlockParams(v->handle, SCE_NGS_SIMPLE_VOICE_AT9_PLAYER);
+        if (ret < 0) { NGS_UNLOCK(); return ret; }
+    }
+
+    sceNgsVoiceSetFinishedCallback(v->handle, finished_callback, v);
+    v->owner = aud;
+    v->start_tick = sceKernelGetProcessTimeWide();
+    if (at9) {
+        aud->at9.play_start = v->start_tick;
+        aud->at9.pause_start = 0;
+        aud->at9.paused_total = 0;
+    }
+    aud->voice = v;
+    aud->playing = true;
+    aud->paused = false;
+    apply_volume(aud);
+    ret = sceNgsVoicePlay(v->handle);
+    if (ret < 0) {
+        v->owner = NULL;
+        aud->voice = NULL;
+        aud->playing = false;
+    }
+    NGS_UNLOCK();
+    return ret < 0 ? ret : 0;
+}
+
+// Stops the sound (if playing) and waits until the decoder thread has let go of it,
+// so the caller can safely use the decoder. Returns whether it was playing.
+static bool detach(Audio *aud){
+    if (!ngs.ready) return false;
+    NGS_LOCK();
+    bool was_playing = aud->voice != NULL;
+    voice_release(aud);
+    wait_decoder(aud);
+    NGS_UNLOCK();
+    return was_playing;
+}
+
+static int audio_load(lua_State *L) {
     const char *path = luaL_checkstring(L, 1);
 
     Audio *aud = (Audio *)lua_newuserdata(L, sizeof(Audio));
     memset(aud, 0, sizeof(Audio));
-    sceKernelCreateLwMutex(&aud->mutex, "LifeLua Audio Mutex", 0, 0, NULL);
-    sceKernelCreateLwCond(&aud->cond, "LifeLua Audio Condition", 0, &aud->mutex, NULL);
-    aud->paused = false;
+    aud->vol_l = aud->vol_r = 100;
 
-    if(string_ends_with(path, ".mp3")){
+    if (string_ends_with(path, ".mp3")) {
         mpg123_init();
-
         mpg123_handle *mh = mpg123_new(NULL, NULL);
-
+        if (!mh) return luaL_error(L, "Failed to create MP3 decoder");
         mpg123_param(mh, MPG123_FLAGS, MPG123_FORCE_SEEKABLE | MPG123_FUZZY | MPG123_SEEKBUFFER | MPG123_GAPLESS, 0.0);
-
         mpg123_param(mh, MPG123_INDEX_SIZE, -1, 0.0);
-
         mpg123_param(mh, MPG123_ADD_FLAGS, MPG123_PICTURE, 0.0);
-
-        if (mpg123_open(mh, path) != MPG123_OK) return luaL_error(L, "Failed to open MP3");
+        if (mpg123_open(mh, path) != MPG123_OK) { mpg123_delete(mh); return luaL_error(L, "Failed to open MP3"); }
 
         mpg123_seek(mh, 0, SEEK_SET);
-        if(mpg123_meta_check(mh) & MPG123_ID3) mpg123_id3(mh, &aud->mp3.v1, &aud->mp3.v2);
+        if (mpg123_meta_check(mh) & MPG123_ID3) mpg123_id3(mh, &aud->mp3.v1, &aud->mp3.v2);
 
         long rate;
         int channels, encoding;
-        if (mpg123_getformat(mh, &rate, &channels, &encoding) != MPG123_OK) return luaL_error(L, "Unsupported MP3 format");
+        if (mpg123_getformat(mh, &rate, &channels, &encoding) != MPG123_OK) { mpg123_close(mh); mpg123_delete(mh); return luaL_error(L, "Unsupported MP3 format"); }
+        // lock the output format to 16-bit at the file's rate, so it can't change mid-stream
+        mpg123_format_none(mh);
+        mpg123_format(mh, rate, channels, MPG123_ENC_SIGNED_16);
 
         aud->type = AUDIO_TYPE_MP3;
         aud->mp3.handle = mh;
-        aud->mp3.start_frame = mpg123_tell(mh);
-        aud->paused = false;
-    }else if(string_ends_with(path, ".wav")){
+        aud->rate = (int)rate;
+        aud->channels = channels;
+        off_t len = mpg123_length(mh);
+        aud->total_frames = len > 0 ? (uint64_t)len : 0;
+    } else if (string_ends_with(path, ".wav")) {
         if (!drwav_init_file(&aud->wav.wav, path, NULL)) return luaL_error(L, "Failed to load WAV file: %s", path);
-
         aud->type = AUDIO_TYPE_WAV;
-        aud->wav.framePos = 0;
-        aud->wav.frames_played = 0;
-    }else if (string_ends_with(path, ".ogg")) {
+        aud->rate = (int)aud->wav.wav.sampleRate;
+        aud->channels = aud->wav.wav.channels;
+        aud->total_frames = aud->wav.wav.totalPCMFrameCount;
+    } else if (string_ends_with(path, ".ogg")) {
         if (ov_fopen(path, &aud->ogg.ogg) < 0) return luaL_error(L, "Failed to open OGG file");
-
-        aud->ogg.info = ov_info(&aud->ogg.ogg, -1);
-        aud->ogg.total_frames = ov_pcm_total(&aud->ogg.ogg, -1);
         aud->type = AUDIO_TYPE_OGG;
-    }else if (string_ends_with(path, ".flac")) {
+        aud->ogg.info = ov_info(&aud->ogg.ogg, -1);
+        aud->rate = (int)aud->ogg.info->rate;
+        aud->channels = aud->ogg.info->channels;
+        ogg_int64_t total = ov_pcm_total(&aud->ogg.ogg, -1);
+        aud->total_frames = total > 0 ? (uint64_t)total : 0;
+    } else if (string_ends_with(path, ".flac")) {
         aud->type = AUDIO_TYPE_FLAC;
         aud->flac.decoder = FLAC__stream_decoder_new();
-        if (aud->flac.decoder == NULL) {
-            return luaL_error(L, "Failed to create FLAC decoder instance");
-        }
+        if (aud->flac.decoder == NULL) return luaL_error(L, "Failed to create FLAC decoder instance");
 
-        aud->flac.metadata_parsed = false;
-        
         FLAC__stream_decoder_set_md5_checking(aud->flac.decoder, false);
         FLAC__stream_decoder_set_metadata_ignore_all(aud->flac.decoder);
         FLAC__stream_decoder_set_metadata_respond(aud->flac.decoder, FLAC__METADATA_TYPE_STREAMINFO);
-        
-        FLAC__StreamDecoderInitStatus init_status = FLAC__stream_decoder_init_file(
-            aud->flac.decoder, path, flac_write_callback, 
-            flac_metadata_callback, flac_error_callback, aud
-        );
 
+        FLAC__StreamDecoderInitStatus init_status = FLAC__stream_decoder_init_file(
+            aud->flac.decoder, path, flac_write_callback, flac_metadata_callback, flac_error_callback, aud);
         if (init_status != FLAC__STREAM_DECODER_INIT_STATUS_OK) {
             FLAC__stream_decoder_delete(aud->flac.decoder);
             aud->flac.decoder = NULL;
             return luaL_error(L, "Failed to initialize FLAC decoder: %s", FLAC__StreamDecoderInitStatusString[init_status]);
         }
-
-        if (!FLAC__stream_decoder_process_until_end_of_metadata(aud->flac.decoder)) {
+        if (!FLAC__stream_decoder_process_until_end_of_metadata(aud->flac.decoder) || !aud->flac.metadata_parsed) {
             FLAC__stream_decoder_finish(aud->flac.decoder);
             FLAC__stream_decoder_delete(aud->flac.decoder);
             aud->flac.decoder = NULL;
-            return luaL_error(L, "Failed to process .FLAC metadata");
+            return luaL_error(L, "Failed to read the .FLAC STREAMINFO block");
         }
-    
-        aud->flac.decode_buffer = NULL;
-        aud->flac.decode_buffer_capacity = 0;
-        aud->flac.decode_buffer_offset = 0;
-        aud->flac.decode_buffer_samples = 0;
-        aud->flac.playedSamples = 0;
-
-        if (!aud->flac.metadata_parsed) {
-            FLAC__stream_decoder_finish(aud->flac.decoder);
-            FLAC__stream_decoder_delete(aud->flac.decoder);
-            aud->flac.decoder = NULL;
-            return luaL_error(L, "STREAMINFO block not found in .FLAC");
-        }
-    }else if (string_ends_with(path, ".opus")) {
+        aud->rate = (int)aud->flac.sampleRate;
+        aud->channels = aud->flac.channels;
+        aud->total_frames = aud->flac.totalSamples;
+    } else if (string_ends_with(path, ".opus")) {
         if ((aud->opus.opus = op_open_file(path, NULL)) == NULL) return luaL_error(L, "Failed to load OPUS file: %s", path);
-
         aud->type = AUDIO_TYPE_OPUS;
-    }else{
+        aud->rate = 48000; // opusfile always decodes at 48 kHz
+        aud->channels = 2;  // read with op_read_stereo
+        ogg_int64_t total = op_pcm_total(aud->opus.opus, -1);
+        aud->total_frames = total > 0 ? (uint64_t)total : 0;
+    } else if (string_ends_with(path, ".at9")) {
+        SceUID fd = sceIoOpen(path, SCE_O_RDONLY, 0);
+        if (fd < 0) return luaL_error(L, "Failed to open AT9 file: %s", path);
+        SceOff size = sceIoLseek(fd, 0, SCE_SEEK_END);
+        sceIoLseek(fd, 0, SCE_SEEK_SET);
+        aud->at9.file = size > 0 ? memalign(16, (size_t)size) : NULL;
+        if (!aud->at9.file || sceIoRead(fd, aud->at9.file, (SceSize)size) != (int)size) {
+            sceIoClose(fd);
+            free(aud->at9.file);
+            return luaL_error(L, "Failed to read AT9 file: %s", path);
+        }
+        sceIoClose(fd);
+        aud->type = AUDIO_TYPE_AT9;
+        const char *err = at9_parse(aud, (size_t)size);
+        if (err) {
+            free(aud->at9.file);
+            return luaL_error(L, "Failed to load AT9 file (%s): %s", err, path);
+        }
+    } else if (string_ends_with(path, ".at3")) {
+        return luaL_error(L, "AT3 files aren't supported yet");
+    } else {
         aud->xmp.ctx = xmp_create_context();
-        if (xmp_load_module(aud->xmp.ctx, path) < 0){
+        if (xmp_load_module(aud->xmp.ctx, path) < 0) {
             xmp_free_context(aud->xmp.ctx);
-            FILE *f = fopen(path, "rb");
-            if (!f) return luaL_error(L, "Failed to open audio file");
-
-            aud->type = AUDIO_TYPE_RAW;
-            aud->raw.file = f;
-            aud->raw.frames_played = 0;
-        }else{
+            SceUID fd = sceIoOpen(path, SCE_O_RDONLY, 0);
+            if (fd < 0) return luaL_error(L, "Failed to open audio file");
+            aud->type = AUDIO_TYPE_RAW; // raw 48 kHz stereo 16-bit PCM
+            aud->raw.fd = fd;
+            aud->rate = 48000;
+            aud->channels = 2;
+            SceOff size = sceIoLseek(fd, 0, SCE_SEEK_END);
+            sceIoLseek(fd, 0, SCE_SEEK_SET);
+            aud->total_frames = size > 0 ? (uint64_t)size / 4 : 0;
+        } else {
             xmp_get_module_info(aud->xmp.ctx, &aud->xmp.mi);
+            xmp_start_player(aud->xmp.ctx, NGS_SAMPLE_RATE, 0);
+            xmp_get_frame_info(aud->xmp.ctx, &aud->xmp.fi);
             aud->type = AUDIO_TYPE_XM;
+            aud->rate = NGS_SAMPLE_RATE;
+            aud->channels = 2;
+            aud->total_frames = (uint64_t)aud->xmp.fi.total_time * NGS_SAMPLE_RATE / 1000;
+        }
+    }
+
+    if (aud->type != AUDIO_TYPE_AT9) {
+        if (aud->channels < 1 || aud->channels > 2 || aud->rate <= 0) {
+            codec_close(aud);
+            return luaL_error(L, "Unsupported audio format (%d channels, %d Hz): only mono and stereo are supported", aud->channels, aud->rate);
+        }
+        for (int i = 0; i < RING_SLOTS; i++) {
+            aud->ring[i].pcm = memalign(16, SLOT_BYTES);
+            if (!aud->ring[i].pcm) {
+                codec_close(aud);
+                return luaL_error(L, "Out of memory for audio buffers");
+            }
         }
     }
 
@@ -485,273 +1180,158 @@ static int lua_audioload(lua_State *L) {
     return 1;
 }
 
-static int lua_audioplay(lua_State *L) {
+static int audio_play(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
-    int loop = lua_toboolean(L, 2);
-    aud->loop = loop;
-    if(!audio_active){
-        switch(aud->type){
-            case AUDIO_TYPE_MP3: {
-                long rate;
-                int channels, encoding;
-                mpg123_getformat(aud->mp3.handle, &rate, &channels, &encoding);
-                vitaAudioInit(rate, (channels >= 2) ? SCE_AUDIO_OUT_MODE_STEREO : SCE_AUDIO_OUT_MODE_MONO);
-                break;
-            }
-            case AUDIO_TYPE_WAV:
-                vitaAudioInit(aud->wav.wav.sampleRate, (aud->wav.wav.channels >= 2) ? SCE_AUDIO_OUT_MODE_STEREO : SCE_AUDIO_OUT_MODE_MONO);
-                break;
-            case AUDIO_TYPE_OGG: 
-                vitaAudioInit(aud->ogg.info->rate, (aud->ogg.info->channels >= 2) ? SCE_AUDIO_OUT_MODE_STEREO : SCE_AUDIO_OUT_MODE_MONO);
-                break;
-            case AUDIO_TYPE_FLAC:
-                vitaAudioInit(aud->flac.sampleRate, (aud->flac.channels >= 2) ? SCE_AUDIO_OUT_MODE_STEREO : SCE_AUDIO_OUT_MODE_MONO);
-                break;
-            case AUDIO_TYPE_OPUS:
-                // Opus always decodes at 48000 kHz
-                vitaAudioInit(48000, (op_channel_count(aud->opus.opus, -1) >= 2) ? SCE_AUDIO_OUT_MODE_STEREO : SCE_AUDIO_OUT_MODE_MONO);
-                break;
-            case AUDIO_TYPE_XM:
-                xmp_start_player(aud->xmp.ctx, 48000, 0);
-                vitaAudioInit(48000, SCE_AUDIO_OUT_MODE_STEREO);
-                break;
-            default:
-                vitaAudioInit(48000, SCE_AUDIO_OUT_MODE_STEREO);
-                break;
-        }
+    int ret = ngs_init();
+    if (ret < 0) return luaL_error(L, "Failed to start audio: %s (0x%08X)", ngs_strerror(ret), ret);
 
-        audio_active = true;
-    }
+    detach(aud); // playing again restarts from the beginning
+    aud->loop = lua_toboolean(L, 2);
+    if (aud->type == AUDIO_TYPE_AT9) aud->at9.seek_sample = 0;
+    else codec_seek(aud, 0);
+    aud->pos = 0;
+    aud->stop_frame = 0;
 
-    if (!aud->playing) {
-        switch (aud->type) {
-            case AUDIO_TYPE_RAW:
-                fseek(aud->raw.file, 0, SEEK_SET);
-                aud->raw.frames_played = 0;
-                break;
-            case AUDIO_TYPE_MP3:
-                mpg123_seek(aud->mp3.handle, aud->mp3.start_frame, SEEK_SET);
-                break;
-            case AUDIO_TYPE_WAV:
-                drwav_seek_to_pcm_frame(&aud->wav.wav, 0);
-                aud->wav.frames_played = 0;
-                break;
-            case AUDIO_TYPE_FLAC:
-                FLAC__stream_decoder_seek_absolute(aud->flac.decoder, 0);
-                aud->flac.playedSamples = 0;
-                break;
-            case AUDIO_TYPE_OGG:
-                ov_raw_seek(&aud->ogg.ogg, 0);
-                break;
-            case AUDIO_TYPE_OPUS:
-                op_raw_seek(aud->opus.opus, 0);
-                break;
-            case AUDIO_TYPE_XM:
-                xmp_seek_time(aud->xmp.ctx, 0);
-                break;
-            default: break;
-        }
-    }
-
-    vitaAudioSetChannelCallback(channel, audio_callback, aud);
-
-    aud->channel = channel;
+    ret = start_playback(aud);
+    if (ret < 0) return luaL_error(L, "Failed to play audio: %s (0x%08X)", ngs_strerror(ret), ret);
     return 0;
 }
 
-static int lua_audioseek(lua_State *L) {
+static int audio_seek(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
     double seconds = luaL_checknumber(L, 2);
+    if (seconds < 0) seconds = 0;
+    uint64_t frame = (uint64_t)(seconds * aud->rate);
+    if (aud->total_frames > 0 && frame > aud->total_frames) frame = aud->total_frames;
+    if (aud->type == AUDIO_TYPE_AT9 && frame >= aud->total_frames) frame = aud->total_frames - 1; // AT9 needs at least one sample left
 
-    switch (aud->type) {
-        case AUDIO_TYPE_RAW:
-            fseek(aud->raw.file, seconds * 48000, SEEK_SET); // hardcoded sample rate unfortunately
-            aud->raw.frames_played = seconds * 48000;
-            break;
-        case AUDIO_TYPE_MP3: {
-            long rate;
-            mpg123_getformat(aud->mp3.handle, &rate, NULL, NULL);
-            mpg123_seek(aud->mp3.handle, seconds * rate, SEEK_SET);
-            break;
+    bool was_paused = aud->paused;
+    bool was_playing = detach(aud);
+
+    if (aud->type == AUDIO_TYPE_AT9) aud->at9.seek_sample = frame;
+    else if (codec_seek(aud, frame)) aud->pos = frame;
+    aud->stop_frame = aud->type == AUDIO_TYPE_AT9 ? frame : aud->pos;
+
+    if (was_playing) {
+        int ret = start_playback(aud);
+        if (ret < 0) return luaL_error(L, "Failed to resume audio after seeking: %s (0x%08X)", ngs_strerror(ret), ret);
+        if (was_paused) {
+            NGS_LOCK();
+            if (aud->voice) sceNgsVoicePause(aud->voice->handle);
+            aud->paused = true;
+            if (aud->type == AUDIO_TYPE_AT9) aud->at9.pause_start = sceKernelGetProcessTimeWide();
+            NGS_UNLOCK();
         }
-        case AUDIO_TYPE_WAV:
-            drwav_seek_to_pcm_frame(&aud->wav.wav, (drwav_uint64)seconds * aud->wav.wav.sampleRate);
-            aud->wav.frames_played = (drwav_uint64)seconds * aud->wav.wav.sampleRate;
-            break;
-        case AUDIO_TYPE_FLAC: {
-            uint64_t target_sample = (uint64_t)(seconds * aud->flac.sampleRate);
-            if (target_sample > aud->flac.totalSamples) {
-                target_sample = aud->flac.totalSamples;
-            }
-            FLAC__stream_decoder_seek_absolute(aud->flac.decoder, target_sample);
-            aud->flac.playedSamples = target_sample;
-            break;
-        }
-        case AUDIO_TYPE_OGG:
-            ov_time_seek(&aud->ogg.ogg, seconds);
-            break;
-        case AUDIO_TYPE_OPUS:
-            op_raw_seek(aud->opus.opus, (opus_int64)seconds * 48000);
-            break;
-        case AUDIO_TYPE_XM:
-            xmp_seek_time(aud->xmp.ctx, (int)(seconds * 1000));
-            break;
-        default: break;
     }
-
     return 0;
 }
 
-static int lua_audiostop(lua_State *L) {
+static int audio_stop(lua_State *L) {
+    if (lua_isnoneornil(L, 1)) { // audio.stop() stops everything
+        audio_stopall();
+        return 0;
+    }
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
-    if(aud->type == AUDIO_TYPE_XM) xmp_end_player(aud->xmp.ctx); 
-    if(audio_active){
-        vitaAudioSetChannelCallback(channel, NULL, NULL);
-        vitaAudioEndPre();
-        vitaAudioEnd();
-        audio_active = false;
+    if (ngs.ready) {
+        NGS_LOCK();
+        voice_release(aud);
+        aud->paused = false;
+        NGS_UNLOCK();
     }
     return 0;
 }
 
-static int lua_audiopause(lua_State *L) {
+static int audio_pause(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
     bool paused = lua_toboolean(L, 2);
-    if(paused) aud->paused = true;
-    else{
-        sceKernelLockLwMutex(&aud->mutex, 1, NULL);
-        aud->paused = false;
-        sceKernelSignalLwCond(&aud->cond);
-        sceKernelUnlockLwMutex(&aud->mutex, 1);
+    if (!ngs.ready) return 0;
+    NGS_LOCK();
+    if (aud->voice && paused != aud->paused) {
+        if (paused) sceNgsVoicePause(aud->voice->handle);
+        else sceNgsVoiceResume(aud->voice->handle);
+        if (aud->type == AUDIO_TYPE_AT9) {
+            SceUInt64 now = sceKernelGetProcessTimeWide();
+            if (paused) aud->at9.pause_start = now;
+            else if (aud->at9.pause_start) { aud->at9.paused_total += now - aud->at9.pause_start; aud->at9.pause_start = 0; }
+        }
     }
+    if (aud->voice) aud->paused = paused;
+    NGS_UNLOCK();
     return 0;
 }
 
-static int lua_audioplaying(lua_State *L) {
+static int audio_playing(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
     lua_pushboolean(L, aud->playing);
     return 1;
 }
 
-static int lua_audiopaused(lua_State *L) {
+static int audio_paused(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
     lua_pushboolean(L, aud->paused);
     return 1;
 }
 
-static int lua_audioduration(lua_State *L) {
+static int audio_duration(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
-
-    switch(aud->type){
-        case AUDIO_TYPE_MP3: {
-            off_t length = mpg123_length(aud->mp3.handle);
-            long rate;
-            mpg123_getformat(aud->mp3.handle, &rate, NULL, NULL);
-            lua_pushnumber(L, (double)length / rate);
-            break;
-        }
-        case AUDIO_TYPE_WAV:
-            lua_pushnumber(L, (double)aud->wav.wav.totalPCMFrameCount / aud->wav.wav.sampleRate);
-            break;
-        case AUDIO_TYPE_OGG:
-            lua_pushnumber(L, ov_time_total(&aud->ogg.ogg, -1));
-            break;
-        case AUDIO_TYPE_FLAC:
-            if (aud->flac.sampleRate > 0) {
-                lua_pushnumber(L, (double)aud->flac.totalSamples / aud->flac.sampleRate);
-            } else {
-                lua_pushnil(L);
-            }
-            break;
-        case AUDIO_TYPE_OPUS: {
-            ogg_int64_t total = op_pcm_total(aud->opus.opus, -1);
-            const OpusHead *head = op_head(aud->opus.opus, -1);
-            lua_pushnumber(L, (double)total / head->input_sample_rate);
-            break;
-        }
-        case AUDIO_TYPE_XM:
-            xmp_get_frame_info(aud->xmp.ctx, &aud->xmp.fi);
-            lua_pushnumber(L, (double)aud->xmp.fi.total_time / 1000.0);
-            break;
-        default:
-            lua_pushnil(L);
-            break;
-    }
-
+    if (aud->total_frames > 0 && aud->rate > 0) lua_pushnumber(L, (double)aud->total_frames / aud->rate);
+    else lua_pushnil(L);
     return 1;
 }
 
-static int lua_audioelapsed(lua_State *L) {
+static int audio_elapsed(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
-    switch(aud->type){
-        case AUDIO_TYPE_MP3: {
-            off_t elapsed = mpg123_tell(aud->mp3.handle);
-            long rate;
-            mpg123_getformat(aud->mp3.handle, &rate, NULL, NULL);
-            lua_pushnumber(L, (double)elapsed / rate);
-            break;
-        }
-        case AUDIO_TYPE_WAV:
-            lua_pushnumber(L, (double)aud->wav.frames_played / aud->wav.wav.sampleRate);
-            break;
-        case AUDIO_TYPE_OGG:
-            lua_pushnumber(L, ov_time_tell(&aud->ogg.ogg));
-            break;
-        case AUDIO_TYPE_FLAC:
-            if (aud->flac.sampleRate > 0) {
-                lua_pushnumber(L, (double)aud->flac.playedSamples / aud->flac.sampleRate);
-            } else {
-                lua_pushnil(L);
-            }
-            break;
-        case AUDIO_TYPE_OPUS: {
-            ogg_int64_t elapsed = op_pcm_tell(aud->opus.opus);
-            const OpusHead *head = op_head(aud->opus.opus, -1);
-            lua_pushnumber(L, (double)elapsed / head->input_sample_rate);
-            break;
-        }
-        case AUDIO_TYPE_RAW:
-            lua_pushnumber(L, (double)aud->raw.frames_played / 48000); // hardcoded samplerate for raw files
-            break;
-        case AUDIO_TYPE_XM:
-            xmp_get_frame_info(aud->xmp.ctx, &aud->xmp.fi);
-            lua_pushnumber(L, (double)aud->xmp.fi.time / 1000.0);
-            break;
-        default:
-            lua_pushnil(L);
-            break;
+    uint64_t frames = aud->stop_frame;
+    if (ngs.ready) {
+        NGS_LOCK();
+        if (aud->voice) frames = wrap_frames(aud, voice_elapsed_frames(aud));
+        else frames = aud->stop_frame;
+        NGS_UNLOCK();
     }
+    lua_pushnumber(L, aud->rate > 0 ? (double)frames / aud->rate : 0.0);
     return 1;
 }
 
-static int lua_audiogc(lua_State *L) {
+static int audio_gc(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
-    switch(aud->type) {
-        case AUDIO_TYPE_RAW:
-            fclose(aud->raw.file);
-            break;
-        case AUDIO_TYPE_MP3: 
-            mpg123_close(aud->mp3.handle);
-            mpg123_delete(aud->mp3.handle);
-            break;
-        case AUDIO_TYPE_WAV: 
-            drwav_uninit(&aud->wav.wav);
-            break;
-        case AUDIO_TYPE_FLAC:
-            FLAC__stream_decoder_finish(aud->flac.decoder);
-            FLAC__stream_decoder_delete(aud->flac.decoder);
-            free(aud->flac.decode_buffer);
-            break;
-        case AUDIO_TYPE_OGG: 
-            ov_clear(&aud->ogg.ogg);
-            break;
-        case AUDIO_TYPE_OPUS:
-            op_free(aud->opus.opus);
-            break;
-        case AUDIO_TYPE_XM:
-            xmp_release_module(aud->xmp.ctx);
-	        xmp_free_context(aud->xmp.ctx);
-        default: break;
+    detach(aud); // stop it and make sure the decoder thread is done with it before freeing anything
+    codec_close(aud);
+    return 0;
+}
+
+static int audio_volume(lua_State *L){
+    if (lua_type(L, 1) == LUA_TNUMBER || lua_isnoneornil(L, 1)) {
+        if (lua_isnoneornil(L, 1)) {
+            lua_pushinteger(L, ngs.global_l);
+            lua_pushinteger(L, ngs.global_r);
+            return 2;
+        }
+        int l = luaL_checkinteger(L, 1);
+        int r = luaL_optinteger(L, 2, l);
+        ngs.global_l = CLAMP(l, 0, 100);
+        ngs.global_r = CLAMP(r, 0, 100);
+        if (ngs.ready) {
+            NGS_LOCK();
+            for (int i = 0; i < NGS_PCM_VOICES; i++) if (ngs.pcm[i].owner) apply_volume(ngs.pcm[i].owner);
+            for (int i = 0; i < NGS_AT9_VOICES; i++) if (ngs.at9[i].owner) apply_volume(ngs.at9[i].owner);
+            NGS_UNLOCK();
+        }
+        return 0;
+    }
+    Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
+    if (lua_isnoneornil(L, 2)) {
+        lua_pushinteger(L, aud->vol_l);
+        lua_pushinteger(L, aud->vol_r);
+        return 2;
+    }
+    int l = luaL_checkinteger(L, 2);
+    int r = luaL_optinteger(L, 3, l);
+    aud->vol_l = CLAMP(l, 0, 100);
+    aud->vol_r = CLAMP(r, 0, 100);
+    if (ngs.ready) {
+        NGS_LOCK();
+        apply_volume(aud);
+        NGS_UNLOCK();
     }
     return 0;
 }
@@ -763,7 +1343,7 @@ static void lua_pushtablestring(lua_State *L, const char *s, const char *field){
     }
 }
 
-static int lua_id3v1(lua_State *L){
+static int audio_id3v1(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     if(audio->type == AUDIO_TYPE_MP3 && audio->mp3.v1 != NULL){
         lua_newtable(L);
@@ -773,7 +1353,8 @@ static int lua_id3v1(lua_State *L){
         lua_pushtablestring(L, audio->mp3.v1->comment, "comment");
         lua_pushtablestring(L, audio->mp3.v1->year, "year");
         lua_pushtablestring(L, audio->mp3.v1->tag, "tag");
-        lua_pushtablestring(L, genreList[audio->mp3.v1->genre].text, "genre");
+        if(audio->mp3.v1->genre < GENRE_COUNT) // fixed: genre 255 ("none") used to read past the table
+            lua_pushtablestring(L, genreList[audio->mp3.v1->genre].text, "genre");
     }else lua_pushnil(L);
     return 1;
 }
@@ -782,7 +1363,7 @@ static const char *id3_str(mpg123_string *s){
     return (s != NULL && s->fill > 0) ? s->p : NULL;
 }
 
-static int lua_id3v2(lua_State *L){
+static int audio_id3v2(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     if(audio->type != AUDIO_TYPE_MP3 || audio->mp3.v2 == NULL){
         lua_pushnil(L);
@@ -821,11 +1402,11 @@ static int lua_id3v2(lua_State *L){
     return 1;
 }
 
-static int lua_comment(lua_State *L){
+static int audio_comment(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     if(audio->type == AUDIO_TYPE_OGG){
         vorbis_comment *comment = ov_comment(&audio->ogg.ogg, -1);
-        if(comment != NULL){lua_pushnil(L); return 1;}
+        if(comment == NULL){lua_pushnil(L); return 1;} // fixed: this check was inverted
         lua_newtable(L);
         lua_pushtablestring(L, vorbis_comment_query(comment, "title", 0), "title");
         lua_pushtablestring(L, vorbis_comment_query(comment, "album", 0), "album");
@@ -837,7 +1418,7 @@ static int lua_comment(lua_State *L){
     return 1;
 }
 
-static int lua_tags(lua_State *L){
+static int audio_tags(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     if(audio->type == AUDIO_TYPE_OPUS){
         lua_newtable(L);
@@ -848,25 +1429,26 @@ static int lua_tags(lua_State *L){
         lua_pushtablestring(L, opus_tags_query(tags, "date", 0), "date");
         lua_pushtablestring(L, opus_tags_query(tags, "comment", 0), "comment");
         lua_pushtablestring(L, opus_tags_query(tags, "genre", 0), "genre");
-        Image *image = (Image *)lua_newuserdata(L, sizeof(Image));
-		const char* metadata_block = opus_tags_query(tags, "METADATA_BLOCK_PICTURE", 0);
+        // fixed: the image userdata used to be pushed even without a picture, so the function returned it instead of the table
+        const char* metadata_block = opus_tags_query(tags, "METADATA_BLOCK_PICTURE", 0);
         if(metadata_block != NULL){
-            OpusPictureTag picture_tag = {0};
+            OpusPictureTag picture_tag;
             opus_picture_tag_init(&picture_tag);
-            int error = opus_picture_tag_parse(&picture_tag, metadata_block);
-            if (error == 0) {
-                if (picture_tag.type == 3) {
-                    if (picture_tag.format == OP_PIC_FORMAT_JPEG) 
-                        image->tex = vita2d_load_JPEG_buffer(picture_tag.data, picture_tag.data_length);
-                    else if (picture_tag.format == OP_PIC_FORMAT_PNG)
-                        image->tex = vita2d_load_PNG_buffer(picture_tag.data);
-                    else
-                        image->tex = NULL;
+            if (opus_picture_tag_parse(&picture_tag, metadata_block) == 0 && picture_tag.type == 3) {
+                vita2d_texture *tex = NULL;
+                if (picture_tag.format == OP_PIC_FORMAT_JPEG)
+                    tex = vita2d_load_JPEG_buffer(picture_tag.data, picture_tag.data_length);
+                else if (picture_tag.format == OP_PIC_FORMAT_PNG)
+                    tex = vita2d_load_PNG_buffer(picture_tag.data);
+                if (tex != NULL) {
+                    Image *image = (Image *)lua_newuserdata(L, sizeof(Image));
+                    memset(image, 0, sizeof(Image));
+                    image->tex = tex;
+                    luaL_getmetatable(L, "image");
+                    lua_setmetatable(L, -2);
+                    lua_setfield(L, -2, "image");
                 }
             }
-            luaL_getmetatable(L, "image");
-            lua_setmetatable(L, -2);
-            lua_setfield(L, -2, "image");
             opus_picture_tag_clear(&picture_tag);
         }
     }else lua_pushnil(L);
@@ -876,7 +1458,6 @@ static int lua_tags(lua_State *L){
 static int audio_trackerinfo(lua_State *L){
     Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
     if(audio->type == AUDIO_TYPE_XM){
-        //xmp_get_module_info(audio->xmp.ctx, &audio->xmp.mi);
         lua_newtable(L);
         lua_pushtablestring(L, audio->xmp.mi.comment, "comment");
         lua_pushinteger(L, audio->xmp.mi.vol_base); lua_setfield(L, -2, "vol_base");
@@ -884,73 +1465,63 @@ static int audio_trackerinfo(lua_State *L){
         lua_pushtablestring(L, audio->xmp.mi.mod->name, "title");
         lua_pushtablestring(L, audio->xmp.mi.mod->type, "format");
         lua_pushinteger(L, audio->xmp.mi.mod->pat); lua_setfield(L, -2, "patterns");
-	    lua_pushinteger(L, audio->xmp.mi.mod->trk); lua_setfield(L, -2, "tracks");
-	    lua_pushinteger(L, audio->xmp.mi.mod->chn); lua_setfield(L, -2, "tracksperpattern");
-	    lua_pushinteger(L, audio->xmp.mi.mod->ins); lua_setfield(L, -2, "instruments");
-	    lua_pushinteger(L, audio->xmp.mi.mod->smp); lua_setfield(L, -2, "samples");
-	    lua_pushinteger(L, audio->xmp.mi.mod->spd); lua_setfield(L, -2, "speed");		
-	    lua_pushinteger(L, audio->xmp.mi.mod->bpm); lua_setfield(L, -2, "bpm");
-	    lua_pushinteger(L, audio->xmp.mi.mod->len); lua_setfield(L, -2, "length");
-	    lua_pushinteger(L, audio->xmp.mi.mod->rst); lua_setfield(L, -2, "restartpos");
-	    lua_pushinteger(L, audio->xmp.mi.mod->gvl); lua_setfield(L, -2, "volume");
+        lua_pushinteger(L, audio->xmp.mi.mod->trk); lua_setfield(L, -2, "tracks");
+        lua_pushinteger(L, audio->xmp.mi.mod->chn); lua_setfield(L, -2, "tracksperpattern");
+        lua_pushinteger(L, audio->xmp.mi.mod->ins); lua_setfield(L, -2, "instruments");
+        lua_pushinteger(L, audio->xmp.mi.mod->smp); lua_setfield(L, -2, "samples");
+        lua_pushinteger(L, audio->xmp.mi.mod->spd); lua_setfield(L, -2, "speed");
+        lua_pushinteger(L, audio->xmp.mi.mod->bpm); lua_setfield(L, -2, "bpm");
+        lua_pushinteger(L, audio->xmp.mi.mod->len); lua_setfield(L, -2, "length");
+        lua_pushinteger(L, audio->xmp.mi.mod->rst); lua_setfield(L, -2, "restartpos");
+        lua_pushinteger(L, audio->xmp.mi.mod->gvl); lua_setfield(L, -2, "volume");
     } else lua_pushnil(L);
     return 1;
 }
 
-static int lua_volume(lua_State *L){
-    Audio *audio = (Audio *)luaL_checkudata(L, 1, "audio");
-    int l = luaL_optinteger(L, 2, 100);
-    int r = luaL_optinteger(L, 3, l);
-    int final_l = (int)roundf((CLAMP(l, 0, 100) / 100.0f) * SCE_AUDIO_OUT_MAX_VOL);
-    int final_r = (int)roundf((CLAMP(r, 0, 100) / 100.0f) * SCE_AUDIO_OUT_MAX_VOL);
-    vitaAudioSetVolume(audio->channel, final_l, final_r);
-    return 0;
-}
-
 static const luaL_Reg audio_lib[] = {
-    {"load", lua_audioload},
-    {"play", lua_audioplay},
-    {"pause", lua_audiopause},
-    {"paused", lua_audiopaused},
-    {"playing", lua_audioplaying},
-    {"duration", lua_audioduration},
-    {"elapsed", lua_audioelapsed},
-    {"seek", lua_audioseek},
-    {"id3v1", lua_id3v1},
-    {"id3v2", lua_id3v2},
-    {"comment", lua_comment},
-    {"tags", lua_tags},
+    {"load", audio_load},
+    {"play", audio_play},
+    {"pause", audio_pause},
+    {"paused", audio_paused},
+    {"playing", audio_playing},
+    {"duration", audio_duration},
+    {"elapsed", audio_elapsed},
+    {"seek", audio_seek},
+    {"id3v1", audio_id3v1},
+    {"id3v2", audio_id3v2},
+    {"comment", audio_comment},
+    {"tags", audio_tags},
     {"trackerinfo", audio_trackerinfo},
-    {"volume", lua_volume},
-    {"stop", lua_audiostop},
+    {"volume", audio_volume},
+    {"stop", audio_stop},
     {NULL, NULL}
 };
 
 static const luaL_Reg audio_methods[] = {
-    {"play", lua_audioplay},
-    {"pause", lua_audiopause},
-    {"paused", lua_audiopaused},
-    {"playing", lua_audioplaying},
-    {"duration", lua_audioduration},
-    {"elapsed", lua_audioelapsed},
-    {"seek", lua_audioseek},
-    {"id3v1", lua_id3v1},
-    {"id3v2", lua_id3v2},
-    {"comment", lua_comment},
-    {"tags", lua_tags},
+    {"play", audio_play},
+    {"pause", audio_pause},
+    {"paused", audio_paused},
+    {"playing", audio_playing},
+    {"duration", audio_duration},
+    {"elapsed", audio_elapsed},
+    {"seek", audio_seek},
+    {"id3v1", audio_id3v1},
+    {"id3v2", audio_id3v2},
+    {"comment", audio_comment},
+    {"tags", audio_tags},
     {"trackerinfo", audio_trackerinfo},
-    {"volume", lua_volume},
-    {"stop", lua_audiostop},
-    {"__gc", lua_audiogc},
+    {"volume", audio_volume},
+    {"stop", audio_stop},
+    {"__gc", audio_gc},
     {NULL, NULL}
 };
 
 LUALIB_API int luaL_openaudio(lua_State *L) {
-	luaL_newmetatable(L, "audio");
-	lua_pushstring(L, "__index");
+    luaL_newmetatable(L, "audio");
+    lua_pushstring(L, "__index");
     lua_pushvalue(L, -2);  /* pushes the metatable */
     lua_settable(L, -3);  /* metatable.__index = metatable */
-    
+
     luaL_register(L, NULL, audio_methods);
 
     luaL_register(L, "audio", audio_lib);

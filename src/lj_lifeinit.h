@@ -38,7 +38,7 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define ALIGN(x, a)	(((x) + ((a) - 1)) & ~((a) - 1))
 #define lua_rawlen(L, i) lua_objlen(L, i)
-#define LL_VERSION "26-12-12"
+#define LL_VERSION "26-12-21"
 
 #ifdef __cplusplus
 extern "C" {
@@ -57,8 +57,6 @@ extern bool unsafe;
 extern vita2d_pgf *pgf;
 extern vita2d_pvf *pvf;
 
-extern volatile bool audio_active;
-
 typedef struct {
     unsigned int color;
 } Color;
@@ -72,6 +70,10 @@ typedef struct {
 typedef struct {
     vita2d_texture *tex;
 } Image;
+
+void audio_stopall(void);
+
+void audio_shutdown(void);
 
 int string_ends_with(const char * str, const char * suffix);
 
