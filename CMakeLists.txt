@@ -85,7 +85,6 @@ add_executable(${PROJECT_NAME}
   src/include/sha256.c
   src/include/sha512.S
   src/include/libsha512.c
-  src/include/vitaaudiolib.c
   src/include/tomlc17.c
   src/include/dds.c
   src/include/b64.c

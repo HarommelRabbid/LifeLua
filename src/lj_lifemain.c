@@ -3,23 +3,7 @@
 	by Harommel OddSock
 */
 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <malloc.h>
-#include <math.h>
-#include <ctype.h>
-#include <errno.h>
-#include <stdarg.h>
-#include <unistd.h>
-#include <stdbool.h>
-#include <zlib.h>
-
-#include <vitasdk.h>
-#include <taihen.h>
-#include <vita2d.h>
 #include <ftpvita.h>
-#include "include/vitaaudiolib.h"
 
 #include "lj_lifeinit.h"
 
@@ -57,6 +41,7 @@ void luaL_lifelua_dofile(lua_State *L){
 		vita2d_swap_buffers();
 		sceAppMgrSetInfobarState(SCE_APPMGR_INFOBAR_VISIBILITY_INVISIBLE, SCE_APPMGR_INFOBAR_COLOR_BLACK, SCE_APPMGR_INFOBAR_TRANSPARENCY_OPAQUE);
 		audio_stopall();
+		sceImeClose();
 		lua_gc(L, LUA_GCCOLLECT, 0);
 		error = true;
 		const char *error_str = lua_tostring(L, -1) != NULL ? lua_tostring(L, -1) : "Unknown error";
