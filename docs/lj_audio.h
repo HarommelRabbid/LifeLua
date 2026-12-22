@@ -290,8 +290,8 @@ any audioꓸdelay(any settings) {}
  * voice:pitch(false) -- back to normal
  * audio.pitch(3)     -- everything is higher
  * @endcode
- * @note The pitch isn't exact: notes can come out up to a few semitones wrong, and the sound wobbles a bit. This is how the
- * Vita's own pitch effect works. It's good for voices and sound effects, but music can sound out of tune.
+ * @note The sound gets a bit metallic, which is how the Vita's own pitch effect works. Songs and voices keep the right pitch
+ * overall, but single plain tones, like beeps, can come out slightly off.
  * @note If the length of the sound may change too, use audioꓸspeed(), which is exact: `snd:speed(2 ^ (semitones / 12))`.
 */
 any audioꓸpitch(number semitones) {}
