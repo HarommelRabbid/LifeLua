@@ -25,6 +25,7 @@ typedef struct {
             size_t str_len;
         };
         void *light_ud;
+        vita2d_texture *img;
     };
 } ThreadOptItem;
 
@@ -79,6 +80,7 @@ static int lua_lifelua_thread(SceSize args, void *argp) {
     luaL_openfont(T);
     luaL_opencontrols(T);
     luaL_openatomic(T);
+    luaL_openimage(T);
 
     lua_newtable(T);
     for(int i = 0; i < thread_data->opt_argn; i++){
@@ -97,6 +99,13 @@ static int lua_lifelua_thread(SceSize args, void *argp) {
             case LL_TYPE_LIGHTUSERDATA:
                 lua_pushlightuserdata(T, thread_data->opt_argp[i].light_ud);
                 break;
+            case LL_TYPE_IMAGE: {
+                Image *img = (Image *)lua_newuserdata(T, sizeof(Image));
+                img->tex = thread_data->opt_argp[i].img;
+                luaL_getmetatable(T, "image");
+                lua_setmetatable(T, -2);
+                break;
+            }
             case LL_TYPE_UNKNOWN:
             default:
                 break;
@@ -192,6 +201,14 @@ static int thread_start(lua_State *L){
                     void *val = lua_touserdata(L, i);
                     thread->opt_argp[real_argn].type = LL_TYPE_LIGHTUSERDATA;
                     thread->opt_argp[real_argn].light_ud = val;
+                    real_argn++;
+                    break;
+                }
+                case LUA_TUSERDATA: {
+                    Image *val = (Image *)luaL_checkudata(L, i, "image");
+                    thread->opt_argp[real_argn].type = LL_TYPE_IMAGE;
+                    thread->opt_argp[real_argn].img = val->tex;
+                    val->tex = NULL;
                     real_argn++;
                     break;
                 }
