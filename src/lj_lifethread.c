@@ -25,7 +25,6 @@ typedef struct {
             size_t str_len;
         };
         void *light_ud;
-        Image *image;
     };
 } ThreadOptItem;
 
