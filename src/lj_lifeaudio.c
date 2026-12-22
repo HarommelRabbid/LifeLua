@@ -76,6 +76,8 @@ SceInt32 sceNgsVoiceUnlockParams(SceNgsHVoice voice_handle, SceUInt32 module);
 SceInt32 sceNgsVoiceSetModuleCallback(SceNgsHVoice voice_handle, SceUInt32 module, SceNgsModuleCallbackFunc callback_func_ptr, void *user_data);
 SceInt32 sceNgsVoiceSetFinishedCallback(SceNgsHVoice voice_handle, SceNgsCallbackFunc callback_func_ptr, void *user_data);
 SceInt32 sceNgsVoiceGetStateData(SceNgsHVoice voice_handle, SceUInt32 module, void *memory, SceSize mem_size);
+SceInt32 sceNgsVoiceBypassModule(SceNgsHVoice voice_handle, SceUInt32 module, SceUInt32 bypass_flag);
+SceInt32 sceNgsVoiceGetParamsOutOfRange(SceNgsHVoice voice_handle, SceUInt32 module, char *message_buffer);
 SceInt32 sceNgsVoiceGetInfo(SceNgsHVoice voice_handle, SceNgsVoiceInfo *info);
 SceInt32 sceNgsPatchCreateRouting(const SceNgsPatchSetupInfo *patch_info, SceNgsHPatch *patch_handle);
 SceInt32 sceNgsVoicePatchSetVolumesMatrix(SceNgsHPatch patch_handle, const SceNgsVolumeMatrix *matrix);
@@ -177,8 +179,61 @@ typedef struct SceNgsAT9Params {
     SceInt32                  configData;
 } SceNgsAT9Params;
 
+#define SCE_NGS_PARAM_EQ_ID                 (0x5CEC)
+#define SCE_NGS_PARAM_EQ_STRUCT_ID          (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_PARAM_EQ_ID,1,1))
+#define SCE_NGS_MAX_EQ_FILTERS              (4)
+
+typedef struct SceNgsParamEqFilter {
+    SceUInt32  eFilterMode;
+    SceFloat32 fFrequency;
+    SceFloat32 fResonance;
+    SceFloat32 fGain;
+} SceNgsParamEqFilter;
+
+typedef struct SceNgsParamEqParams {
+    SceNgsParamsDescriptor desc;
+    SceNgsParamEqFilter    filter[SCE_NGS_MAX_EQ_FILTERS];
+} SceNgsParamEqParams;
+
+#define SCE_NGS_FILTER_ID                   (0x5CE4)
+#define SCE_NGS_FILTER_PARAMS_STRUCT_ID     (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_FILTER_ID,1,1))
+#define SCE_NGS_FILTER_MODE_OFF                     (0)
+#define SCE_NGS_FILTER_LOWPASS_RESONANT             (1)
+#define SCE_NGS_FILTER_HIGHPASS_RESONANT            (2)
+#define SCE_NGS_FILTER_BANDPASS_PEAK                (3)
+#define SCE_NGS_FILTER_BANDPASS_ZERO                (4)
+#define SCE_NGS_FILTER_NOTCH                        (5)
+#define SCE_NGS_FILTER_PEAK                         (6)
+#define SCE_NGS_FILTER_HIGHSHELF                    (7)
+#define SCE_NGS_FILTER_LOWSHELF                     (8)
+#define SCE_NGS_FILTER_LOWPASS_ONEPOLE              (9)
+#define SCE_NGS_FILTER_HIGHPASS_ONEPOLE             (10)
+#define SCE_NGS_FILTER_ALLPASS                      (11)
+#define SCE_NGS_FILTER_LOWPASS_RESONANT_NORMALIZED  (12)
+
+typedef struct SceNgsFilterParams {
+    SceNgsParamsDescriptor desc;
+    SceUInt32  eFilterMode;
+    SceFloat32 fFrequency;
+    SceFloat32 fResonance;
+    SceFloat32 fGain;
+} SceNgsFilterParams;
+
+#define SCE_NGS_PAUSER_ID                   (0x5CE5)
+#define SCE_NGS_PAUSER_PARAMS_STRUCT_ID     (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_PAUSER_ID,1,1))
+
+typedef struct SceNgsPauserParams {
+    SceNgsParamsDescriptor desc;
+    SceUInt32 uPauseLeadIn;
+    SceUInt32 uPauseLeadOut;
+} SceNgsPauserParams;
+
+// the simple PCM voice and the simple AT9 voice have the same modules after the player
 #define SCE_NGS_SIMPLE_VOICE_PCM_PLAYER     (0)
 #define SCE_NGS_SIMPLE_VOICE_AT9_PLAYER     (0)
+#define SCE_NGS_SIMPLE_VOICE_EQ             (1)
+#define SCE_NGS_SIMPLE_VOICE_PAUSER         (3)
+#define SCE_NGS_SIMPLE_VOICE_SEND_1_FILTER  (4)
 #define SCE_NGS_MASTER_BUSS_OUTPUT_MODULE   (1)
 
 #define SCE_NGS_SAMPLE_OFFSET_FROM_AT9_HEADER (0x80000000)
@@ -189,6 +244,9 @@ typedef struct SceNgsAT9Params {
 #define NGS_PCM_VOICES      16                          // streamed sounds playing at once
 #define NGS_AT9_VOICES      8                           // AT9 sounds playing at once
 #define RING_SLOTS          4                           // must be <= SCE_NGS_PLAYER_MAX_BUFFERS
+#define PAUSE_FADE          256                         // samples of fade when pausing/resuming, so it doesn't click (~5 ms, the most the pauser accepts)
+#define SPEED_MIN           0.25f
+#define SPEED_MAX           4.0f                        // 2 octaves (SCE_NGS_PLAYER_MAX_OCTAVE_CHANGE)
 #define SLOT_FRAMES         4096                        // stereo frames per ring slot (~85 ms at 48 kHz)
 #define SLOT_BYTES          (SLOT_FRAMES * 2 * sizeof(int16_t))
 
@@ -255,6 +313,15 @@ struct Audio {
     int rate, channels;
     uint64_t total_frames;
     int vol_l, vol_r;
+    float speed;
+    SceNgsParamEqFilter eq[SCE_NGS_MAX_EQ_FILTERS];
+    SceNgsParamEqFilter filter;
+    float fade_from, fade_to, fade_level;   // 0.0-1.0, multiplied with the volume
+    int fade_pos, fade_len;                 // in samples at 48 kHz; fading while fade_pos < fade_len
+    bool fade_pending;                      // set before play(), starts with it
+    bool fade_stop;                         // stop the sound once the fade is done
+    float pause_level, pause_step;          // volume while fading in or out of a pause, and its change per update
+    bool voice_paused;                      // NGS has really paused it (paused is already true while it fades out)
     VoiceSlot *voice;
     volatile bool dec_busy;
     bool eof;
@@ -647,8 +714,8 @@ static void apply_volume(Audio *aud){
     if (!aud->voice) return;
     SceNgsVolumeMatrix m;
     memset(&m, 0, sizeof(m));
-    m.matrix[0][0] = (aud->vol_l / 100.0f) * (ngs.global_l / 100.0f);
-    m.matrix[1][1] = (aud->vol_r / 100.0f) * (ngs.global_r / 100.0f);
+    m.matrix[0][0] = (aud->vol_l / 100.0f) * (ngs.global_l / 100.0f) * aud->fade_level * aud->pause_level;
+    m.matrix[1][1] = (aud->vol_r / 100.0f) * (ngs.global_r / 100.0f) * aud->fade_level * aud->pause_level;
     sceNgsVoicePatchSetVolumesMatrix(aud->voice->patch, &m);
 }
 
@@ -657,7 +724,7 @@ static uint64_t voice_elapsed_frames(Audio *aud){
     if (v->at9) {
         SceUInt64 now = aud->at9.pause_start ? aud->at9.pause_start : sceKernelGetProcessTimeWide();
         SceUInt64 played = now - aud->at9.play_start - aud->at9.paused_total;
-        return aud->at9.seek_sample + played * (SceUInt64)aud->rate / 1000000;
+        return aud->at9.seek_sample + (uint64_t)((double)played * aud->rate * aud->speed / 1000000.0);
     }
     SceNgsPlayerStates st;
     if (sceNgsVoiceGetStateData(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER, &st, sizeof(st)) < 0 ||
@@ -671,6 +738,12 @@ static uint64_t wrap_frames(Audio *aud, uint64_t frames){
     return frames;
 }
 
+static void reset_pause(Audio *aud){
+    aud->pause_level = 1.0f;
+    aud->pause_step = 0;
+    aud->voice_paused = false;
+}
+
 static void voice_release(Audio *aud){
     VoiceSlot *v = aud->voice;
     if (!v) return;
@@ -680,6 +753,164 @@ static void voice_release(Audio *aud){
     aud->voice = NULL;
     aud->playing = false;
     aud->paused = false;
+    aud->fade_stop = false;
+    reset_pause(aud);
+}
+
+/*
+    Per-sound effects. Everything here must be called with NGS_LOCK held.
+    The settings live in the Audio, because voices are shared and get reset for every sound.
+*/
+
+// What NGS said about the last rejected parameters, for error messages
+static char ngs_range_msg[128];
+
+// A filter that's off still needs values that NGS accepts: zeros are "out of range".
+static void filter_off(SceNgsParamEqFilter *f){
+    f->eFilterMode = SCE_NGS_FILTER_MODE_OFF;
+    f->fFrequency = 1000.0f;
+    f->fResonance = 0.707f;
+    f->fGain = 0.0f;
+}
+
+// Writes a whole parameter struct (which must start with its SceNgsParamsDescriptor) to a module of a voice.
+// If NGS rejects the values, the previous ones are put back: rejected values would otherwise stay in the voice's memory.
+static int set_module_params(SceNgsHVoice voice, SceUInt32 module, void *params, SceSize size){
+    char old[128];
+    SceNgsParamsDescriptor *desc = (SceNgsParamsDescriptor *)params;
+    desc->size = size;
+    SceNgsBufferInfo bi;
+    int ret = sceNgsVoiceLockParams(voice, module, desc->id, &bi);
+    if (ret < 0) return ret;
+    if (bi.size < size || size > sizeof(old)) {
+        sceNgsVoiceUnlockParams(voice, module);
+        return (int)0x804A000D; // size mismatch
+    }
+    memcpy(old, bi.data, size);
+    memcpy(bi.data, params, size);
+    ret = sceNgsVoiceUnlockParams(voice, module); // also checks if the values are in range
+    if (ret < 0) {
+        memset(ngs_range_msg, 0, sizeof(ngs_range_msg));
+        sceNgsVoiceGetParamsOutOfRange(voice, module, ngs_range_msg);
+        ngs_range_msg[sizeof(ngs_range_msg) - 1] = '\0';
+        sceClibPrintf("NGS module %u rejected its parameters: 0x%08X %s\n", module, ret, ngs_range_msg);
+        if (sceNgsVoiceLockParams(voice, module, desc->id, &bi) >= 0) {
+            memcpy(bi.data, old, size);
+            sceNgsVoiceUnlockParams(voice, module);
+        }
+    }
+    return ret;
+}
+
+static int apply_eq(Audio *aud){
+    if (!aud->voice) return 0;
+    SceNgsParamEqParams p;
+    memset(&p, 0, sizeof(p));
+    p.desc.id = SCE_NGS_PARAM_EQ_STRUCT_ID;
+    memcpy(p.filter, aud->eq, sizeof(p.filter));
+    return set_module_params(aud->voice->handle, SCE_NGS_SIMPLE_VOICE_EQ, &p, sizeof(p));
+}
+
+static int apply_filter(Audio *aud){
+    if (!aud->voice) return 0;
+    SceNgsFilterParams p;
+    memset(&p, 0, sizeof(p));
+    p.desc.id = SCE_NGS_FILTER_PARAMS_STRUCT_ID;
+    p.eFilterMode = aud->filter.eFilterMode;
+    p.fFrequency = aud->filter.fFrequency;
+    p.fResonance = aud->filter.fResonance;
+    p.fGain = aud->filter.fGain;
+    return set_module_params(aud->voice->handle, SCE_NGS_SIMPLE_VOICE_SEND_1_FILTER, &p, sizeof(p));
+}
+
+static int set_pause_fade(Audio *aud, SceUInt32 in, SceUInt32 out){
+    if (!aud->voice) return 0;
+    SceNgsPauserParams p;
+    memset(&p, 0, sizeof(p));
+    p.desc.id = SCE_NGS_PAUSER_PARAMS_STRUCT_ID;
+    p.uPauseLeadIn = in;
+    p.uPauseLeadOut = out;
+    return set_module_params(aud->voice->handle, SCE_NGS_SIMPLE_VOICE_PAUSER, &p, sizeof(p));
+}
+
+// Changes the speed of a playing sound. Only that field is touched, the buffers keep playing.
+static int apply_speed(Audio *aud, float speed){
+    VoiceSlot *v = aud->voice;
+    if (!v) return 0;
+    SceNgsBufferInfo bi;
+    int ret = sceNgsVoiceLockParams(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER,
+        v->at9 ? SCE_NGS_AT9_PARAMS_STRUCT_ID : SCE_NGS_PLAYER_PARAMS_STRUCT_ID, &bi);
+    if (ret < 0) return ret;
+    SceFloat32 *scalar = v->at9 ? &((SceNgsAT9Params *)bi.data)->fPlaybackScalar : &((SceNgsPlayerParams *)bi.data)->fPlaybackScalar;
+    SceFloat32 old = *scalar;
+    *scalar = speed;
+    ret = sceNgsVoiceUnlockParams(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER);
+    if (ret < 0 && sceNgsVoiceLockParams(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER,
+            v->at9 ? SCE_NGS_AT9_PARAMS_STRUCT_ID : SCE_NGS_PLAYER_PARAMS_STRUCT_ID, &bi) >= 0) {
+        *scalar = old; // refused: put the working value back
+        sceNgsVoiceUnlockParams(v->handle, SCE_NGS_SIMPLE_VOICE_PCM_PLAYER);
+    }
+    return ret;
+}
+
+static void fade_start(Audio *aud, float from, float to, float seconds){
+    if (seconds > 3600) seconds = 3600;
+    aud->fade_from = from;
+    aud->fade_to = to;
+    aud->fade_pos = 0;
+    aud->fade_len = (int)(seconds * NGS_SAMPLE_RATE);
+    aud->fade_level = aud->fade_len > 0 ? from : to;
+    apply_volume(aud);
+}
+
+// Really pauses or resumes a voice. The clock for AT9's elapsed() stops with it.
+static void voice_pause(Audio *aud){
+    if (aud->voice_paused) return;
+    sceNgsVoicePause(aud->voice->handle);
+    aud->voice_paused = true;
+    if (aud->type == AUDIO_TYPE_AT9) aud->at9.pause_start = sceKernelGetProcessTimeWide();
+}
+
+static void voice_resume(Audio *aud){
+    if (!aud->voice_paused) return;
+    sceNgsVoiceResume(aud->voice->handle);
+    aud->voice_paused = false;
+    if (aud->type == AUDIO_TYPE_AT9 && aud->at9.pause_start) {
+        aud->at9.paused_total += sceKernelGetProcessTimeWide() - aud->at9.pause_start;
+        aud->at9.pause_start = 0;
+    }
+}
+
+// Moves a sound's fade forward by one update. Called by the output thread.
+static void fade_step(Audio *aud){
+    if (aud->voice_paused) return;
+    if (aud->pause_step != 0) {
+        aud->pause_level += aud->pause_step;
+        if (aud->pause_level <= 0 || aud->pause_level >= 1) {
+            aud->pause_level = aud->pause_step < 0 ? 0 : 1;
+            aud->pause_step = 0;
+        }
+        apply_volume(aud);
+    } else if (aud->paused) { // the silent end of the pause fade has already been played
+        voice_pause(aud);
+        return;
+    }
+    if (aud->fade_pos >= aud->fade_len) {
+        if (aud->fade_stop) voice_release(aud); // the silent end of the fade has already been played
+        return;
+    }
+    aud->fade_pos += NGS_GRANULARITY;
+    if (aud->fade_pos >= aud->fade_len) aud->fade_level = aud->fade_to;
+    else aud->fade_level = aud->fade_from + (aud->fade_to - aud->fade_from) * ((float)aud->fade_pos / aud->fade_len);
+    apply_volume(aud);
+}
+
+// Fades a sound out and stops it afterwards, or stops it right away if there's nothing to fade.
+static void stop_fading(Audio *aud, float seconds){
+    if (!aud->voice) return;
+    if (seconds <= 0 || aud->paused) { voice_release(aud); return; }
+    fade_start(aud, aud->fade_level, 0, seconds);
+    aud->fade_stop = true;
 }
 
 static void wait_decoder(Audio *aud){
@@ -727,6 +958,8 @@ static void finished_callback(const SceNgsCallbackInfo *info){
     aud->voice = NULL;
     aud->playing = false;
     aud->paused = false;
+    aud->fade_stop = false;
+    reset_pause(aud);
 }
 
 static int16_t ngs_out_buf[2][NGS_GRANULARITY * 2] __attribute__((aligned(64)));
@@ -735,6 +968,8 @@ static int ngs_output_thread(SceSize args, void *argp){
     int cur = 0;
     while (ngs.running) {
         NGS_LOCK();
+        for (int i = 0; i < NGS_PCM_VOICES; i++) if (ngs.pcm[i].owner) fade_step(ngs.pcm[i].owner);
+        for (int i = 0; i < NGS_AT9_VOICES; i++) if (ngs.at9[i].owner) fade_step(ngs.at9[i].owner);
         sceNgsSystemUpdate(ngs.sys); // also runs the player/finished callbacks
         sceNgsVoiceGetStateData(ngs.master, SCE_NGS_MASTER_BUSS_OUTPUT_MODULE, ngs_out_buf[cur], sizeof(ngs_out_buf[cur]));
         NGS_UNLOCK();
@@ -956,7 +1191,7 @@ static int start_playback(Audio *aud){
             p->buffs[k].nNextBuff = (aud->eof && k == filled - 1) ? SCE_NGS_PLAYER_NO_NEXT_BUFFER : (SceInt16)((k + 1) % RING_SLOTS);
         }
         p->fPlaybackFrequency = (SceFloat32)aud->rate;
-        p->fPlaybackScalar = 1.0f;
+        p->fPlaybackScalar = aud->speed;
         p->nChannels = 2;
         p->nChannelMap[0] = SCE_NGS_PLAYER_LEFT_CHANNEL;
         p->nChannelMap[1] = SCE_NGS_PLAYER_RIGHT_CHANNEL;
@@ -996,7 +1231,7 @@ static int start_playback(Audio *aud){
             p->buffs[1].nSamplesDiscardEnd = whole.end_skip;
         }
         p->fPlaybackFrequency = (SceFloat32)aud->rate;
-        p->fPlaybackScalar = 1.0f;
+        p->fPlaybackScalar = aud->speed;
         p->nChannels = (SceInt8)aud->channels;
         p->nChannelMap[0] = SCE_NGS_AT9_LEFT_CHANNEL;
         p->nChannelMap[1] = aud->channels == 2 ? SCE_NGS_AT9_RIGHT_CHANNEL : SCE_NGS_AT9_LEFT_CHANNEL; // mono: both outputs get channel 0
@@ -1016,7 +1251,16 @@ static int start_playback(Audio *aud){
     aud->voice = v;
     aud->playing = true;
     aud->paused = false;
+    reset_pause(aud);
     apply_volume(aud);
+    // always written, also when off, so nothing is left over from the voice's previous sound
+    // voices skip (bypass) these modules by default
+    sceNgsVoiceBypassModule(v->handle, SCE_NGS_SIMPLE_VOICE_EQ, 0);
+    sceNgsVoiceBypassModule(v->handle, SCE_NGS_SIMPLE_VOICE_PAUSER, 0);
+    sceNgsVoiceBypassModule(v->handle, SCE_NGS_SIMPLE_VOICE_SEND_1_FILTER, 0);
+    apply_eq(aud);
+    apply_filter(aud);
+    set_pause_fade(aud, PAUSE_FADE, PAUSE_FADE);
     ret = sceNgsVoicePlay(v->handle);
     if (ret < 0) {
         v->owner = NULL;
@@ -1045,6 +1289,11 @@ static int audio_load(lua_State *L) {
     Audio *aud = (Audio *)lua_newuserdata(L, sizeof(Audio));
     memset(aud, 0, sizeof(Audio));
     aud->vol_l = aud->vol_r = 100;
+    aud->speed = 1.0f;
+    aud->fade_level = 1.0f;
+    aud->pause_level = 1.0f;
+    for (int i = 0; i < SCE_NGS_MAX_EQ_FILTERS; i++) filter_off(&aud->eq[i]);
+    filter_off(&aud->filter);
 
     if (string_ends_with(path, ".mp3")) {
         mpg123_init();
@@ -1191,6 +1440,14 @@ static int audio_play(lua_State *L) {
     else codec_seek(aud, 0);
     aud->pos = 0;
     aud->stop_frame = 0;
+    if (aud->fade_pending) { // set with fade() before playing
+        aud->fade_pos = 0;
+        aud->fade_level = aud->fade_len > 0 ? aud->fade_from : aud->fade_to;
+        aud->fade_pending = false;
+    } else {
+        aud->fade_pos = aud->fade_len = 0;
+        aud->fade_level = 1.0f;
+    }
 
     ret = start_playback(aud);
     if (ret < 0) return luaL_error(L, "Failed to play audio: %s (0x%08X)", ngs_strerror(ret), ret);
@@ -1206,6 +1463,7 @@ static int audio_seek(lua_State *L) {
     if (aud->type == AUDIO_TYPE_AT9 && frame >= aud->total_frames) frame = aud->total_frames - 1; // AT9 needs at least one sample left
 
     bool was_paused = aud->paused;
+    bool was_stopping = aud->fade_stop; // fading out because of stop(seconds)
     bool was_playing = detach(aud);
 
     if (aud->type == AUDIO_TYPE_AT9) aud->at9.seek_sample = frame;
@@ -1215,11 +1473,14 @@ static int audio_seek(lua_State *L) {
     if (was_playing) {
         int ret = start_playback(aud);
         if (ret < 0) return luaL_error(L, "Failed to resume audio after seeking: %s (0x%08X)", ngs_strerror(ret), ret);
+        aud->fade_stop = was_stopping;
         if (was_paused) {
             NGS_LOCK();
-            if (aud->voice) sceNgsVoicePause(aud->voice->handle);
-            aud->paused = true;
-            if (aud->type == AUDIO_TYPE_AT9) aud->at9.pause_start = sceKernelGetProcessTimeWide();
+            set_pause_fade(aud, PAUSE_FADE, 0); // pause immediately, or a bit of the new position would be heard
+            if (aud->voice) {
+                voice_pause(aud);
+                aud->paused = true;
+            }
             NGS_UNLOCK();
         }
     }
@@ -1231,11 +1492,21 @@ static int audio_stop(lua_State *L) {
         audio_stopall();
         return 0;
     }
+    if (lua_type(L, 1) == LUA_TNUMBER) { // audio.stop(seconds): fade everything out
+        float seconds = lua_tonumber(L, 1);
+        if (ngs.ready) {
+            NGS_LOCK();
+            for (int i = 0; i < NGS_PCM_VOICES; i++) if (ngs.pcm[i].owner) stop_fading(ngs.pcm[i].owner, seconds);
+            for (int i = 0; i < NGS_AT9_VOICES; i++) if (ngs.at9[i].owner) stop_fading(ngs.at9[i].owner, seconds);
+            NGS_UNLOCK();
+        }
+        return 0;
+    }
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
+    float seconds = luaL_optnumber(L, 2, 0);
     if (ngs.ready) {
         NGS_LOCK();
-        voice_release(aud);
-        aud->paused = false;
+        stop_fading(aud, seconds);
         NGS_UNLOCK();
     }
     return 0;
@@ -1244,18 +1515,28 @@ static int audio_stop(lua_State *L) {
 static int audio_pause(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
     bool paused = lua_toboolean(L, 2);
+    double seconds = luaL_optnumber(L, 3, 0);
+    luaL_argcheck(L, seconds >= 0 && seconds <= 3600, 3, "the time must be from 0 to 3600 seconds");
     if (!ngs.ready) return 0;
     NGS_LOCK();
     if (aud->voice && paused != aud->paused) {
-        if (paused) sceNgsVoicePause(aud->voice->handle);
-        else sceNgsVoiceResume(aud->voice->handle);
-        if (aud->type == AUDIO_TYPE_AT9) {
-            SceUInt64 now = sceKernelGetProcessTimeWide();
-            if (paused) aud->at9.pause_start = now;
-            else if (aud->at9.pause_start) { aud->at9.paused_total += now - aud->at9.pause_start; aud->at9.pause_start = 0; }
+        float step = seconds > 0 ? (float)(NGS_GRANULARITY / (seconds * NGS_SAMPLE_RATE)) : 0;
+        aud->paused = paused;
+        if (paused) {
+            aud->pause_step = -step; // fade_step() pauses it once it's silent
+            if (step == 0) {
+                set_pause_fade(aud, PAUSE_FADE, PAUSE_FADE);
+                voice_pause(aud);
+            }
+        } else {
+            if (step == 0) aud->pause_level = 1.0f;
+            else if (aud->voice_paused) aud->pause_level = 0;
+            // otherwise it's still fading out: turn around from the current level
+            aud->pause_step = step;
+            apply_volume(aud);
+            voice_resume(aud);
         }
     }
-    if (aud->voice) aud->paused = paused;
     NGS_UNLOCK();
     return 0;
 }
@@ -1333,6 +1614,113 @@ static int audio_volume(lua_State *L){
         apply_volume(aud);
         NGS_UNLOCK();
     }
+    return 0;
+}
+
+// Reads mode, frequency, q and gain, starting at argument i. `false` as the mode means off.
+static void check_filter(lua_State *L, int i, SceNgsParamEqFilter *f){
+    filter_off(f);
+    if (lua_isboolean(L, i) && !lua_toboolean(L, i)) return; // SCE_NGS_FILTER_MODE_OFF
+    int mode = luaL_checkint(L, i);
+    luaL_argcheck(L, mode >= SCE_NGS_FILTER_MODE_OFF && mode <= SCE_NGS_FILTER_LOWPASS_RESONANT_NORMALIZED, i, "invalid filter mode");
+    if (mode == SCE_NGS_FILTER_MODE_OFF) return;
+    double freq = luaL_checknumber(L, i + 1);
+    luaL_argcheck(L, freq >= 20 && freq <= 20000, i + 1, "the frequency must be between 20 and 20000 Hz");
+    double q = luaL_optnumber(L, i + 2, 0.707);
+    luaL_argcheck(L, q > 0, i + 2, "q must be bigger than 0");
+    f->eFilterMode = mode;
+    f->fFrequency = freq;
+    f->fResonance = q;
+    f->fGain = luaL_optnumber(L, i + 3, 0);
+}
+
+// audio.eq(snd, band, mode, frequency [, q [, gain]]), audio.eq(snd, band, false), audio.eq(snd, false)
+static int audio_eq(lua_State *L){
+    Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
+    SceNgsParamEqFilter old[SCE_NGS_MAX_EQ_FILTERS], eq[SCE_NGS_MAX_EQ_FILTERS];
+    memcpy(old, aud->eq, sizeof(old));
+    memcpy(eq, aud->eq, sizeof(eq));
+    if (lua_isboolean(L, 2) && !lua_toboolean(L, 2)) for (int i = 0; i < SCE_NGS_MAX_EQ_FILTERS; i++) filter_off(&eq[i]);
+    else {
+        int band = luaL_checkint(L, 2);
+        luaL_argcheck(L, band >= 1 && band <= SCE_NGS_MAX_EQ_FILTERS, 2, "the band must be from 1 to 4");
+        check_filter(L, 3, &eq[band - 1]);
+    }
+    int ret = 0;
+    if (ngs.ready) NGS_LOCK();
+    memcpy(aud->eq, eq, sizeof(eq));
+    if (ngs.ready) {
+        ret = apply_eq(aud);
+        if (ret < 0) { memcpy(aud->eq, old, sizeof(old)); apply_eq(aud); }
+        NGS_UNLOCK();
+    }
+    if (ret < 0) return luaL_error(L, "Failed to set the EQ: %s (0x%08X)\n%s", ngs_strerror(ret), ret, ngs_range_msg);
+    return 0;
+}
+
+// audio.filter(snd, mode, frequency [, q [, gain]]), audio.filter(snd, false)
+static int audio_filter(lua_State *L){
+    Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
+    SceNgsParamEqFilter old = aud->filter, f;
+    check_filter(L, 2, &f);
+    int ret = 0;
+    if (ngs.ready) NGS_LOCK();
+    aud->filter = f;
+    if (ngs.ready) {
+        ret = apply_filter(aud);
+        if (ret < 0) { aud->filter = old; apply_filter(aud); }
+        NGS_UNLOCK();
+    }
+    if (ret < 0) return luaL_error(L, "Failed to set the filter: %s (0x%08X)\n%s", ngs_strerror(ret), ret, ngs_range_msg);
+    return 0;
+}
+
+// audio.fade(snd, from, to, seconds), audio.fade(snd, false)
+// Before play(), the fade starts together with the sound.
+static int audio_fade(lua_State *L){
+    Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
+    float from = 1.0f, to = 1.0f, seconds = 0;
+    bool off = lua_isboolean(L, 2) && !lua_toboolean(L, 2);
+    if (!off) {
+        from = CLAMP(luaL_checknumber(L, 2), 0, 100) / 100.0f;
+        to = CLAMP(luaL_checknumber(L, 3), 0, 100) / 100.0f;
+        double sec = luaL_checknumber(L, 4);
+        luaL_argcheck(L, sec >= 0 && sec <= 3600, 4, "the time must be from 0 to 3600 seconds");
+        seconds = sec;
+    }
+    if (ngs.ready) NGS_LOCK();
+    fade_start(aud, from, to, seconds);
+    aud->fade_stop = false; // a new fade replaces the one from stop(seconds)
+    aud->fade_pending = !off && !aud->voice;
+    if (ngs.ready) NGS_UNLOCK();
+    return 0;
+}
+
+// audio.speed(snd, factor), audio.speed(snd, false); returns the current speed if there's no factor
+static int audio_speed(lua_State *L){
+    Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
+    if (lua_isnoneornil(L, 2)) {
+        lua_pushnumber(L, aud->speed);
+        return 1;
+    }
+    float speed = 1.0f;
+    if (!lua_isboolean(L, 2) || lua_toboolean(L, 2)) speed = luaL_checknumber(L, 2);
+    luaL_argcheck(L, speed >= SPEED_MIN && speed <= SPEED_MAX, 2, "the speed must be from 0.25 to 4");
+    int ret = 0;
+    if (ngs.ready) NGS_LOCK();
+    if (aud->voice) ret = apply_speed(aud, speed);
+    if (ret >= 0) {
+        if (aud->voice && aud->type == AUDIO_TYPE_AT9) {
+            // elapsed() is clock based for AT9: continue counting from here with the new speed
+            aud->at9.seek_sample = voice_elapsed_frames(aud);
+            aud->at9.play_start = sceKernelGetProcessTimeWide();
+            aud->at9.paused_total = 0;
+            if (aud->at9.pause_start) aud->at9.pause_start = aud->at9.play_start;
+        }
+        aud->speed = speed;
+    }
+    if (ngs.ready) NGS_UNLOCK();
+    if (ret < 0) return luaL_error(L, "Failed to set the speed: %s (0x%08X)", ngs_strerror(ret), ret);
     return 0;
 }
 
@@ -1490,6 +1878,10 @@ static const luaL_Reg audio_lib[] = {
     {"tags", audio_tags},
     {"trackerinfo", audio_trackerinfo},
     {"volume", audio_volume},
+    {"eq", audio_eq},
+    {"filter", audio_filter},
+    {"fade", audio_fade},
+    {"speed", audio_speed},
     {"stop", audio_stop},
     {NULL, NULL}
 };
@@ -1508,6 +1900,10 @@ static const luaL_Reg audio_methods[] = {
     {"tags", audio_tags},
     {"trackerinfo", audio_trackerinfo},
     {"volume", audio_volume},
+    {"eq", audio_eq},
+    {"filter", audio_filter},
+    {"fade", audio_fade},
+    {"speed", audio_speed},
     {"stop", audio_stop},
     {"__gc", audio_gc},
     {NULL, NULL}
@@ -1522,5 +1918,18 @@ LUALIB_API int luaL_openaudio(lua_State *L) {
     luaL_register(L, NULL, audio_methods);
 
     luaL_register(L, "audio", audio_lib);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_MODE_OFF);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_LOWPASS_RESONANT);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_HIGHPASS_RESONANT);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_BANDPASS_PEAK);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_BANDPASS_ZERO);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_NOTCH);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_PEAK);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_HIGHSHELF);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_LOWSHELF);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_LOWPASS_ONEPOLE);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_HIGHPASS_ONEPOLE);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_ALLPASS);
+    luaL_pushglobalint(L, SCE_NGS_FILTER_LOWPASS_RESONANT_NORMALIZED);
     return 1;
 }
