@@ -901,32 +901,25 @@ static void filter_off(SceNgsParamEqFilter *f){
     f->fGain = 0.0f;
 }
 
+// Asks NGS which value it rejected, and in which range it has to be.
+static void read_range_msg(SceNgsHVoice voice, SceUInt32 module, int error){
+    memset(ngs_range_msg, 0, sizeof(ngs_range_msg));
+    sceNgsVoiceGetParamsOutOfRange(voice, module, ngs_range_msg);
+    ngs_range_msg[sizeof(ngs_range_msg) - 1] = '\0';
+    sceClibPrintf("NGS module %u rejected its parameters: 0x%08X %s\n", module, error, ngs_range_msg);
+}
+
 // Writes a whole parameter struct (which must start with its SceNgsParamsDescriptor) to a module of a voice.
-// If NGS rejects the values, the previous ones are put back: rejected values would otherwise stay in the voice's memory.
+// This has to be done with a block for all channels: sceNgsVoiceLockParams only changes the left one.
 static int set_module_params(SceNgsHVoice voice, SceUInt32 module, void *params, SceSize size){
-    char old[128];
-    SceNgsParamsDescriptor *desc = (SceNgsParamsDescriptor *)params;
-    desc->size = size;
-    SceNgsBufferInfo bi;
-    int ret = sceNgsVoiceLockParams(voice, module, desc->id, &bi);
-    if (ret < 0) return ret;
-    if (bi.size < size || size > sizeof(old)) {
-        sceNgsVoiceUnlockParams(voice, module);
-        return (int)0x804A000D; // size mismatch
-    }
-    memcpy(old, bi.data, size);
-    memcpy(bi.data, params, size);
-    ret = sceNgsVoiceUnlockParams(voice, module); // also checks if the values are in range
-    if (ret < 0) {
-        memset(ngs_range_msg, 0, sizeof(ngs_range_msg));
-        sceNgsVoiceGetParamsOutOfRange(voice, module, ngs_range_msg);
-        ngs_range_msg[sizeof(ngs_range_msg) - 1] = '\0';
-        sceClibPrintf("NGS module %u rejected its parameters: 0x%08X %s\n", module, ret, ngs_range_msg);
-        if (sceNgsVoiceLockParams(voice, module, desc->id, &bi) >= 0) {
-            memcpy(bi.data, old, size);
-            sceNgsVoiceUnlockParams(voice, module);
-        }
-    }
+    SceUInt32 block[36];
+    SceNgsModuleParamHeader head = { module, -1 };
+    if (sizeof(head) + size > sizeof(block)) return (int)0x804A000D; // size mismatch
+    ((SceNgsParamsDescriptor *)params)->size = size;
+    memcpy(block, &head, sizeof(head));
+    memcpy((char *)block + sizeof(head), params, size);
+    int ret = sceNgsVoiceSetParamsBlock(voice, (SceNgsModuleParamHeader *)block, sizeof(head) + size, NULL);
+    if (ret < 0) read_range_msg(voice, module, ret);
     return ret;
 }
 
@@ -1336,10 +1329,7 @@ static int fx_enable(int i, const void *left, const void *right, SceSize size){
     }
     ret = sceNgsVoiceSetParamsBlock(fx->voice, (SceNgsModuleParamHeader *)block, total, NULL);
     if (ret < 0) {
-        memset(ngs_range_msg, 0, sizeof(ngs_range_msg));
-        sceNgsVoiceGetParamsOutOfRange(fx->voice, 1, ngs_range_msg);
-        ngs_range_msg[sizeof(ngs_range_msg) - 1] = '\0';
-        sceClibPrintf("NGS effect %d rejected its parameters: 0x%08X %s\n", i, ret, ngs_range_msg);
+        read_range_msg(fx->voice, 1, ret);
         if (fx->params_size > 0) sceNgsVoiceSetParamsBlock(fx->voice, (SceNgsModuleParamHeader *)fx->params, fx->params_size, NULL);
         return ret;
     }
