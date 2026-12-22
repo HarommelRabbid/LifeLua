@@ -234,6 +234,8 @@ int main(){
     //vita2d_swap_buffers();
 	//sceDisplayWaitVblankStart();
 
+	video_shutdown(L);
+	camera_shutdown(L);
 	lua_close(L);
 	vita2d_fini();
 	vita2d_free_pgf(pgf);
