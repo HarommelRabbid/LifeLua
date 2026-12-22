@@ -10,7 +10,9 @@ typedef enum {
     LL_TYPE_NUMBER,
     LL_TYPE_STRING,
     LL_TYPE_BOOLEAN,
-    LL_TYPE_LIGHTUSERDATA
+    LL_TYPE_LIGHTUSERDATA,
+    LL_TYPE_IMAGE,
+    LL_TYPE_TABLE
 } ThreadOptItemType;
 
 typedef struct {
@@ -23,6 +25,7 @@ typedef struct {
             size_t str_len;
         };
         void *light_ud;
+        Image *image;
     };
 } ThreadOptItem;
 
