@@ -1805,17 +1805,17 @@ static int os_freememory(lua_State *L){
 }
 
 static int os_safememory(lua_State *L){
+	char buf[2048] = {0};
 	if(lua_isnone(L, 1)){
-		char buf[2048];
-		sceAppUtilLoadSafeMemory(buf, 2048, 0);
+		if(sceAppUtilLoadSafeMemory(buf, 2047, 0) < 0) return lua_pushnil(L), 1;
 		lua_pushstring(L, buf);
 		return 1;
-	}else{
-		const char *data = luaL_checkstring(L, 1);
-		char buf[2048];
-		sceClibStrncpy(buf, data, 2048);
-		sceAppUtilSaveSafeMemory(buf, 2048, 0);
 	}
+	size_t len;
+	const char *data = luaL_checklstring(L, 1, &len);
+	if(len > 2047) return luaL_error(L, "Safe memory text is too long (max 2047 bytes)");
+	sceClibMemcpy(buf, data, len);
+	sceAppUtilSaveSafeMemory(buf, 2048, 0);
 	return 0;
 }
 
