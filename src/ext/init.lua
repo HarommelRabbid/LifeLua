@@ -27,6 +27,10 @@ function math.range(num, min, max)
     return math.min(math.max(num, min), max)
 end
 
+function math.map(x, in_min, in_max, out_min, out_max)
+    return out_min + (x - in_min) * (out_max - out_min) / (in_max - in_min)
+end
+
 function table.find(value, table) --Checks if an item is in an array
     for i, v in ipairs(table) do
   		if v == value then
