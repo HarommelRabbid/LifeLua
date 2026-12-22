@@ -1792,6 +1792,18 @@ static int os_liveareastatus(lua_State *L){
     return 1;
 }
 
+static int os_freememory(lua_State *L){
+	SceKernelFreeMemorySizeInfo info;
+	info.size = sizeof(info);
+	if (sceKernelGetFreeMemorySize(&info) >= 0) {
+		lua_newtable(L);
+		lua_pushinteger(L, info.size_user); lua_setfield(L, -2, "user");
+		lua_pushinteger(L, info.size_phycont); lua_setfield(L, -2, "phycont");
+		lua_pushinteger(L, info.size_cdram); lua_setfield(L, -2, "cdram");
+	} else lua_pushnil(L);
+	return 1;
+}
+
 static int lua_bgmacquire(lua_State *L){
 	bool acq = lua_toboolean(L, 1);
 	if(acq) sceAppMgrAcquireBgmPort();
@@ -1902,6 +1914,7 @@ static const luaL_Reg os_lib[] = {
 	{"liveareareplace", os_liveareareplace},
 	{"liveareaupdateframe", os_liveareaupdateframe},
     {"liveareastatus", os_liveareastatus},
+	{"freememory", os_freememory},
 	//{"requiremodule", lua_mrequire},
     {NULL, NULL}
 };
