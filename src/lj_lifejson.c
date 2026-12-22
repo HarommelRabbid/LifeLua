@@ -104,7 +104,6 @@ static cJSON* lua_to_cjson(lua_State *L, int index) {
             return cJSON_CreateString(lua_tostring(L, index));
         case LUA_TTABLE: {
             bool is_array = true;
-            int n = lua_rawlen(L, index);
             lua_pushnil(L);
             while (lua_next(L, index) != 0) {
                 if (lua_type(L, -2) != LUA_TNUMBER) {
