@@ -552,6 +552,12 @@ static int lua_gradientpolyline(lua_State *L) {
     return 0;
 }
 
+static int draw_blendadd(lua_State *L){
+	bool enable = lua_toboolean(L, 1);
+	vita2d_set_blend_mode_add(enable);
+	return 0;
+}
+
 static const luaL_Reg draw_lib[] = {
     {"text", lua_text},
 	{"textwidth", lua_textwidth},
@@ -570,6 +576,7 @@ static const luaL_Reg draw_lib[] = {
 	{"enableclip", lua_enableclip},
 	{"cliprect", lua_cliprect},
 	{"clipcircle", lua_clipcircle},
+	{"blendadd", draw_blendadd},
     {"swapbuffers", lua_swapbuff},
     {NULL, NULL}
 };
