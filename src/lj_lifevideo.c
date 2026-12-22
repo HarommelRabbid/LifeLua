@@ -111,15 +111,19 @@ static int lua_videoload(lua_State *L){
 	memset(&video_frame, 0, sizeof(SceAvPlayerFrameInfo));
 
 	int res = sceAvPlayerAddSource(avplayer, path);
-	if (res < 0) return luaL_error(L, "sceAvPlayerAddSource failed: 0x%08X", res);
+	if (res < 0) {
+		sceAvPlayerClose(avplayer);
+		luaL_unref(L, LUA_REGISTRYINDEX, videobuf_ref);
+		videobuf_ref = LUA_NOREF;
+		return luaL_error(L, "sceAvPlayerAddSource failed: 0x%08X", res);
+	}
 	sceAvPlayerSetLooping(avplayer, loop);
 	sceAvPlayerSetTrickSpeed(avplayer, 100);
 
+	video_ready = true, have_frame = false;
 	audio_thread = sceKernelCreateThread("LifeLua Video Audio Thread", &vaudio_thread, 0x10000100, 0x10000, 0, 0, NULL);
 	sceKernelStartThread(audio_thread, 0, NULL);
-
-	video_ready = true, have_frame = false;
-    return 0;
+	return 0;
 }
 
 static int video_start(lua_State *L){
