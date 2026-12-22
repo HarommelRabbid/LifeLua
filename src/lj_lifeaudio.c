@@ -76,6 +76,9 @@ SceInt32 sceNgsVoiceUnlockParams(SceNgsHVoice voice_handle, SceUInt32 module);
 SceInt32 sceNgsVoiceSetModuleCallback(SceNgsHVoice voice_handle, SceUInt32 module, SceNgsModuleCallbackFunc callback_func_ptr, void *user_data);
 SceInt32 sceNgsVoiceSetFinishedCallback(SceNgsHVoice voice_handle, SceNgsCallbackFunc callback_func_ptr, void *user_data);
 SceInt32 sceNgsVoiceGetStateData(SceNgsHVoice voice_handle, SceUInt32 module, void *memory, SceSize mem_size);
+typedef struct SceNgsModuleParamHeader { SceInt32 module_index, channel_index; } SceNgsModuleParamHeader;
+SceInt32 sceNgsVoiceSetParamsBlock(SceNgsHVoice voice_handle, const SceNgsModuleParamHeader *param_data, SceSize size, SceInt32 *error_count);
+SceInt32 sceNgsModuleGetPreset(SceNgsHSynSystem system_handle, SceNgsModuleID module_id, SceUInt32 preset_index, SceNgsBufferInfo *params_buffer);
 SceInt32 sceNgsVoiceBypassModule(SceNgsHVoice voice_handle, SceUInt32 module, SceUInt32 bypass_flag);
 SceInt32 sceNgsVoiceGetParamsOutOfRange(SceNgsHVoice voice_handle, SceUInt32 module, char *message_buffer);
 SceInt32 sceNgsVoiceGetInfo(SceNgsHVoice voice_handle, SceNgsVoiceInfo *info);
@@ -85,6 +88,8 @@ SceInt32 sceNgsAT9GetSectionDetails(SceInt32 start_sample_offset, SceInt32 num_s
 const SceNgsVoiceDefinition *sceNgsVoiceDefGetMasterBuss(void);
 const SceNgsVoiceDefinition *sceNgsVoiceDefGetSimpleVoice(void);
 const SceNgsVoiceDefinition *sceNgsVoiceDefGetSimpleAtrac9Voice(void);
+const SceNgsVoiceDefinition *sceNgsVoiceDefGetReverbBuss(void);
+const SceNgsVoiceDefinition *sceNgsVoiceDefGetDelayBuss(void);
 
 #define SCE_NGS_MAKE_PARAMS_ID(module_id, index, ver)  ( ((module_id) & 0x0000ffff) | (((ver) & 0x000000ff) << 16) | (((index) & 0x000000ff) << 24) )
 
@@ -228,12 +233,110 @@ typedef struct SceNgsPauserParams {
     SceUInt32 uPauseLeadOut;
 } SceNgsPauserParams;
 
+#define SCE_NGS_REVERB_ID                   (0x5CE7)
+#define SCE_NGS_REVERB_PARAMS_STRUCT_ID_V2  (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_REVERB_ID,1,2))
+
+typedef struct SceNgsReverbParams {
+    SceNgsParamsDescriptor desc;
+    SceFloat32 fRoom;
+    SceFloat32 fRoomHF;
+    SceFloat32 fDecayTime;
+    SceFloat32 fDecayHFRatio;
+    SceFloat32 fReflections;
+    SceFloat32 fReflectionsDelay;
+    SceFloat32 fReverb;
+    SceFloat32 fReverbDelay;
+    SceFloat32 fDiffusion;
+    SceFloat32 fDensity;
+    SceFloat32 fHFReference;
+    SceInt32   eEarlyReflectionPattern[SCE_NGS_MAX_SYSTEM_CHANNELS];
+    SceFloat32 fEarlyReflectionScalar;
+    SceFloat32 fLFReference;
+    SceFloat32 fRoomLF;
+    SceFloat32 fDryMB;
+} SceNgsReverbParams;
+
+#define SCE_NGS_REVERB_PRESET_DEFAULT           (0)
+#define SCE_NGS_REVERB_PRESET_GENERIC           (1)
+#define SCE_NGS_REVERB_PRESET_PADDED_CELL       (2)
+#define SCE_NGS_REVERB_PRESET_ROOM              (3)
+#define SCE_NGS_REVERB_PRESET_BATHROOM          (4)
+#define SCE_NGS_REVERB_PRESET_LIVING_ROOM       (5)
+#define SCE_NGS_REVERB_PRESET_STONE_ROOM        (6)
+#define SCE_NGS_REVERB_PRESET_AUDITORIUM        (7)
+#define SCE_NGS_REVERB_PRESET_CONCERT_HALL      (8)
+#define SCE_NGS_REVERB_PRESET_CAVE              (9)
+#define SCE_NGS_REVERB_PRESET_ARENA             (10)
+#define SCE_NGS_REVERB_PRESET_HANGAR            (11)
+#define SCE_NGS_REVERB_PRESET_CARPETED_HALLWAY  (12)
+#define SCE_NGS_REVERB_PRESET_HALLWAY           (13)
+#define SCE_NGS_REVERB_PRESET_STONE_CORRIDOR    (14)
+#define SCE_NGS_REVERB_PRESET_ALLEY             (15)
+#define SCE_NGS_REVERB_PRESET_FOREST            (16)
+#define SCE_NGS_REVERB_PRESET_CITY              (17)
+#define SCE_NGS_REVERB_PRESET_MOUNTAINS         (18)
+#define SCE_NGS_REVERB_PRESET_QUARRY            (19)
+#define SCE_NGS_REVERB_PRESET_PLAIN             (20)
+#define SCE_NGS_REVERB_PRESET_PARKING_LOT       (21)
+#define SCE_NGS_REVERB_PRESET_SEWER_PIPE        (22)
+#define SCE_NGS_REVERB_PRESET_UNDERWATER        (23)
+#define SCE_NGS_REVERB_PRESET_SMALL_ROOM        (24)
+#define SCE_NGS_REVERB_PRESET_MEDIUM_ROOM       (25)
+#define SCE_NGS_REVERB_PRESET_LARGE_ROOM        (26)
+#define SCE_NGS_REVERB_PRESET_MEDIUM_HALL       (27)
+#define SCE_NGS_REVERB_PRESET_LARGE_HALL        (28)
+#define SCE_NGS_REVERB_PRESET_PLATE             (29)
+
+#define SCE_NGS_DELAY_ID                    (0x5CEB)
+#define SCE_NGS_DELAY_PARAMS_STRUCT_ID      (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_DELAY_ID,1,1))
+#define SCE_NGS_DELAY_MAX_TAPS              (4)
+#define SCE_NGS_DELAY_FILTER_MODE_OFF               (0)
+#define SCE_NGS_DELAY_FILTER_MODE_LOWPASS_ONEPOLE   (1)
+#define SCE_NGS_DELAY_FILTER_MODE_HIGHPASS_ONEPOLE  (2)
+#define SCE_NGS_DELAY_FILTER_MODE_ALLPASS           (3)
+
+typedef struct SceNgsDelayTap {
+    SceFloat32 fDelayMillisecs;
+    SceFloat32 fVolume;
+    SceFloat32 fFeedback;
+    SceUInt32  eFilterMode;
+    SceFloat32 fCutoff;
+    SceFloat32 fPhaseOffsetDeg;
+    SceFloat32 fModWidthMillisecs;
+} SceNgsDelayTap;
+
+typedef struct SceNgsDelayParams {
+    SceNgsParamsDescriptor desc;
+    SceFloat32 fDryVol;
+    SceFloat32 fModRate;
+    SceNgsDelayTap taps[SCE_NGS_DELAY_MAX_TAPS];
+} SceNgsDelayParams;
+
+#define SCE_NGS_DELAY_PRESET_DEFAULT                (0)
+#define SCE_NGS_DELAY_PRESET_MONO_CHORUS            (1)
+#define SCE_NGS_DELAY_PRESET_STEREO_CHORUS_LEFT     (2)
+#define SCE_NGS_DELAY_PRESET_STEREO_CHORUS_RIGHT    (3)
+#define SCE_NGS_DELAY_PRESET_MONO_FLANGER           (4)
+#define SCE_NGS_DELAY_PRESET_STEREO_FLANGER_LEFT    (4)
+#define SCE_NGS_DELAY_PRESET_STEREO_FLANGER_RIGHT   (5)
+// The stereo presets come as one per side. In Lua they're a single constant that sets both.
+#define SCE_NGS_DELAY_PRESET_STEREO_CHORUS          (100)
+#define SCE_NGS_DELAY_PRESET_STEREO_FLANGER         (101)
+
+// module index of the effect in the reverb and delay busses
+#define SCE_NGS_REVERB_VOICE_REVERB_MODULE  (1)
+#define SCE_NGS_DELAY_BUSS_DELAY_MODULE     (1)
+
+#define SCE_NGS_MODULE_FLAG_ON              (0)
+#define SCE_NGS_MODULE_FLAG_OFF             (2) // bypassed
+
 // the simple PCM voice and the simple AT9 voice have the same modules after the player
 #define SCE_NGS_SIMPLE_VOICE_PCM_PLAYER     (0)
 #define SCE_NGS_SIMPLE_VOICE_AT9_PLAYER     (0)
 #define SCE_NGS_SIMPLE_VOICE_EQ             (1)
 #define SCE_NGS_SIMPLE_VOICE_PAUSER         (3)
 #define SCE_NGS_SIMPLE_VOICE_SEND_1_FILTER  (4)
+#define SCE_NGS_SIMPLE_VOICE_SEND_2_FILTER  (5)
 #define SCE_NGS_MASTER_BUSS_OUTPUT_MODULE   (1)
 
 #define SCE_NGS_SAMPLE_OFFSET_FROM_AT9_HEADER (0x80000000)
@@ -290,9 +393,23 @@ typedef enum {
 
 typedef struct Audio Audio;
 
+// Effects that sounds are sent to, on their own bus. Each one plays only the effect; the normal sound goes straight to the master.
+enum { FX_REVERB, FX_DELAY, FX_COUNT };
+
+typedef struct {
+    bool created, enabled;
+    SceNgsHRack rack;
+    SceNgsHVoice voice;
+    SceNgsHPatch patch;         // to the master
+    void *mem;
+    SceUInt32 params[2 * 36];   // last working settings, as records for sceNgsVoiceSetParamsBlock
+    SceSize params_size;
+} EffectBus;
+
 typedef struct {
     SceNgsHVoice handle;
     SceNgsHPatch patch;
+    SceNgsHPatch send[FX_COUNT]; // to the effect busses, once they're created
     Audio *owner;
     SceUInt64 start_tick;
     bool at9;
@@ -313,6 +430,7 @@ struct Audio {
     int rate, channels;
     uint64_t total_frames;
     int vol_l, vol_r;
+    int send[FX_COUNT];                     // how much goes to each effect, 0-100
     float speed;
     SceNgsParamEqFilter eq[SCE_NGS_MAX_EQ_FILTERS];
     SceNgsParamEqFilter filter;
@@ -388,6 +506,7 @@ static struct {
     void *sys_mem, *master_mem, *pcm_mem, *at9_mem;
     VoiceSlot pcm[NGS_PCM_VOICES];
     VoiceSlot at9[NGS_AT9_VOICES];
+    EffectBus fx[FX_COUNT];
     int port;
     SceUID out_thread, dec_thread, dec_sema;
     volatile bool running;
@@ -717,6 +836,15 @@ static void apply_volume(Audio *aud){
     m.matrix[0][0] = (aud->vol_l / 100.0f) * (ngs.global_l / 100.0f) * aud->fade_level * aud->pause_level;
     m.matrix[1][1] = (aud->vol_r / 100.0f) * (ngs.global_r / 100.0f) * aud->fade_level * aud->pause_level;
     sceNgsVoicePatchSetVolumesMatrix(aud->voice->patch, &m);
+    for (int i = 0; i < FX_COUNT; i++) {
+        if (!ngs.fx[i].created) continue;
+        float amount = ngs.fx[i].enabled ? aud->send[i] / 100.0f : 0;
+        SceNgsVolumeMatrix sm;
+        memset(&sm, 0, sizeof(sm));
+        sm.matrix[0][0] = m.matrix[0][0] * amount;
+        sm.matrix[1][1] = m.matrix[1][1] * amount;
+        sceNgsVoicePatchSetVolumesMatrix(aud->voice->send[i], &sm);
+    }
 }
 
 static uint64_t voice_elapsed_frames(Audio *aud){
@@ -820,7 +948,9 @@ static int apply_filter(Audio *aud){
     p.fFrequency = aud->filter.fFrequency;
     p.fResonance = aud->filter.fResonance;
     p.fGain = aud->filter.fGain;
-    return set_module_params(aud->voice->handle, SCE_NGS_SIMPLE_VOICE_SEND_1_FILTER, &p, sizeof(p));
+    int ret = set_module_params(aud->voice->handle, SCE_NGS_SIMPLE_VOICE_SEND_1_FILTER, &p, sizeof(p));
+    if (ret < 0) return ret;
+    return set_module_params(aud->voice->handle, SCE_NGS_SIMPLE_VOICE_SEND_2_FILTER, &p, sizeof(p)); // what goes to the effects
 }
 
 static int set_pause_fade(Audio *aud, SceUInt32 in, SceUInt32 out){
@@ -1026,10 +1156,13 @@ static int ngs_decoder_thread(SceSize args, void *argp){
 static void ngs_free_all(void){
     if (ngs.at9_rack) { sceNgsRackRelease(ngs.at9_rack, NULL); ngs.at9_rack = 0; }
     if (ngs.pcm_rack) { sceNgsRackRelease(ngs.pcm_rack, NULL); ngs.pcm_rack = 0; }
+    for (int i = 0; i < FX_COUNT; i++) if (ngs.fx[i].rack) sceNgsRackRelease(ngs.fx[i].rack, NULL);
     if (ngs.master_rack) { sceNgsRackRelease(ngs.master_rack, NULL); ngs.master_rack = 0; }
     if (ngs.sys) { sceNgsSystemRelease(ngs.sys); ngs.sys = 0; }
     free(ngs.at9_mem); free(ngs.pcm_mem); free(ngs.master_mem); free(ngs.sys_mem);
     ngs.at9_mem = ngs.pcm_mem = ngs.master_mem = ngs.sys_mem = NULL;
+    for (int i = 0; i < FX_COUNT; i++) free(ngs.fx[i].mem);
+    memset(ngs.fx, 0, sizeof(ngs.fx));
     if (ngs.port >= 0) { sceAudioOutReleasePort(ngs.port); ngs.port = -1; }
     if (ngs.dec_sema >= 0) { sceKernelDeleteSema(ngs.dec_sema); ngs.dec_sema = -1; }
 }
@@ -1052,20 +1185,24 @@ static int ngs_rack_init(const SceNgsVoiceDefinition *def, int voices, int max_p
     return sceNgsRackInit(ngs.sys, &buf, &desc, rack);
 }
 
+static int ngs_connect(SceNgsHVoice from, int output, SceNgsHVoice to, SceNgsHPatch *handle){
+    SceNgsPatchSetupInfo patch;
+    memset(&patch, 0, sizeof(patch));
+    patch.source_voice = from;
+    patch.source_output_index = output;
+    patch.source_output_sub_index = -1;
+    patch.destination_voice = to;
+    patch.destination_input_index = 0;
+    return sceNgsPatchCreateRouting(&patch, handle);
+}
+
 static int ngs_voice_pool_init(VoiceSlot *pool, int count, SceNgsHRack rack, bool at9){
     for (int i = 0; i < count; i++) {
         int ret = sceNgsRackGetVoiceHandle(rack, i, &pool[i].handle);
         if (ret < 0) return ret;
         ret = sceNgsVoiceInit(pool[i].handle, NULL, SCE_NGS_VOICE_INIT_ALL);
         if (ret < 0) return ret;
-        SceNgsPatchSetupInfo patch;
-        memset(&patch, 0, sizeof(patch));
-        patch.source_voice = pool[i].handle;
-        patch.source_output_index = 0;
-        patch.source_output_sub_index = -1;
-        patch.destination_voice = ngs.master;
-        patch.destination_input_index = 0;
-        ret = sceNgsPatchCreateRouting(&patch, &pool[i].patch);
+        ret = ngs_connect(pool[i].handle, 0, ngs.master, &pool[i].patch);
         if (ret < 0) return ret;
         pool[i].owner = NULL;
         pool[i].at9 = at9;
@@ -1079,8 +1216,8 @@ static int ngs_init(void){
 
     SceNgsSystemInitParams sp;
     memset(&sp, 0, sizeof(sp));
-    sp.max_racks = 4;
-    sp.max_voices = 1 + NGS_PCM_VOICES + NGS_AT9_VOICES;
+    sp.max_racks = 3 + FX_COUNT;
+    sp.max_voices = 1 + NGS_PCM_VOICES + NGS_AT9_VOICES + FX_COUNT;
     sp.granularity = NGS_GRANULARITY;
     sp.sample_rate = NGS_SAMPLE_RATE;
     sp.reserved = 16; // nMaxModules in the SCE SDK; ignored on FW 3.60, but must not be negative
@@ -1091,14 +1228,14 @@ static int ngs_init(void){
     if ((ret = sceNgsSystemInit(ngs.sys_mem, size, &sp, &ngs.sys)) < 0) goto fail;
 
     // master buss: one voice, every playing voice patches into its input
-    if ((ret = ngs_rack_init(sceNgsVoiceDefGetMasterBuss(), 1, NGS_PCM_VOICES + NGS_AT9_VOICES, 0, &ngs.master_mem, &ngs.master_rack)) < 0) goto fail;
+    if ((ret = ngs_rack_init(sceNgsVoiceDefGetMasterBuss(), 1, NGS_PCM_VOICES + NGS_AT9_VOICES + FX_COUNT, 0, &ngs.master_mem, &ngs.master_rack)) < 0) goto fail;
     if ((ret = sceNgsRackGetVoiceHandle(ngs.master_rack, 0, &ngs.master)) < 0) goto fail;
     if ((ret = sceNgsVoiceInit(ngs.master, NULL, SCE_NGS_VOICE_INIT_ALL)) < 0) goto fail;
     if ((ret = sceNgsVoicePlay(ngs.master)) < 0) goto fail;
 
-    if ((ret = ngs_rack_init(sceNgsVoiceDefGetSimpleVoice(), NGS_PCM_VOICES, 0, 1, &ngs.pcm_mem, &ngs.pcm_rack)) < 0) goto fail;
+    if ((ret = ngs_rack_init(sceNgsVoiceDefGetSimpleVoice(), NGS_PCM_VOICES, 0, FX_COUNT, &ngs.pcm_mem, &ngs.pcm_rack)) < 0) goto fail;
     if ((ret = ngs_voice_pool_init(ngs.pcm, NGS_PCM_VOICES, ngs.pcm_rack, false)) < 0) goto fail;
-    if ((ret = ngs_rack_init(sceNgsVoiceDefGetSimpleAtrac9Voice(), NGS_AT9_VOICES, 0, 1, &ngs.at9_mem, &ngs.at9_rack)) < 0) goto fail;
+    if ((ret = ngs_rack_init(sceNgsVoiceDefGetSimpleAtrac9Voice(), NGS_AT9_VOICES, 0, FX_COUNT, &ngs.at9_mem, &ngs.at9_rack)) < 0) goto fail;
     if ((ret = ngs_voice_pool_init(ngs.at9, NGS_AT9_VOICES, ngs.at9_rack, true)) < 0) goto fail;
 
     if ((ret = sceAudioOutOpenPort(NGS_PORT_TYPE, NGS_GRANULARITY, NGS_SAMPLE_RATE, SCE_AUDIO_OUT_MODE_STEREO)) < 0) goto fail;
@@ -1129,6 +1266,100 @@ static int ngs_init(void){
 
 fail:
     ngs_free_all();
+    return ret;
+}
+
+static void refresh_volumes(void){
+    for (int i = 0; i < NGS_PCM_VOICES; i++) if (ngs.pcm[i].owner) apply_volume(ngs.pcm[i].owner);
+    for (int i = 0; i < NGS_AT9_VOICES; i++) if (ngs.at9[i].owner) apply_volume(ngs.at9[i].owner);
+}
+
+static void fx_output(EffectBus *fx, float volume){
+    SceNgsVolumeMatrix m;
+    memset(&m, 0, sizeof(m));
+    m.matrix[0][0] = m.matrix[1][1] = volume;
+    sceNgsVoicePatchSetVolumesMatrix(fx->patch, &m);
+}
+
+// Creates an effect's bus the first time it's used, because it needs its own memory. Needs NGS_LOCK.
+static int fx_create(int i){
+    EffectBus *fx = &ngs.fx[i];
+    if (fx->created) return 0;
+    if (fx->rack) return (int)0x804A0010; // creating it failed before
+    int ret = ngs_rack_init(i == FX_REVERB ? sceNgsVoiceDefGetReverbBuss() : sceNgsVoiceDefGetDelayBuss(),
+        1, NGS_PCM_VOICES + NGS_AT9_VOICES, 1, &fx->mem, &fx->rack);
+    if (ret < 0) {
+        free(fx->mem);
+        fx->mem = NULL;
+        fx->rack = 0;
+        return ret;
+    }
+    if ((ret = sceNgsRackGetVoiceHandle(fx->rack, 0, &fx->voice)) < 0) return ret;
+    if ((ret = sceNgsVoiceInit(fx->voice, NULL, SCE_NGS_VOICE_INIT_ALL)) < 0) return ret;
+    if ((ret = ngs_connect(fx->voice, 0, ngs.master, &fx->patch)) < 0) return ret;
+    fx_output(fx, 0);
+    for (int k = 0; k < NGS_PCM_VOICES + NGS_AT9_VOICES; k++) {
+        VoiceSlot *v = k < NGS_PCM_VOICES ? &ngs.pcm[k] : &ngs.at9[k - NGS_PCM_VOICES];
+        if ((ret = ngs_connect(v->handle, 1, fx->voice, &v->send[i])) < 0) return ret;
+        SceNgsVolumeMatrix silent;
+        memset(&silent, 0, sizeof(silent));
+        sceNgsVoicePatchSetVolumesMatrix(v->send[i], &silent);
+    }
+    if ((ret = sceNgsVoicePlay(fx->voice)) < 0) return ret;
+    fx->created = true;
+    return 0;
+}
+
+static void fx_disable(int i){
+    EffectBus *fx = &ngs.fx[i];
+    if (!fx->created) return;
+    fx->enabled = false;
+    fx_output(fx, 0);
+    sceNgsVoiceBypassModule(fx->voice, 1, SCE_NGS_MODULE_FLAG_OFF); // the effect is module 1 in both busses
+    refresh_volumes();
+}
+
+// Turns an effect on with new settings: one struct for both sides, or one for each side. Needs NGS_LOCK.
+static int fx_enable(int i, const void *left, const void *right, SceSize size){
+    EffectBus *fx = &ngs.fx[i];
+    ngs_range_msg[0] = '\0';
+    int ret = fx_create(i);
+    if (ret < 0) return ret;
+
+    SceUInt32 block[2 * 36];
+    SceSize total = 0;
+    for (int side = 0; side < (right ? 2 : 1); side++) {
+        SceNgsModuleParamHeader head = { 1, right ? side : -1 };
+        memcpy((char *)block + total, &head, sizeof(head));
+        memcpy((char *)block + total + sizeof(head), side ? right : left, size);
+        total += sizeof(head) + size;
+    }
+    ret = sceNgsVoiceSetParamsBlock(fx->voice, (SceNgsModuleParamHeader *)block, total, NULL);
+    if (ret < 0) {
+        memset(ngs_range_msg, 0, sizeof(ngs_range_msg));
+        sceNgsVoiceGetParamsOutOfRange(fx->voice, 1, ngs_range_msg);
+        ngs_range_msg[sizeof(ngs_range_msg) - 1] = '\0';
+        sceClibPrintf("NGS effect %d rejected its parameters: 0x%08X %s\n", i, ret, ngs_range_msg);
+        if (fx->params_size > 0) sceNgsVoiceSetParamsBlock(fx->voice, (SceNgsModuleParamHeader *)fx->params, fx->params_size, NULL);
+        return ret;
+    }
+    memcpy(fx->params, block, total);
+    fx->params_size = total;
+    sceNgsVoiceBypassModule(fx->voice, 1, SCE_NGS_MODULE_FLAG_ON);
+    fx->enabled = true;
+    fx_output(fx, 1.0f);
+    refresh_volumes();
+    return 0;
+}
+
+// Copies one of NGS's presets into params. Needs NGS_LOCK.
+static int fx_preset(SceNgsModuleID module_id, int preset, void *params, SceSize size){
+    SceUInt32 buf[64];
+    memset(buf, 0, sizeof(buf));
+    SceNgsBufferInfo bi = { buf, sizeof(buf) };
+    ngs_range_msg[0] = '\0';
+    int ret = sceNgsModuleGetPreset(ngs.sys, module_id, preset, &bi);
+    if (ret >= 0) memcpy(params, buf, size);
     return ret;
 }
 
@@ -1258,6 +1489,7 @@ static int start_playback(Audio *aud){
     sceNgsVoiceBypassModule(v->handle, SCE_NGS_SIMPLE_VOICE_EQ, 0);
     sceNgsVoiceBypassModule(v->handle, SCE_NGS_SIMPLE_VOICE_PAUSER, 0);
     sceNgsVoiceBypassModule(v->handle, SCE_NGS_SIMPLE_VOICE_SEND_1_FILTER, 0);
+    sceNgsVoiceBypassModule(v->handle, SCE_NGS_SIMPLE_VOICE_SEND_2_FILTER, 0);
     apply_eq(aud);
     apply_filter(aud);
     set_pause_fade(aud, PAUSE_FADE, PAUSE_FADE);
@@ -1289,6 +1521,7 @@ static int audio_load(lua_State *L) {
     Audio *aud = (Audio *)lua_newuserdata(L, sizeof(Audio));
     memset(aud, 0, sizeof(Audio));
     aud->vol_l = aud->vol_r = 100;
+    for (int i = 0; i < FX_COUNT; i++) aud->send[i] = 100;
     aud->speed = 1.0f;
     aud->fade_level = 1.0f;
     aud->pause_level = 1.0f;
@@ -1593,8 +1826,7 @@ static int audio_volume(lua_State *L){
         ngs.global_r = CLAMP(r, 0, 100);
         if (ngs.ready) {
             NGS_LOCK();
-            for (int i = 0; i < NGS_PCM_VOICES; i++) if (ngs.pcm[i].owner) apply_volume(ngs.pcm[i].owner);
-            for (int i = 0; i < NGS_AT9_VOICES; i++) if (ngs.at9[i].owner) apply_volume(ngs.at9[i].owner);
+            refresh_volumes();
             NGS_UNLOCK();
         }
         return 0;
@@ -1721,6 +1953,173 @@ static int audio_speed(lua_State *L){
     }
     if (ngs.ready) NGS_UNLOCK();
     if (ret < 0) return luaL_error(L, "Failed to set the speed: %s (0x%08X)", ngs_strerror(ret), ret);
+    return 0;
+}
+
+// snd:reverb(amount), snd:delay(amount): how much of a sound goes to the effect
+static int audio_send(lua_State *L, int fx){
+    Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
+    if (lua_isnoneornil(L, 2)) {
+        lua_pushinteger(L, aud->send[fx]);
+        return 1;
+    }
+    int amount = lua_isboolean(L, 2) ? (lua_toboolean(L, 2) ? 100 : 0) : luaL_checkint(L, 2);
+    aud->send[fx] = CLAMP(amount, 0, 100);
+    if (ngs.ready) {
+        NGS_LOCK();
+        apply_volume(aud);
+        NGS_UNLOCK();
+    }
+    return 0;
+}
+
+// Reads a number from the table at index t, multiplied by scale. Leaves *out alone if it isn't there.
+static void table_number(lua_State *L, int t, const char *key, float scale, SceFloat32 *out){
+    lua_getfield(L, t, key);
+    if (!lua_isnil(L, -1)) {
+        if (!lua_isnumber(L, -1)) luaL_error(L, "'%s' must be a number", key);
+        *out = (SceFloat32)(lua_tonumber(L, -1) * scale);
+    }
+    lua_pop(L, 1);
+}
+
+static int table_preset(lua_State *L, int t, int def){
+    lua_getfield(L, t, "preset");
+    if (!lua_isnil(L, -1)) {
+        if (!lua_isnumber(L, -1)) luaL_error(L, "'preset' must be one of the preset constants");
+        def = lua_tointeger(L, -1);
+    }
+    lua_pop(L, 1);
+    return def;
+}
+
+// The start of audio.reverb() and audio.delay(). Returns true if the call is already done.
+static bool fx_common(lua_State *L, int fx, const char *what, int *results){
+    if (lua_isuserdata(L, 1)) { *results = audio_send(L, fx); return true; }
+    *results = 0;
+    if (lua_isnoneornil(L, 1)) { // audio.reverb() tells if it's on
+        lua_pushboolean(L, ngs.ready && ngs.fx[fx].enabled);
+        *results = 1;
+        return true;
+    }
+    if (lua_isboolean(L, 1) && !lua_toboolean(L, 1)) {
+        if (ngs.ready) {
+            NGS_LOCK();
+            fx_disable(fx);
+            NGS_UNLOCK();
+        }
+        return true;
+    }
+    if (!lua_istable(L, 1)) luaL_checkint(L, 1);
+    int ret = ngs_init();
+    if (ret < 0) luaL_error(L, "Failed to start audio for the %s: %s (0x%08X)", what, ngs_strerror(ret), ret);
+    return false;
+}
+
+// audio.reverb(preset), audio.reverb(table), audio.reverb(false), snd:reverb(amount)
+static int audio_reverb(lua_State *L){
+    int results;
+    if (fx_common(L, FX_REVERB, "reverb", &results)) return results;
+    bool table = lua_istable(L, 1);
+    int preset = table ? table_preset(L, 1, SCE_NGS_REVERB_PRESET_GENERIC) : lua_tointeger(L, 1);
+    luaL_argcheck(L, preset >= 0 && preset <= SCE_NGS_REVERB_PRESET_PLATE, 1, "invalid reverb preset");
+
+    SceNgsReverbParams p;
+    NGS_LOCK();
+    int ret = fx_preset(SCE_NGS_REVERB_ID, preset, &p, sizeof(p));
+    NGS_UNLOCK();
+    if (ret < 0) return luaL_error(L, "Failed to get the reverb preset: %s (0x%08X)", ngs_strerror(ret), ret);
+    p.desc.id = SCE_NGS_REVERB_PARAMS_STRUCT_ID_V2; // same struct, with Sony's fixes
+    p.desc.size = sizeof(p);
+    if (table) { // dB are given to NGS in mB
+        table_number(L, 1, "room", 100, &p.fRoom);
+        table_number(L, 1, "roomhf", 100, &p.fRoomHF);
+        table_number(L, 1, "roomlf", 100, &p.fRoomLF);
+        table_number(L, 1, "decay", 1, &p.fDecayTime);
+        table_number(L, 1, "decayhf", 1, &p.fDecayHFRatio);
+        table_number(L, 1, "reflections", 100, &p.fReflections);
+        table_number(L, 1, "reflectionsdelay", 1, &p.fReflectionsDelay);
+        table_number(L, 1, "reflectionsspread", 1, &p.fEarlyReflectionScalar);
+        table_number(L, 1, "reverb", 100, &p.fReverb);
+        table_number(L, 1, "reverbdelay", 1, &p.fReverbDelay);
+        table_number(L, 1, "diffusion", 1, &p.fDiffusion);
+        table_number(L, 1, "density", 1, &p.fDensity);
+        table_number(L, 1, "hfreference", 1, &p.fHFReference);
+        table_number(L, 1, "lfreference", 1, &p.fLFReference);
+    }
+    p.fDryMB = -10000.0f; // the normal sound doesn't go through here
+
+    NGS_LOCK();
+    ret = fx_enable(FX_REVERB, &p, NULL, sizeof(p));
+    NGS_UNLOCK();
+    if (ret < 0) return luaL_error(L, "Failed to set the reverb: %s (0x%08X)\n%s", ngs_strerror(ret), ret, ngs_range_msg);
+    return 0;
+}
+
+static void check_tap(lua_State *L, int t, SceNgsDelayTap *tap){
+    table_number(L, t, "time", 1000, &tap->fDelayMillisecs);
+    tap->fVolume = 0.5f;
+    table_number(L, t, "volume", 0.01f, &tap->fVolume);
+    table_number(L, t, "feedback", 0.01f, &tap->fFeedback);
+    if (tap->fFeedback >= 1.0f) luaL_error(L, "'feedback' must be less than 100, or the echo would never stop");
+    SceFloat32 mode = tap->eFilterMode;
+    table_number(L, t, "filter", 1, &mode);
+    if (mode < SCE_NGS_DELAY_FILTER_MODE_OFF || mode > SCE_NGS_DELAY_FILTER_MODE_ALLPASS) luaL_error(L, "invalid delay filter mode");
+    tap->eFilterMode = (SceUInt32)mode;
+    table_number(L, t, "frequency", 1, &tap->fCutoff);
+    table_number(L, t, "phase", 1, &tap->fPhaseOffsetDeg);
+    table_number(L, t, "width", 1000, &tap->fModWidthMillisecs);
+}
+
+// audio.delay(preset), audio.delay(table), audio.delay(false), snd:delay(amount)
+static int audio_delay(lua_State *L){
+    int results;
+    if (fx_common(L, FX_DELAY, "delay", &results)) return results;
+    bool table = lua_istable(L, 1);
+    int preset = table ? SCE_NGS_DELAY_PRESET_DEFAULT : lua_tointeger(L, 1);
+    int right_preset = -1;
+    if (preset == SCE_NGS_DELAY_PRESET_STEREO_CHORUS) {
+        preset = SCE_NGS_DELAY_PRESET_STEREO_CHORUS_LEFT;
+        right_preset = SCE_NGS_DELAY_PRESET_STEREO_CHORUS_RIGHT;
+    } else if (preset == SCE_NGS_DELAY_PRESET_STEREO_FLANGER) {
+        preset = SCE_NGS_DELAY_PRESET_STEREO_FLANGER_LEFT;
+        right_preset = SCE_NGS_DELAY_PRESET_STEREO_FLANGER_RIGHT;
+    }
+    luaL_argcheck(L, preset >= 0 && preset <= SCE_NGS_DELAY_PRESET_STEREO_FLANGER_RIGHT, 1, "invalid delay preset");
+
+    SceNgsDelayParams p, r;
+    NGS_LOCK();
+    int ret = fx_preset(SCE_NGS_DELAY_ID, preset, &p, sizeof(p));
+    if (ret >= 0 && right_preset >= 0) ret = fx_preset(SCE_NGS_DELAY_ID, right_preset, &r, sizeof(r));
+    NGS_UNLOCK();
+    if (ret < 0) return luaL_error(L, "Failed to get the delay preset: %s (0x%08X)", ngs_strerror(ret), ret);
+    if (right_preset < 0) r = p;
+    p.desc.id = r.desc.id = SCE_NGS_DELAY_PARAMS_STRUCT_ID;
+    p.desc.size = r.desc.size = sizeof(p);
+    if (table) {
+        for (int i = 0; i < SCE_NGS_DELAY_MAX_TAPS; i++) { // start with four silent echoes
+            p.taps[i].fVolume = p.taps[i].fFeedback = p.taps[i].fModWidthMillisecs = p.taps[i].fPhaseOffsetDeg = 0;
+            p.taps[i].eFilterMode = SCE_NGS_DELAY_FILTER_MODE_OFF;
+        }
+        table_number(L, 1, "rate", 1, &p.fModRate);
+        int count = lua_rawlen(L, 1);
+        if (count == 0) check_tap(L, 1, &p.taps[0]); // {time = 0.3, volume = 50}
+        else { // {{time = 0.3, volume = 50}, {time = 0.6, volume = 25}}
+            luaL_argcheck(L, count <= SCE_NGS_DELAY_MAX_TAPS, 1, "there can be at most 4 echoes");
+            for (int i = 0; i < count; i++) {
+                lua_rawgeti(L, 1, i + 1);
+                if (!lua_istable(L, -1)) return luaL_error(L, "every echo must be a table");
+                check_tap(L, lua_gettop(L), &p.taps[i]);
+                lua_pop(L, 1);
+            }
+        }
+    }
+    p.fDryVol = r.fDryVol = 0; // the normal sound doesn't go through here
+
+    NGS_LOCK();
+    ret = fx_enable(FX_DELAY, &p, right_preset >= 0 ? &r : NULL, sizeof(p));
+    NGS_UNLOCK();
+    if (ret < 0) return luaL_error(L, "Failed to set the delay: %s (0x%08X)\n%s", ngs_strerror(ret), ret, ngs_range_msg);
     return 0;
 }
 
@@ -1882,6 +2281,8 @@ static const luaL_Reg audio_lib[] = {
     {"filter", audio_filter},
     {"fade", audio_fade},
     {"speed", audio_speed},
+    {"reverb", audio_reverb},
+    {"delay", audio_delay},
     {"stop", audio_stop},
     {NULL, NULL}
 };
@@ -1904,6 +2305,8 @@ static const luaL_Reg audio_methods[] = {
     {"filter", audio_filter},
     {"fade", audio_fade},
     {"speed", audio_speed},
+    {"reverb", audio_reverb},
+    {"delay", audio_delay},
     {"stop", audio_stop},
     {"__gc", audio_gc},
     {NULL, NULL}
@@ -1931,5 +2334,44 @@ LUALIB_API int luaL_openaudio(lua_State *L) {
     luaL_pushglobalint(L, SCE_NGS_FILTER_HIGHPASS_ONEPOLE);
     luaL_pushglobalint(L, SCE_NGS_FILTER_ALLPASS);
     luaL_pushglobalint(L, SCE_NGS_FILTER_LOWPASS_RESONANT_NORMALIZED);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_DEFAULT);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_GENERIC);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_PADDED_CELL);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_ROOM);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_BATHROOM);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_LIVING_ROOM);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_STONE_ROOM);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_AUDITORIUM);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_CONCERT_HALL);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_CAVE);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_ARENA);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_HANGAR);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_CARPETED_HALLWAY);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_HALLWAY);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_STONE_CORRIDOR);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_ALLEY);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_FOREST);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_CITY);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_MOUNTAINS);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_QUARRY);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_PLAIN);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_PARKING_LOT);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_SEWER_PIPE);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_UNDERWATER);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_SMALL_ROOM);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_MEDIUM_ROOM);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_LARGE_ROOM);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_MEDIUM_HALL);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_LARGE_HALL);
+    luaL_pushglobalint(L, SCE_NGS_REVERB_PRESET_PLATE);
+    luaL_pushglobalint(L, SCE_NGS_DELAY_PRESET_DEFAULT);
+    luaL_pushglobalint(L, SCE_NGS_DELAY_PRESET_MONO_CHORUS);
+    luaL_pushglobalint(L, SCE_NGS_DELAY_PRESET_STEREO_CHORUS);
+    luaL_pushglobalint(L, SCE_NGS_DELAY_PRESET_MONO_FLANGER);
+    luaL_pushglobalint(L, SCE_NGS_DELAY_PRESET_STEREO_FLANGER);
+    luaL_pushglobalint(L, SCE_NGS_DELAY_FILTER_MODE_OFF);
+    luaL_pushglobalint(L, SCE_NGS_DELAY_FILTER_MODE_LOWPASS_ONEPOLE);
+    luaL_pushglobalint(L, SCE_NGS_DELAY_FILTER_MODE_HIGHPASS_ONEPOLE);
+    luaL_pushglobalint(L, SCE_NGS_DELAY_FILTER_MODE_ALLPASS);
     return 1;
 }
