@@ -35,11 +35,13 @@
  * @ref io "io", @ref os "os", @ref network "network", @ref socket "socket", @ref json "json", @ref toml "toml",
  * @ref msgpack "msgpack", @ref utf8 "utf8",
  * @ref sqlite3 "sqlite3", @ref timer "timer", @ref color "color", @ref font "font", @ref controls "controls",
- * @ref clipboard "clipboard" and @ref atomic "atomic", plus LifeLua's @ref string "string", @ref table "table"
- * and @ref math "math" extras.
+ * @ref clipboard "clipboard", @ref image "image" and @ref atomic "atomic", plus LifeLua's @ref string "string",
+ * @ref table "table" and @ref math "math" extras.
  *
- * Drawing (@ref draw "draw", @ref image "image", @ref imgui "imgui"), @ref audio "audio", @ref video "video"
+ * Drawing (@ref draw "draw", @ref imgui "imgui"), @ref audio "audio", @ref video "video"
  * and @ref camera "camera" are **not** available in threads: do those in your main code.
+ * The same goes for drawing images: in a thread, only use the @ref image "image" functions that don't draw,
+ * like imageꓸpixel(), imageꓸresize(), imageꓸinvert() and imageꓸsave().
  * @{
 */
 /**
@@ -58,12 +60,25 @@ thread threadꓸnew(string code, boolean is_file, string name) {}
 /**
  * Starts running a thread. Any values after the thread are passed to it; the thread gets them with threadꓸgetargs().
  *
- * Only numbers, strings, booleans and light userdata can be passed. Other values (tables, functions, images, ...)
- * are skipped, because the thread has its own Lua state and can't use them.
+ * Numbers, strings, booleans, images and light userdata can be passed. Tables, functions and `nil` are skipped,
+ * and other LifeLua objects (like an audio or a color) raise an error.
  *
  * Method form: `t:start(...)`
  * @param thread The thread
  * @param ... Values to pass to the thread *(optional)*
+ * @par Example:
+ * @code
+ * local shot = image.screen()
+ * local t = thread.new([[
+ *     local args = thread.getargs()
+ *     args[1]:save(args[2]) -- saving takes a while, so do it in a thread
+ * ]])
+ * t:start(shot, "ux0:data/screenshot.png")
+ * shot = nil -- it belongs to the thread now
+ * @endcode
+ * @warning An image is **moved** to the thread, not copied. Don't use it in your main code afterwards, or the app
+ * can crash. It's freed when the thread ends. If you still need it, pass a copy made with imageꓸcopy().
+ * Never pass the image from videoꓸoutput() or cameraꓸoutput().
 */
 nil threadꓸstart(thread thread, any ...) {}
 /**

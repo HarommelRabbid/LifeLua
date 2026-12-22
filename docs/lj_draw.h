@@ -243,6 +243,22 @@ nil drawꓸcliprect(number x1, number y1, number x2, number y2) {}
  * @param radius Radius of the circle
 */
 nil drawꓸclipcircle(number x, number y, number radius) {}
+/**
+ * Turns additive blending on or off. While it's on, the colors of shapes and images are added to what's already drawn,
+ * instead of covering it. This makes them look like light, which is useful for glows, fire, lasers and particles.
+ *
+ * It stays on until you turn it off, also in the next frames.
+ * @param enable `true` for additive blending, `false` for normal drawing
+ * @par Example:
+ * @code
+ * draw.blendadd(true)
+ * glow:display(100, 100) -- an image of a light on a black background
+ * draw.blendadd(false)   -- back to normal
+ * @endcode
+ * @note Transparency is ignored while it's on: black adds nothing, and brighter colors add more light.
+ * Use images with a black background, and turn it off before drawing text.
+*/
+nil drawꓸblendadd(boolean enable) {}
 /** @} */
 
 /**

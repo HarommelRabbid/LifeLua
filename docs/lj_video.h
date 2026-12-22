@@ -20,16 +20,27 @@
  * video.close()
  * @endcode
  *
- * @note Loading a video stops any audio playing with the @ref audio "audio" library.
+ * @note Videos have their own sound output, so sounds from the @ref audio "audio" library can play at the same time.
  * @{
 */
 /**
  * Loads a video. Does nothing if a video is already loaded (close it first with videoꓸclose()).
+ * Raises an error if the file can't be opened.
  * @param path Path to the video file
- * @param autostart `true` to start playing right away *(optional, default: false)*
+ * @param autostart `true` to start playing right away. Otherwise, start it with videoꓸstart(). *(optional, default: false)*
  * @param loop `true` to start over every time it ends *(optional, default: false)*
 */
 nil videoꓸload(string path, boolean autostart, boolean loop) {}
+/**
+ * Starts playing a video that was loaded without `autostart`. Does nothing if the video is already playing.
+ * @par Example:
+ * @code
+ * video.load("ux0:data/myapp/intro.mp4")
+ * -- do something else...
+ * video.start()
+ * @endcode
+*/
+nil videoꓸstart() {}
 /**
  * Gets the current video frame as an image, which you draw yourself with the image functions
  * (imageꓸdisplay(), imageꓸscaledisplay(), imageꓸrotatedisplay(), ...), like the camera's image.
@@ -67,6 +78,16 @@ number videoꓸelapsed() {}
 */
 nil videoꓸseek(number seconds) {}
 /**
+ * Sets the playback speed, for fast forwarding and rewinding
+ * @param speed One of the playback speed constants
+ * @par Example:
+ * @code
+ * if controls.pressed(SCE_CTRL_RTRIGGER) then video.speed(SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_2X) end
+ * if controls.released(SCE_CTRL_RTRIGGER) then video.speed(SCE_AVPLAYER_TRICK_SPEED_NORMAL) end
+ * @endcode
+*/
+nil videoꓸspeed(SceAvPlayerTrickSpeeds speed) {}
+/**
  * Stops the video. Call videoꓸclose() afterwards to free it.
 */
 nil videoꓸstop() {}
@@ -74,4 +95,18 @@ nil videoꓸstop() {}
  * Closes the video and frees its memory, so another one can be loaded
 */
 nil videoꓸclose() {}
+
+/** @name Playback speeds
+ * For videoꓸspeed()
+ * @{ */
+SceAvPlayerTrickSpeeds SCE_AVPLAYER_TRICK_SPEED_REWIND_32X; ///< Rewind at 32x speed
+SceAvPlayerTrickSpeeds SCE_AVPLAYER_TRICK_SPEED_REWIND_16X; ///< Rewind at 16x speed
+SceAvPlayerTrickSpeeds SCE_AVPLAYER_TRICK_SPEED_REWIND_8X; ///< Rewind at 8x speed
+SceAvPlayerTrickSpeeds SCE_AVPLAYER_TRICK_SPEED_NORMAL; ///< Normal speed
+SceAvPlayerTrickSpeeds SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_2X; ///< Fast forward at 2x speed
+SceAvPlayerTrickSpeeds SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_4X; ///< Fast forward at 4x speed
+SceAvPlayerTrickSpeeds SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_8X; ///< Fast forward at 8x speed
+SceAvPlayerTrickSpeeds SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_16X; ///< Fast forward at 16x speed
+SceAvPlayerTrickSpeeds SCE_AVPLAYER_TRICK_SPEED_FAST_FORWARD_32X; ///< Fast forward at 32x speed
+/** @} */
 /** @} */

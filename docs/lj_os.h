@@ -455,6 +455,7 @@ nil osꓸmute() {}
 /**
  * Takes or gives back the background music audio port
  * @param acquire `true` to take it, `false` to give it back
+ * @note Only the sound of a @ref video "video" uses this port. The @ref audio "audio" library uses a different one.
 */
 nil osꓸacquirebgm(boolean acquire) {}
 /**
@@ -689,6 +690,39 @@ any osꓸgetregkey(string category, string name) {}
  * @param size Size of a string/binary value in bytes *(optional, default: the length of `value`)*
 */
 nil osꓸsetregkey(string category, string name, any value, number size) {}
+/**
+ * Gets how much memory is free
+ * @return `nil` if it couldn't be read, otherwise a table with these fields, all in bytes:
+ * * **number** `user`: Main memory
+ * * **number** `cdram`: Video memory (CDRAM)
+ * * **number** `phycont`: Physically contiguous memory
+ * @par Example:
+ * @code
+ * local free = os.freememory()
+ * draw.text(10, 10, string.format("Free: %.1f MB", free.user / 1024 / 1024), color.new(255, 255, 255))
+ * @endcode
+*/
+table osꓸfreememory() {}
+/** @} */
+
+/** @name Saved data
+ * @{ */
+/**
+ * Saves or loads a short text in your app's safe memory: a small storage area of the system that doesn't need a file.
+ * It's meant for things like the last level played or an autosave position.
+ *
+ * Without a parameter, it loads the saved text. With one, it saves it, replacing the previous one.
+ * @param data The text to save, up to 2047 bytes (longer texts raise an error) *(optional)*
+ * @return If `data` is omitted, the saved text, or `nil` if it couldn't be loaded
+ * @par Example:
+ * @code
+ * os.safememory(json.encode({level = 3, x = 120})) -- save
+ * local text = os.safememory()                     -- load
+ * if text and text ~= "" then save = json.decode(text) end -- it's empty if nothing was saved yet
+ * @endcode
+ * @warning Only for text: data with zero bytes in it (like @ref msgpack "msgpack") is cut off at the first one.
+*/
+string osꓸsafememory(string data) {}
 /** @} */
 
 /** @name Shutter sound types

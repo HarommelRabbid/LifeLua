@@ -2,8 +2,9 @@
  * @defgroup audio audio
  * @brief Playing music and sounds
  *
- * Supported formats: .MP3, .WAV, .OGG, .FLAC, .OPUS and tracker modules (.MOD, .XM, .IT, .S3M, ...).
+ * Supported formats: .MP3, .WAV, .OGG, .FLAC, .OPUS, .AT9 (ATRAC9) and tracker modules (.MOD, .XM, .IT, .S3M, ...).
  * The format is picked from the file extension. Any other file is played as raw 16-bit stereo PCM at 48000 Hz.
+ * Files can be mono or stereo, at any sample rate.
  *
  * Every function that takes an `audio` as its first parameter can also be called as a method:
  * @code
@@ -15,17 +16,25 @@
  * end
  * @endcode
  *
- * @note Only one audio can play at a time: playing another one replaces the current one.
+ * ## Playing several sounds at once
+ * Up to 16 sounds can play at the same time, plus 8 more .AT9 sounds. If you play another one when they're all in use,
+ * the sound that started first is stopped. A single audio can't overlap itself: playing it again restarts it.
+ *
+ * .AT9 files are decoded by the hardware and loaded into memory completely, which makes them a good choice for
+ * sound effects. All the other formats are read from the file while they play.
+ *
+ * @note Keep the audio in a variable for as long as it should play. An audio that isn't used anywhere anymore
+ * is freed by Lua, which also stops it.
  * @{
 */
 /**
  * Loads an audio file
  * @param path Path to the file (e.g. `"app0:music.mp3"`)
- * @return The loaded audio. Raises an error if the file can't be opened.
+ * @return The loaded audio. Raises an error if the file can't be opened or has more than 2 channels.
 */
 audio audioꓸload(string path) {}
 /**
- * Starts playing an audio, from the beginning if it wasn't already playing
+ * Starts playing an audio from the beginning. If it's already playing, it starts over.
  *
  * Method form: `snd:play(loop)`
  * @param audio The audio
@@ -33,10 +42,15 @@ audio audioꓸload(string path) {}
 */
 nil audioꓸplay(audio audio, boolean loop) {}
 /**
- * Stops the audio output completely. Use audioꓸpause() if you want to continue later.
+ * Stops an audio, or every audio if you don't give one. Use audioꓸpause() if you want to continue later.
  *
  * Method form: `snd:stop()`
- * @param audio The audio
+ * @param audio The audio to stop *(optional, default: stops everything)*
+ * @par Example:
+ * @code
+ * music:stop()  -- stops only the music
+ * audio.stop()  -- stops everything
+ * @endcode
 */
 nil audioꓸstop(audio audio) {}
 /**
@@ -70,27 +84,36 @@ boolean audioꓸplaying(audio audio) {}
 */
 boolean audioꓸpaused(audio audio) {}
 /**
- * Jumps to a position in the audio
+ * Jumps to a position in an audio that is playing or paused (audioꓸplay() always starts from the beginning)
  *
  * Method form: `snd:seek(seconds)`
  * @param audio The audio
  * @param seconds Position to jump to, in seconds from the start
+ * @note In tracker modules it jumps to the closest row, so it can be off by a fraction of a second.
+ * Notes that started before that position stay silent until the next note.
 */
 nil audioꓸseek(audio audio, number seconds) {}
 /**
- * Sets the volume of the audio
+ * Gets or sets the volume of one audio, or of all of them
+ *
+ * The global volume and the audio's own volume are combined: with both at 50, the audio plays at 25% volume.
+ * An audio keeps its volume when it's stopped and played again, and you can set it before playing.
  *
  * Method form: `snd:volume(left, right)`
- * @param audio The audio
- * @param left Volume from 0 to 100 *(optional, default: 100)*
+ * @param audio The audio. Leave it out to use the global volume instead: `audio.volume(left, right)`.
+ * @param left Volume from 0 to 100 *(optional)*
  * @param right Volume of the right speaker from 0 to 100 *(optional, default: same as left)*
+ * @return If no volume is given, the current left and right volumes (two numbers)
  * @par Example:
  * @code
- * music:volume(50)      -- half volume
- * music:volume(100, 0)  -- left speaker only
+ * music:volume(50)          -- half volume, only for the music
+ * music:volume(100, 0)      -- left speaker only
+ * audio.volume(80)          -- global volume, for every audio
+ * local l, r = music:volume() -- the music's current volume
  * @endcode
+ * @note This doesn't change the volume of a @ref video "video".
 */
-nil audioꓸvolume(audio audio, number left, number right) {}
+any audioꓸvolume(audio audio, number left, number right) {}
 /**
  * Gets the total length of an audio
  *
@@ -104,7 +127,7 @@ number audioꓸduration(audio audio) {}
  *
  * Method form: `snd:elapsed()`
  * @param audio The audio
- * @return The current position in seconds, or `nil` if it's unknown
+ * @return The current position in seconds. After the audio has stopped, this is the position where it stopped.
 */
 number audioꓸelapsed(audio audio) {}
 /**
