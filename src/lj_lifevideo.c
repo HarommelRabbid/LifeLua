@@ -187,6 +187,18 @@ static int video_speed(lua_State *L){
 	return 0;
 }
 
+void video_shutdown(lua_State *L){
+	if(!video_ready) return;
+	video_ready = false;
+	sceKernelWaitThreadEnd(audio_thread, NULL, NULL);
+	sceKernelDeleteThread(audio_thread);
+	vita2d_wait_rendering_done();
+	sceAvPlayerClose(avplayer);
+	luaL_unref(L, LUA_REGISTRYINDEX, videobuf_ref);
+	videobuf_ref = LUA_NOREF;
+	have_frame = false;
+}
+
 static int lua_videoclose(lua_State *L){
 	if(!video_ready) return luaL_error(L, "Video isn't initialized");
 	video_ready = false;

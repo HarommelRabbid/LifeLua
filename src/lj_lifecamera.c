@@ -125,7 +125,17 @@ static int lua_stop(lua_State *L){
 	sceCameraStop(cam_type);
 	sceCameraClose(cam_type);
 	luaL_unref(L, LUA_REGISTRYINDEX, camerabuf_ref);
+	camerabuf_ref = LUA_NOREF;
 	return 0;
+}
+
+void camera_shutdown(lua_State *L){
+	if (!camera) return;
+	camera = false;
+	sceCameraStop(cam_type);
+	sceCameraClose(cam_type);
+	luaL_unref(L, LUA_REGISTRYINDEX, camerabuf_ref);
+	camerabuf_ref = LUA_NOREF;
 }
 
 static int lua_reverse(lua_State *L){

@@ -41,8 +41,12 @@ void luaL_lifelua_dofile(lua_State *L){
 		vita2d_swap_buffers();
 		sceAppMgrSetInfobarState(SCE_APPMGR_INFOBAR_VISIBILITY_INVISIBLE, SCE_APPMGR_INFOBAR_COLOR_BLACK, SCE_APPMGR_INFOBAR_TRANSPARENCY_OPAQUE);
 		audio_stopall();
+		video_shutdown(L);
+		camera_shutdown(L);
 		sceImeClose();
 		lua_gc(L, LUA_GCCOLLECT, 0);
+		if(!psexchar)
+			psexchar = vita2d_load_custom_pvf("sa0:data/font/pvf/psexchar.pvf");
 		error = true;
 		const char *error_str = lua_tostring(L, -1) != NULL ? lua_tostring(L, -1) : "Unknown error";
 		if (vita_port != 0) {
@@ -190,7 +194,6 @@ int main(){
 	vita2d_set_clear_color(RGBA8(0, 0, 0, 255));
 	pgf = vita2d_load_default_pgf();
 	pvf = vita2d_load_default_pvf();
-	psexchar = vita2d_load_custom_pvf("sa0:data/font/pvf/psexchar.pvf");
 
 	lua_State *L = luaL_newstate();
 	lua_pushstring(L, LL_VERSION); lua_setglobal(L, "LL_VERSION"); 

@@ -72,8 +72,11 @@ typedef struct {
 } Image;
 
 void audio_stopall(void);
-
 void audio_shutdown(void);
+
+void video_shutdown(lua_State *L);
+
+void camera_shutdown(lua_State *L);
 
 int string_ends_with(const char * str, const char * suffix);
 
