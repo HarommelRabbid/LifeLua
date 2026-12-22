@@ -31,6 +31,9 @@
  * audioꓸreverb() and audioꓸdelay() are shared by all audios: there's one reverb and one delay, and you choose
  * how much of each audio goes through them.
  *
+ * audioꓸdistortion() and audioꓸcompressor() change everything you hear at once. audioꓸpitch() and audioꓸeq() can do
+ * that too, or change only one audio.
+ *
  * @note Keep the audio in a variable for as long as it should play. An audio that isn't used anywhere anymore
  * is freed by Lua, which also stops it.
  * @{
@@ -183,7 +186,9 @@ nil audioꓸfilter(audio audio, SceUInt32 mode, number frequency, number q, numb
  * Sets one of the 4 bands of an audio's equalizer. Each band is a filter like audioꓸfilter(), and they all work together.
  *
  * Method form: `snd:eq(band, mode, frequency, q, gain)`
- * @param audio The audio
+ *
+ * Without an audio, like `audio.eq(band, mode, frequency, q, gain)`, it sets a separate equalizer for everything you hear.
+ * @param audio The audio *(optional)*
  * @param band The band to set, from 1 to 4, or `false` to turn all of them off
  * @param mode One of the filter mode constants, or `false` to turn this band off
  * @param frequency The band's frequency, from 20 to 20000 Hz
@@ -195,6 +200,9 @@ nil audioꓸfilter(audio audio, SceUInt32 mode, number frequency, number q, numb
  * music:eq(2, SCE_NGS_FILTER_HIGHSHELF, 5000, 0.707, -6) -- less treble
  * music:eq(2, false)                                     -- turns band 2 off
  * music:eq(false)                                        -- turns the whole equalizer off
+ *
+ * audio.eq(1, SCE_NGS_FILTER_LOWSHELF, 150, 0.707, 6)    -- more bass for everything
+ * audio.eq(false)                                        -- off
  * @endcode
 */
 nil audioꓸeq(audio audio, number band, SceUInt32 mode, number frequency, number q, number gain) {}
@@ -264,6 +272,69 @@ any audioꓸreverb(any settings) {}
  * @endcode
 */
 any audioꓸdelay(any settings) {}
+/**
+ * Gets or sets the pitch without changing the speed, for everything or for one audio
+ *
+ * There are two ways to use it:
+ * - `audio.pitch(semitones)` changes the pitch of everything you hear.
+ * - `audio.pitch(audio, semitones)` or `snd:pitch(semitones)` changes the pitch of one audio. Only 2 audios can have their
+ *   own pitch at once. An audio counts until you call `snd:pitch(false)` or it's freed, even while it's stopped.
+ *
+ * @param semitones From -12 (one octave lower) to 12 (one octave higher). Values in between like 3.5 work too.
+ * 0 or `false` turns it off. *(optional)*
+ * @return The current pitch if `semitones` is omitted. When setting the pitch of one audio, `true`, or `false` if 2 other
+ * audios already have their own pitch.
+ * @par Example:
+ * @code
+ * voice:pitch(-5)    -- a deeper voice
+ * voice:pitch(false) -- back to normal
+ * audio.pitch(3)     -- everything is higher
+ * @endcode
+ * @note The pitch isn't exact: notes can come out up to a few semitones wrong, and the sound wobbles a bit. This is how the
+ * Vita's own pitch effect works. It's good for voices and sound effects, but music can sound out of tune.
+ * @note If the length of the sound may change too, use audioꓸspeed(), which is exact: `snd:speed(2 ^ (semitones / 12))`.
+*/
+any audioꓸpitch(number semitones) {}
+/**
+ * Turns the distortion on or off, for everything you hear. It makes sounds rough, like an electric guitar or a broken radio.
+ * @param settings `false` to turn the distortion off, or a table. All the fields are optional:
+ * * **number** `drive`: How much louder the sound gets before it's cut off, from 0 to 10. More is rougher. *(default: 10)*
+ * * **number** `clip`: The level where the sound is cut off, from 0 to 100. Lower is rougher, but also quieter. *(default: 50)*
+ * * **number** `gate`: Everything quieter than this level becomes silent, from 0 to 100 *(default: 0)*
+ * * **number** `wet`: Volume of the distorted sound, from 0 to 100 *(default: 100)*
+ * * **number** `dry`: Volume of the normal sound, from 0 to 100 *(default: 0)*
+ * @return Without any parameters, `true` if the distortion is on
+ * @par Example:
+ * @code
+ * audio.distortion({drive = 3})           -- a bit rough
+ * audio.distortion({wet = 40, dry = 60})  -- mixed with the normal sound
+ * audio.distortion(false)                 -- off
+ * @endcode
+*/
+any audioꓸdistortion(table settings) {}
+/**
+ * Turns the compressor on or off, for everything you hear. It makes loud sounds quieter, so that loud and quiet sounds are
+ * closer together. With `gain`, you can then make everything louder again.
+ * @param settings `false` to turn the compressor off, or a table. All the fields are optional:
+ * * **number** `threshold`: Only sounds louder than this are made quieter, in dB. 0 is the loudest possible sound.
+ *   *(default: -20)*
+ * * **number** `ratio`: How much quieter they get, at least 1. With 4, a sound that's 4 dB above the threshold ends up 1 dB
+ *   above it. *(default: 4)*
+ * * **number** `attack`: How fast it reacts when it gets loud, in seconds *(default: 0.01)*
+ * * **number** `release`: How fast it stops when it gets quiet again, in seconds *(default: 0.2)*
+ * * **number** `gain`: Makes everything louder afterwards, in dB *(default: 0)*
+ * * **number** `knee`: How gradually it starts around the threshold, in dB. 0 is sudden. *(default: 6)*
+ * * **boolean** `link`: Treats the left and right side the same way, so the sound doesn't move to one side *(default: true)*
+ * * **boolean** `peak`: Reacts to short peaks instead of the average level *(default: false)*
+ * @return Without any parameters, `true` if the compressor is on
+ * @par Example:
+ * @code
+ * audio.compressor({threshold = -30, ratio = 4, gain = 10}) -- quiet sounds are easier to hear
+ * audio.compressor(false)                                   -- off
+ * @endcode
+ * @note If a value isn't allowed, the error message tells you the range.
+*/
+any audioꓸcompressor(table settings) {}
 /**
  * Gets the total length of an audio
  *
