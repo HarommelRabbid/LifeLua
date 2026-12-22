@@ -23,6 +23,11 @@
  * .AT9 files are decoded by the hardware and loaded into memory completely, which makes them a good choice for
  * sound effects. All the other formats are read from the file while they play.
  *
+ * ## Effects
+ * Every audio has its own effects: audioꓸeq(), audioꓸfilter(), audioꓸfade() and audioꓸspeed(). They can be set before
+ * or while playing. An audio keeps its EQ, filter and speed when it's stopped and played again.
+ * Use `false` to turn an effect off, e.g. `snd:filter(false)`.
+ *
  * @note Keep the audio in a variable for as long as it should play. An audio that isn't used anywhere anymore
  * is freed by Lua, which also stops it.
  * @{
@@ -44,21 +49,24 @@ nil audioꓸplay(audio audio, boolean loop) {}
 /**
  * Stops an audio, or every audio if you don't give one. Use audioꓸpause() if you want to continue later.
  *
- * Method form: `snd:stop()`
- * @param audio The audio to stop *(optional, default: stops everything)*
+ * Method form: `snd:stop(seconds)`
+ * @param audio The audio to stop. Leave it out to stop everything: `audio.stop()` or `audio.stop(seconds)`.
+ * @param seconds Fades out over this time before stopping. The audio counts as playing until then. *(optional, default: 0)*
  * @par Example:
  * @code
  * music:stop()  -- stops only the music
+ * music:stop(2) -- fades the music out over 2 seconds, then stops it
  * audio.stop()  -- stops everything
  * @endcode
 */
-nil audioꓸstop(audio audio) {}
+nil audioꓸstop(audio audio, number seconds) {}
 /**
  * Pauses or resumes an audio
  *
- * Method form: `snd:pause(pause)`
+ * Method form: `snd:pause(pause, seconds)`
  * @param audio The audio
  * @param pause `true` to pause, `false` to resume
+ * @param seconds Fades out over this time before pausing, or fades in when resuming *(optional, default: 0)*
  * @par Example:
  * @code
  * if controls.pressed(SCE_CTRL_START) then
@@ -66,7 +74,7 @@ nil audioꓸstop(audio audio) {}
  * end
  * @endcode
 */
-nil audioꓸpause(audio audio, boolean pause) {}
+nil audioꓸpause(audio audio, boolean pause, number seconds) {}
 /**
  * Checks if an audio is playing
  *
@@ -80,7 +88,7 @@ boolean audioꓸplaying(audio audio) {}
  *
  * Method form: `snd:paused()`
  * @param audio The audio
- * @return `true` if paused
+ * @return `true` if paused (also while it's still fading out because of audioꓸpause())
 */
 boolean audioꓸpaused(audio audio) {}
 /**
@@ -114,6 +122,79 @@ nil audioꓸseek(audio audio, number seconds) {}
  * @note This doesn't change the volume of a @ref video "video".
 */
 any audioꓸvolume(audio audio, number left, number right) {}
+/**
+ * Changes an audio's volume gradually, to fade it in or out
+ *
+ * If the audio isn't playing yet, the fade starts together with it. The next time it's played, it's back at full volume.
+ *
+ * Method form: `snd:fade(from, to, seconds)`
+ * @param audio The audio
+ * @param from Level to start at, from 0 to 100. Use `false` to cancel a fade and go back to full volume.
+ * @param to Level to end at, from 0 to 100. The audio stays at this level afterwards.
+ * @param seconds How long the fade takes
+ * @par Example:
+ * @code
+ * music:fade(0, 100, 2) -- fade in over 2 seconds
+ * music:play(true)
+ * -- later, make it quieter while someone talks:
+ * music:fade(100, 30, 0.5)
+ * @endcode
+ * @note The levels are a percentage of the audio's volume: with audioꓸvolume() at 50, fading to 100 ends at 50.
+ * To fade out and stop, use audioꓸstop() with a time.
+*/
+nil audioꓸfade(audio audio, number from, number to, number seconds) {}
+/**
+ * Gets or sets the playback speed of an audio. Its pitch changes too, like a tape that runs faster or slower.
+ *
+ * Method form: `snd:speed(speed)`
+ * @param audio The audio
+ * @param speed From 0.25 to 4: 1 is normal, 2 is twice as fast (one octave higher), 0.5 is half as fast (one octave lower).
+ * `false` also sets the normal speed. *(optional)*
+ * @return The current speed if `speed` is omitted
+ * @par Example:
+ * @code
+ * step:speed(0.9 + math.random() * 0.2) -- every footstep sounds a bit different
+ * step:play()
+ * @endcode
+ * @note audioꓸelapsed() and audioꓸduration() are positions in the file, so at speed 2, audioꓸelapsed() counts twice as fast.
+*/
+number audioꓸspeed(audio audio, number speed) {}
+/**
+ * Filters an audio, e.g. to make it sound muffled or like it comes from a small radio
+ *
+ * Method form: `snd:filter(mode, frequency, q, gain)`
+ * @param audio The audio
+ * @param mode One of the filter mode constants, or `false` to turn the filter off
+ * @param frequency The filter's frequency, from 20 to 20000 Hz
+ * @param q How narrow or resonant the filter is, usually from 0.2 to 10. Only some modes use it. *(optional, default: 0.707)*
+ * @param gain How much louder or quieter, in dB. Only some modes use it (like the shelf and peak ones). *(optional, default: 0)*
+ * @par Example:
+ * @code
+ * music:filter(SCE_NGS_FILTER_LOWPASS_RESONANT, 800)   -- muffled, like behind a door or underwater
+ * music:filter(SCE_NGS_FILTER_HIGHPASS_RESONANT, 2000) -- thin, like a small radio
+ * music:filter(false)                                  -- off
+ * @endcode
+*/
+nil audioꓸfilter(audio audio, SceUInt32 mode, number frequency, number q, number gain) {}
+/**
+ * Sets one of the 4 bands of an audio's equalizer. Each band is a filter like audioꓸfilter(), and they all work together.
+ *
+ * Method form: `snd:eq(band, mode, frequency, q, gain)`
+ * @param audio The audio
+ * @param band The band to set, from 1 to 4, or `false` to turn all of them off
+ * @param mode One of the filter mode constants, or `false` to turn this band off
+ * @param frequency The band's frequency, from 20 to 20000 Hz
+ * @param q How narrow or resonant the band is, usually from 0.2 to 10. Only some modes use it. *(optional, default: 0.707)*
+ * @param gain How much louder or quieter, in dB. Only some modes use it (like the shelf and peak ones). *(optional, default: 0)*
+ * @par Example:
+ * @code
+ * music:eq(1, SCE_NGS_FILTER_LOWSHELF, 150, 0.707, 6)    -- more bass
+ * music:eq(2, SCE_NGS_FILTER_HIGHSHELF, 5000, 0.707, -6) -- less treble
+ * music:eq(2, false)                                     -- turns band 2 off
+ * music:eq(false)                                        -- turns the whole equalizer off
+ * @endcode
+*/
+nil audioꓸeq(audio audio, number band, SceUInt32 mode, number frequency, number q, number gain) {}
 /**
  * Gets the total length of an audio
  *
@@ -212,4 +293,22 @@ table audioꓸtags(audio audio) {}
  * * **number** `nsequences`: Number of sequences (separate songs) in the module
 */
 table audioꓸtrackerinfo(audio audio) {}
+
+/** @name Filter modes
+ * For audioꓸfilter() and audioꓸeq()
+ * @{ */
+SceUInt32 SCE_NGS_FILTER_MODE_OFF; ///< No filter, same as using `false`
+SceUInt32 SCE_NGS_FILTER_LOWPASS_RESONANT; ///< Removes everything above the frequency. Uses `q`.
+SceUInt32 SCE_NGS_FILTER_HIGHPASS_RESONANT; ///< Removes everything below the frequency. Uses `q`.
+SceUInt32 SCE_NGS_FILTER_BANDPASS_PEAK; ///< Keeps only the area around the frequency. Uses `gain` at the frequency.
+SceUInt32 SCE_NGS_FILTER_BANDPASS_ZERO; ///< Keeps only the area around the frequency, never louder than the original. Uses `q`.
+SceUInt32 SCE_NGS_FILTER_NOTCH; ///< Removes only the area around the frequency. Uses `q`.
+SceUInt32 SCE_NGS_FILTER_PEAK; ///< Makes the area around the frequency louder or quieter. Uses `gain`.
+SceUInt32 SCE_NGS_FILTER_HIGHSHELF; ///< Makes everything above the frequency louder or quieter. Uses `gain`.
+SceUInt32 SCE_NGS_FILTER_LOWSHELF; ///< Makes everything below the frequency louder or quieter. Uses `gain`.
+SceUInt32 SCE_NGS_FILTER_LOWPASS_ONEPOLE; ///< Softer version of the low-pass filter
+SceUInt32 SCE_NGS_FILTER_HIGHPASS_ONEPOLE; ///< Softer version of the high-pass filter
+SceUInt32 SCE_NGS_FILTER_ALLPASS; ///< Keeps all frequencies, only shifts their phase
+SceUInt32 SCE_NGS_FILTER_LOWPASS_RESONANT_NORMALIZED; ///< Variant of the resonant low-pass filter
+/** @} */
 /** @} */
