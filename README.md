@@ -34,7 +34,7 @@ find . -mindepth 1 -delete && cmake .. && make
 ```
 
 ## To do
-* Rewrite the audio library with SceNgs (and online audio streaming)
+* Online audio streaming
 * libmpv video support, so that video streaming will work and also support for 1080p video quality
 * 3D support with shading, shadows & reflections
 * More shape drawing functions, such as drawing arches, and half-circles
