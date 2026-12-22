@@ -28,6 +28,9 @@
  * or while playing. An audio keeps its EQ, filter and speed when it's stopped and played again.
  * Use `false` to turn an effect off, e.g. `snd:filter(false)`.
  *
+ * audioꓸreverb() and audioꓸdelay() are shared by all audios: there's one reverb and one delay, and you choose
+ * how much of each audio goes through them.
+ *
  * @note Keep the audio in a variable for as long as it should play. An audio that isn't used anywhere anymore
  * is freed by Lua, which also stops it.
  * @{
@@ -196,6 +199,72 @@ nil audioꓸfilter(audio audio, SceUInt32 mode, number frequency, number q, numb
 */
 nil audioꓸeq(audio audio, number band, SceUInt32 mode, number frequency, number q, number gain) {}
 /**
+ * Turns the reverb on or off, or sets how much of one audio goes through it.
+ * Reverb makes sounds ring out, as if they were played in a room, a hall or a cave.
+ *
+ * There are two ways to use it:
+ * - `audio.reverb(settings)` sets the reverb for every audio.
+ * - `audio.reverb(audio, amount)` or `snd:reverb(amount)` sets how much of one audio goes through it, from 0 (none) to 100
+ *   (the default). Without an amount, it returns the current one.
+ *
+ * @param settings One of the reverb preset constants, `false` to turn the reverb off, or a table with your own settings.
+ * All the table's fields are optional; the ones you leave out come from the preset:
+ * * **SceUInt32** `preset`: The preset to start from *(default: SCE_NGS_REVERB_PRESET_GENERIC)*
+ * * **number** `decay`: How long the reverb rings out, from 0.1 to 20 seconds
+ * * **number** `decayhf`: How long high sounds ring compared to low ones, from 0.1 to 2
+ * * **number** `room`: Volume of the whole reverb, from -100 to 0 dB
+ * * **number** `roomhf`, `roomlf`: Volume of the high and low sounds in the reverb, from -100 to 0 dB
+ * * **number** `reflections`: Volume of the first reflections from the walls, from -100 to 10 dB
+ * * **number** `reflectionsdelay`: Time until the first reflection, from 0 to 0.3 seconds
+ * * **number** `reflectionsspread`: How spread out the first reflections are, from 0 to 100
+ * * **number** `reverb`: Volume of the part that rings out, from -100 to 20 dB
+ * * **number** `reverbdelay`: Time from the first reflection until that part starts, from 0 to 0.1 seconds
+ * * **number** `diffusion`, `density`: How smooth the reverb sounds, from 0 to 100
+ * * **number** `hfreference`, `lfreference`: What counts as a high and a low sound, from 20 to 20000 Hz
+ * @return Without any parameters, `true` if the reverb is on
+ * @par Example:
+ * @code
+ * audio.reverb(SCE_NGS_REVERB_PRESET_CAVE) -- every audio sounds like it's in a cave
+ * music:reverb(0)                          -- except the music
+ * steps:reverb(40)                         -- only a bit on the footsteps
+ *
+ * audio.reverb({preset = SCE_NGS_REVERB_PRESET_CAVE, decay = 8}) -- a much bigger cave
+ * audio.reverb(false)                      -- off
+ * @endcode
+*/
+any audioꓸreverb(any settings) {}
+/**
+ * Turns the delay on or off, or sets how much of one audio goes through it. It's used for echoes, chorus and flanger.
+ *
+ * There are two ways to use it:
+ * - `audio.delay(settings)` sets the delay for every audio.
+ * - `audio.delay(audio, amount)` or `snd:delay(amount)` sets how much of one audio goes through it, from 0 (none) to 100
+ *   (the default). Without an amount, it returns the current one.
+ *
+ * @param settings One of the delay preset constants, `false` to turn the delay off, or a table with an echo.
+ * For up to 4 echoes, use a list of these tables. All the fields are optional:
+ * * **number** `time`: Time until the echo, in seconds
+ * * **number** `volume`: Volume of the echo, from 0 to 100 *(default: 50)*
+ * * **number** `feedback`: How much of the echo is repeated again, from 0 to 99 *(default: 0, a single echo)*
+ * * **SceUInt32** `filter`: One of the delay filter constants, to change how the echo sounds
+ *   *(default: SCE_NGS_DELAY_FILTER_MODE_OFF)*
+ * * **number** `frequency`: The filter's frequency, in Hz
+ * * **number** `width`: How far the time moves back and forth, in seconds (for chorus-like effects) *(default: 0)*
+ * * **number** `phase`: Where that movement starts, in degrees *(default: 0)*
+ *
+ * The outer table can also have a **number** `rate`: how fast the time moves back and forth, in Hz.
+ * @return Without any parameters, `true` if the delay is on
+ * @par Example:
+ * @code
+ * audio.delay({time = 0.4, volume = 60, feedback = 50})                   -- an echo that repeats and dies out
+ * audio.delay({{time = 0.2, volume = 60}, {time = 0.7, volume = 30}})     -- two single echoes
+ * audio.delay(SCE_NGS_DELAY_PRESET_STEREO_CHORUS)
+ * music:delay(0)                                                          -- not on the music
+ * audio.delay(false)                                                      -- off
+ * @endcode
+*/
+any audioꓸdelay(any settings) {}
+/**
  * Gets the total length of an audio
  *
  * Method form: `snd:duration()`
@@ -310,5 +379,59 @@ SceUInt32 SCE_NGS_FILTER_LOWPASS_ONEPOLE; ///< Softer version of the low-pass fi
 SceUInt32 SCE_NGS_FILTER_HIGHPASS_ONEPOLE; ///< Softer version of the high-pass filter
 SceUInt32 SCE_NGS_FILTER_ALLPASS; ///< Keeps all frequencies, only shifts their phase
 SceUInt32 SCE_NGS_FILTER_LOWPASS_RESONANT_NORMALIZED; ///< Variant of the resonant low-pass filter
+/** @} */
+
+/** @name Reverb presets
+ * For audioꓸreverb()
+ * @{ */
+SceUInt32 SCE_NGS_REVERB_PRESET_DEFAULT; ///< The module's default settings
+SceUInt32 SCE_NGS_REVERB_PRESET_GENERIC; ///< A general reverb that fits most sounds
+SceUInt32 SCE_NGS_REVERB_PRESET_PADDED_CELL; ///< Padded cell
+SceUInt32 SCE_NGS_REVERB_PRESET_ROOM; ///< Room
+SceUInt32 SCE_NGS_REVERB_PRESET_BATHROOM; ///< Bathroom
+SceUInt32 SCE_NGS_REVERB_PRESET_LIVING_ROOM; ///< Living room
+SceUInt32 SCE_NGS_REVERB_PRESET_STONE_ROOM; ///< Stone room
+SceUInt32 SCE_NGS_REVERB_PRESET_AUDITORIUM; ///< Auditorium
+SceUInt32 SCE_NGS_REVERB_PRESET_CONCERT_HALL; ///< Concert hall
+SceUInt32 SCE_NGS_REVERB_PRESET_CAVE; ///< Cave
+SceUInt32 SCE_NGS_REVERB_PRESET_ARENA; ///< Arena
+SceUInt32 SCE_NGS_REVERB_PRESET_HANGAR; ///< Hangar
+SceUInt32 SCE_NGS_REVERB_PRESET_CARPETED_HALLWAY; ///< Carpeted hallway
+SceUInt32 SCE_NGS_REVERB_PRESET_HALLWAY; ///< Hallway
+SceUInt32 SCE_NGS_REVERB_PRESET_STONE_CORRIDOR; ///< Stone corridor
+SceUInt32 SCE_NGS_REVERB_PRESET_ALLEY; ///< Alley
+SceUInt32 SCE_NGS_REVERB_PRESET_FOREST; ///< Forest
+SceUInt32 SCE_NGS_REVERB_PRESET_CITY; ///< City
+SceUInt32 SCE_NGS_REVERB_PRESET_MOUNTAINS; ///< Mountains
+SceUInt32 SCE_NGS_REVERB_PRESET_QUARRY; ///< Quarry
+SceUInt32 SCE_NGS_REVERB_PRESET_PLAIN; ///< Plain
+SceUInt32 SCE_NGS_REVERB_PRESET_PARKING_LOT; ///< Parking lot
+SceUInt32 SCE_NGS_REVERB_PRESET_SEWER_PIPE; ///< Sewer pipe
+SceUInt32 SCE_NGS_REVERB_PRESET_UNDERWATER; ///< Underwater
+SceUInt32 SCE_NGS_REVERB_PRESET_SMALL_ROOM; ///< Small room
+SceUInt32 SCE_NGS_REVERB_PRESET_MEDIUM_ROOM; ///< Medium room
+SceUInt32 SCE_NGS_REVERB_PRESET_LARGE_ROOM; ///< Large room
+SceUInt32 SCE_NGS_REVERB_PRESET_MEDIUM_HALL; ///< Medium hall
+SceUInt32 SCE_NGS_REVERB_PRESET_LARGE_HALL; ///< Large hall
+SceUInt32 SCE_NGS_REVERB_PRESET_PLATE; ///< A metal plate reverb, often used for music
+/** @} */
+
+/** @name Delay presets
+ * For audioꓸdelay()
+ * @{ */
+SceUInt32 SCE_NGS_DELAY_PRESET_DEFAULT; ///< The module's default settings
+SceUInt32 SCE_NGS_DELAY_PRESET_MONO_CHORUS; ///< Chorus: sounds like several of the same instrument at once
+SceUInt32 SCE_NGS_DELAY_PRESET_STEREO_CHORUS; ///< Chorus that is different on the left and right
+SceUInt32 SCE_NGS_DELAY_PRESET_MONO_FLANGER; ///< Flanger: a slow swooshing sound
+SceUInt32 SCE_NGS_DELAY_PRESET_STEREO_FLANGER; ///< Flanger that is different on the left and right
+/** @} */
+
+/** @name Delay filters
+ * For the `filter` field in audioꓸdelay()
+ * @{ */
+SceUInt32 SCE_NGS_DELAY_FILTER_MODE_OFF; ///< No filter
+SceUInt32 SCE_NGS_DELAY_FILTER_MODE_LOWPASS_ONEPOLE; ///< Removes high sounds from the echo, so it sounds duller
+SceUInt32 SCE_NGS_DELAY_FILTER_MODE_HIGHPASS_ONEPOLE; ///< Removes low sounds from the echo, so it sounds thinner
+SceUInt32 SCE_NGS_DELAY_FILTER_MODE_ALLPASS; ///< Keeps all frequencies, only shifts their phase
 /** @} */
 /** @} */
