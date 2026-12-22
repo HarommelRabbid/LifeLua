@@ -90,6 +90,11 @@ const SceNgsVoiceDefinition *sceNgsVoiceDefGetSimpleVoice(void);
 const SceNgsVoiceDefinition *sceNgsVoiceDefGetSimpleAtrac9Voice(void);
 const SceNgsVoiceDefinition *sceNgsVoiceDefGetReverbBuss(void);
 const SceNgsVoiceDefinition *sceNgsVoiceDefGetDelayBuss(void);
+const SceNgsVoiceDefinition *sceNgsVoiceDefGetDistortionBuss(void);
+const SceNgsVoiceDefinition *sceNgsVoiceDefGetPitchShiftBuss(void);
+const SceNgsVoiceDefinition *sceNgsVoiceDefGetEqBuss(void);
+const SceNgsVoiceDefinition *sceNgsVoiceDefGetCompressorBuss(void);
+SceInt32 sceNgsPatchRemoveRouting(SceNgsHPatch patch_handle);
 
 #define SCE_NGS_MAKE_PARAMS_ID(module_id, index, ver)  ( ((module_id) & 0x0000ffff) | (((ver) & 0x000000ff) << 16) | (((index) & 0x000000ff) << 24) )
 
@@ -323,9 +328,46 @@ typedef struct SceNgsDelayParams {
 #define SCE_NGS_DELAY_PRESET_STEREO_CHORUS          (100)
 #define SCE_NGS_DELAY_PRESET_STEREO_FLANGER         (101)
 
-// module index of the effect in the reverb and delay busses
-#define SCE_NGS_REVERB_VOICE_REVERB_MODULE  (1)
-#define SCE_NGS_DELAY_BUSS_DELAY_MODULE     (1)
+#define SCE_NGS_DISTORTION_ID               (0x5CE2)
+#define SCE_NGS_DISTORTION_PARAMS_STRUCT_ID (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_DISTORTION_ID,1,1))
+
+typedef struct SceNgsDistortionParams {
+    SceNgsParamsDescriptor desc;
+    SceFloat32 fA;
+    SceFloat32 fB;
+    SceFloat32 fClip;
+    SceFloat32 fGate;
+    SceFloat32 fWetGain;
+    SceFloat32 fDryGain;
+} SceNgsDistortionParams;
+
+#define SCE_NGS_PITCHSHIFT_ID               (0x5CEA)
+#define SCE_NGS_PITCHSHIFT_PARAMS_STRUCT_ID (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_PITCHSHIFT_ID,1,1))
+
+typedef struct SceNgsPitchShiftParams {
+    SceNgsParamsDescriptor desc;
+    SceFloat32 fPitchOffsetInCents;
+} SceNgsPitchShiftParams;
+
+#define SCE_NGS_COMPRESSOR_ID                   (0x5CE1)
+#define SCE_NGS_COMPRESSOR_PARAMS_STRUCT_ID_V2  (SCE_NGS_MAKE_PARAMS_ID(SCE_NGS_COMPRESSOR_ID,1,2))
+#define SCE_NGS_COMPRESSOR_RMS_MODE             (0)
+#define SCE_NGS_COMPRESSOR_PEAK_MODE            (1)
+
+typedef struct SceNgsCompressorParams {
+    SceNgsParamsDescriptor desc;
+    SceFloat32 fRatio;
+    SceFloat32 fThreshold;
+    SceFloat32 fAttack;
+    SceFloat32 fRelease;
+    SceFloat32 fMakeupGain;
+    SceInt32   nStereoLink;
+    SceInt32   nPeakMode;
+    SceFloat32 fSoftKnee;
+} SceNgsCompressorParams;
+
+// module index of the effect, the same in every bus: module 0 mixes the inputs
+#define BUS_EFFECT_MODULE                   (1)
 
 #define SCE_NGS_MODULE_FLAG_ON              (0)
 #define SCE_NGS_MODULE_FLAG_OFF             (2) // bypassed
@@ -345,6 +387,8 @@ typedef struct SceNgsDelayParams {
 #define NGS_SAMPLE_RATE     48000
 #define NGS_PORT_TYPE       SCE_AUDIO_OUT_PORT_TYPE_MAIN // change to SCE_AUDIO_OUT_PORT_TYPE_BGM to move everything onto the BGM port
 #define NGS_PCM_VOICES      16                          // streamed sounds playing at once
+#define NGS_PITCH_BUSSES    2                           // sounds with their own pitch at once (snd:pitch())
+#define NGS_PITCH_GAIN      1.414f                      // the pitch effect makes everything quieter, this makes up for it
 #define NGS_AT9_VOICES      8                           // AT9 sounds playing at once
 #define RING_SLOTS          4                           // must be <= SCE_NGS_PLAYER_MAX_BUFFERS
 #define PAUSE_FADE          256                         // samples of fade when pausing/resuming, so it doesn't click (~5 ms, the most the pauser accepts)
@@ -393,22 +437,45 @@ typedef enum {
 
 typedef struct Audio Audio;
 
-// Effects that sounds are sent to, on their own bus. Each one plays only the effect; the normal sound goes straight to the master.
-enum { FX_REVERB, FX_DELAY, FX_COUNT };
+// A connection from a voice or bus to the next one
+typedef struct {
+    SceNgsHPatch patch;
+    SceNgsHVoice to;            // 0 if not connected
+} Route;
+
+/*
+    Effect busses. They're created the first time they're used, and only connected while they're on:
+
+    sounds [-> own pitch] -> distortion -+-> pitch -> EQ -> compressor -> master
+       |-> reverb -----------------------|
+       |-> delay ------------------------|
+*/
+enum {
+    FX_REVERB, FX_DELAY, FX_COUNT,      // sounds are sent to these with their own amount, next to the normal sound
+    FX_DISTORTION = FX_COUNT, FX_PITCH, FX_EQ, FX_COMPRESSOR, BUS_COUNT // these process everything, in this order
+};
 
 typedef struct {
     bool created, enabled;
     SceNgsHRack rack;
     SceNgsHVoice voice;
-    SceNgsHPatch patch;         // to the master
+    Route route;
     void *mem;
     SceUInt32 params[2 * 36];   // last working settings, as records for sceNgsVoiceSetParamsBlock
     SceSize params_size;
 } EffectBus;
 
+// A pitch bus that belongs to a single sound
+typedef struct {
+    SceNgsHVoice voice;
+    Route route;
+    SceNgsHPatch send[FX_COUNT];
+    Audio *owner;
+} PitchBus;
+
 typedef struct {
     SceNgsHVoice handle;
-    SceNgsHPatch patch;
+    Route route;                 // the normal sound
     SceNgsHPatch send[FX_COUNT]; // to the effect busses, once they're created
     Audio *owner;
     SceUInt64 start_tick;
@@ -430,6 +497,8 @@ struct Audio {
     int rate, channels;
     uint64_t total_frames;
     int vol_l, vol_r;
+    float pitch;                            // in semitones
+    PitchBus *pitch_bus;                    // reserved while pitch isn't 0
     int send[FX_COUNT];                     // how much goes to each effect, 0-100
     float speed;
     SceNgsParamEqFilter eq[SCE_NGS_MAX_EQ_FILTERS];
@@ -506,7 +575,14 @@ static struct {
     void *sys_mem, *master_mem, *pcm_mem, *at9_mem;
     VoiceSlot pcm[NGS_PCM_VOICES];
     VoiceSlot at9[NGS_AT9_VOICES];
-    EffectBus fx[FX_COUNT];
+    EffectBus fx[BUS_COUNT];
+    PitchBus pitch[NGS_PITCH_BUSSES];
+    SceNgsHRack pitch_rack;
+    void *pitch_mem;
+    bool pitch_created;
+    SceNgsParamEqFilter eq[SCE_NGS_MAX_EQ_FILTERS]; // global EQ
+    bool eq_ready;
+    float global_pitch;
     int port;
     SceUID out_thread, dec_thread, dec_sema;
     volatile bool running;
@@ -835,15 +911,22 @@ static void apply_volume(Audio *aud){
     memset(&m, 0, sizeof(m));
     m.matrix[0][0] = (aud->vol_l / 100.0f) * (ngs.global_l / 100.0f) * aud->fade_level * aud->pause_level;
     m.matrix[1][1] = (aud->vol_r / 100.0f) * (ngs.global_r / 100.0f) * aud->fade_level * aud->pause_level;
-    sceNgsVoicePatchSetVolumesMatrix(aud->voice->patch, &m);
+    sceNgsVoicePatchSetVolumesMatrix(aud->voice->route.patch, &m);
+    PitchBus *pb = aud->pitch_bus;
     for (int i = 0; i < FX_COUNT; i++) {
         if (!ngs.fx[i].created) continue;
         float amount = ngs.fx[i].enabled ? aud->send[i] / 100.0f : 0;
         SceNgsVolumeMatrix sm;
         memset(&sm, 0, sizeof(sm));
-        sm.matrix[0][0] = m.matrix[0][0] * amount;
-        sm.matrix[1][1] = m.matrix[1][1] * amount;
-        sceNgsVoicePatchSetVolumesMatrix(aud->voice->send[i], &sm);
+        if (pb) { // the effect gets the pitched sound from the pitch bus, which already has the volume applied
+            sceNgsVoicePatchSetVolumesMatrix(aud->voice->send[i], &sm);
+            sm.matrix[0][0] = sm.matrix[1][1] = amount;
+            sceNgsVoicePatchSetVolumesMatrix(pb->send[i], &sm);
+        } else {
+            sm.matrix[0][0] = m.matrix[0][0] * amount;
+            sm.matrix[1][1] = m.matrix[1][1] * amount;
+            sceNgsVoicePatchSetVolumesMatrix(aud->voice->send[i], &sm);
+        }
     }
 }
 
@@ -1149,13 +1232,18 @@ static int ngs_decoder_thread(SceSize args, void *argp){
 static void ngs_free_all(void){
     if (ngs.at9_rack) { sceNgsRackRelease(ngs.at9_rack, NULL); ngs.at9_rack = 0; }
     if (ngs.pcm_rack) { sceNgsRackRelease(ngs.pcm_rack, NULL); ngs.pcm_rack = 0; }
-    for (int i = 0; i < FX_COUNT; i++) if (ngs.fx[i].rack) sceNgsRackRelease(ngs.fx[i].rack, NULL);
+    if (ngs.pitch_rack) { sceNgsRackRelease(ngs.pitch_rack, NULL); ngs.pitch_rack = 0; }
+    for (int i = 0; i < BUS_COUNT; i++) if (ngs.fx[i].rack) sceNgsRackRelease(ngs.fx[i].rack, NULL);
     if (ngs.master_rack) { sceNgsRackRelease(ngs.master_rack, NULL); ngs.master_rack = 0; }
     if (ngs.sys) { sceNgsSystemRelease(ngs.sys); ngs.sys = 0; }
     free(ngs.at9_mem); free(ngs.pcm_mem); free(ngs.master_mem); free(ngs.sys_mem);
     ngs.at9_mem = ngs.pcm_mem = ngs.master_mem = ngs.sys_mem = NULL;
-    for (int i = 0; i < FX_COUNT; i++) free(ngs.fx[i].mem);
+    for (int i = 0; i < BUS_COUNT; i++) free(ngs.fx[i].mem);
     memset(ngs.fx, 0, sizeof(ngs.fx));
+    free(ngs.pitch_mem);
+    ngs.pitch_mem = NULL;
+    memset(ngs.pitch, 0, sizeof(ngs.pitch));
+    ngs.pitch_created = false;
     if (ngs.port >= 0) { sceAudioOutReleasePort(ngs.port); ngs.port = -1; }
     if (ngs.dec_sema >= 0) { sceKernelDeleteSema(ngs.dec_sema); ngs.dec_sema = -1; }
 }
@@ -1178,6 +1266,9 @@ static int ngs_rack_init(const SceNgsVoiceDefinition *def, int voices, int max_p
     return sceNgsRackInit(ngs.sys, &buf, &desc, rack);
 }
 
+// most connections a bus can get: every sound, every effect, and spare ones for changing connections
+#define BUS_INPUTS (NGS_PCM_VOICES + NGS_AT9_VOICES + BUS_COUNT + NGS_PITCH_BUSSES + 4)
+
 static int ngs_connect(SceNgsHVoice from, int output, SceNgsHVoice to, SceNgsHPatch *handle){
     SceNgsPatchSetupInfo patch;
     memset(&patch, 0, sizeof(patch));
@@ -1195,8 +1286,9 @@ static int ngs_voice_pool_init(VoiceSlot *pool, int count, SceNgsHRack rack, boo
         if (ret < 0) return ret;
         ret = sceNgsVoiceInit(pool[i].handle, NULL, SCE_NGS_VOICE_INIT_ALL);
         if (ret < 0) return ret;
-        ret = ngs_connect(pool[i].handle, 0, ngs.master, &pool[i].patch);
+        ret = ngs_connect(pool[i].handle, 0, ngs.master, &pool[i].route.patch);
         if (ret < 0) return ret;
+        pool[i].route.to = ngs.master;
         pool[i].owner = NULL;
         pool[i].at9 = at9;
     }
@@ -1209,8 +1301,8 @@ static int ngs_init(void){
 
     SceNgsSystemInitParams sp;
     memset(&sp, 0, sizeof(sp));
-    sp.max_racks = 3 + FX_COUNT;
-    sp.max_voices = 1 + NGS_PCM_VOICES + NGS_AT9_VOICES + FX_COUNT;
+    sp.max_racks = 3 + BUS_COUNT + 1;
+    sp.max_voices = 1 + NGS_PCM_VOICES + NGS_AT9_VOICES + BUS_COUNT + NGS_PITCH_BUSSES;
     sp.granularity = NGS_GRANULARITY;
     sp.sample_rate = NGS_SAMPLE_RATE;
     sp.reserved = 16; // nMaxModules in the SCE SDK; ignored on FW 3.60, but must not be negative
@@ -1221,7 +1313,7 @@ static int ngs_init(void){
     if ((ret = sceNgsSystemInit(ngs.sys_mem, size, &sp, &ngs.sys)) < 0) goto fail;
 
     // master buss: one voice, every playing voice patches into its input
-    if ((ret = ngs_rack_init(sceNgsVoiceDefGetMasterBuss(), 1, NGS_PCM_VOICES + NGS_AT9_VOICES + FX_COUNT, 0, &ngs.master_mem, &ngs.master_rack)) < 0) goto fail;
+    if ((ret = ngs_rack_init(sceNgsVoiceDefGetMasterBuss(), 1, BUS_INPUTS, 0, &ngs.master_mem, &ngs.master_rack)) < 0) goto fail;
     if ((ret = sceNgsRackGetVoiceHandle(ngs.master_rack, 0, &ngs.master)) < 0) goto fail;
     if ((ret = sceNgsVoiceInit(ngs.master, NULL, SCE_NGS_VOICE_INIT_ALL)) < 0) goto fail;
     if ((ret = sceNgsVoicePlay(ngs.master)) < 0) goto fail;
@@ -1267,11 +1359,72 @@ static void refresh_volumes(void){
     for (int i = 0; i < NGS_AT9_VOICES; i++) if (ngs.at9[i].owner) apply_volume(ngs.at9[i].owner);
 }
 
-static void fx_output(EffectBus *fx, float volume){
+static int set_patch_volume(SceNgsHPatch patch, float volume){
     SceNgsVolumeMatrix m;
     memset(&m, 0, sizeof(m));
     m.matrix[0][0] = m.matrix[1][1] = volume;
-    sceNgsVoicePatchSetVolumesMatrix(fx->patch, &m);
+    return sceNgsVoicePatchSetVolumesMatrix(patch, &m);
+}
+
+// Connects something to another destination. The old connection stays if it fails.
+static int reroute(Route *r, SceNgsHVoice from, SceNgsHVoice to, float volume){
+    if (r->to != to) {
+        SceNgsHPatch patch;
+        int ret = ngs_connect(from, 0, to, &patch);
+        if (ret < 0) return ret;
+        set_patch_volume(patch, 0);
+        if (r->to) sceNgsPatchRemoveRouting(r->patch);
+        r->patch = patch;
+        r->to = to;
+    }
+    if (set_patch_volume(r->patch, volume) < 0 && volume > 1) set_patch_volume(r->patch, 1);
+    return 0;
+}
+
+// The first effect that is on, starting from the given one, or the master
+static SceNgsHVoice next_bus(int from){
+    for (int i = from; i < BUS_COUNT; i++) if (ngs.fx[i].created && ngs.fx[i].enabled) return ngs.fx[i].voice;
+    return ngs.master;
+}
+
+// Connects a sound's voice to its own pitch bus or to the effects. Its volume has to be set with apply_volume() afterwards.
+static int route_voice(VoiceSlot *v){
+    PitchBus *pb = v->owner ? v->owner->pitch_bus : NULL;
+    return reroute(&v->route, v->handle, pb ? pb->voice : next_bus(FX_DISTORTION), 0);
+}
+
+// Updates all the connections after an effect was turned on or off. Needs NGS_LOCK.
+static int route_all(void){
+    int err = 0, ret;
+    for (int i = 0; i < BUS_COUNT; i++) {
+        EffectBus *fx = &ngs.fx[i];
+        if (!fx->created) continue;
+        float volume = i < FX_COUNT && !fx->enabled ? 0 : i == FX_PITCH ? NGS_PITCH_GAIN : 1;
+        if ((ret = reroute(&fx->route, fx->voice, next_bus(i < FX_COUNT ? FX_PITCH : i + 1), volume)) < 0) err = ret;
+    }
+    for (int i = 0; ngs.pitch_created && i < NGS_PITCH_BUSSES; i++)
+        if ((ret = reroute(&ngs.pitch[i].route, ngs.pitch[i].voice, next_bus(FX_DISTORTION), NGS_PITCH_GAIN)) < 0) err = ret;
+    for (int i = 0; i < NGS_PCM_VOICES; i++) if ((ret = route_voice(&ngs.pcm[i])) < 0) err = ret;
+    for (int i = 0; i < NGS_AT9_VOICES; i++) if ((ret = route_voice(&ngs.at9[i])) < 0) err = ret;
+    refresh_volumes();
+    return err;
+}
+
+static const SceNgsVoiceDefinition *bus_definition(int i){
+    switch (i) {
+        case FX_REVERB: return sceNgsVoiceDefGetReverbBuss();
+        case FX_DELAY: return sceNgsVoiceDefGetDelayBuss();
+        case FX_DISTORTION: return sceNgsVoiceDefGetDistortionBuss();
+        case FX_PITCH: return sceNgsVoiceDefGetPitchShiftBuss();
+        case FX_EQ: return sceNgsVoiceDefGetEqBuss();
+        default: return sceNgsVoiceDefGetCompressorBuss();
+    }
+}
+
+static int connect_send(SceNgsHVoice from, int output, int fx, SceNgsHPatch *patch){
+    int ret = ngs_connect(from, output, ngs.fx[fx].voice, patch);
+    if (ret >= 0) set_patch_volume(*patch, 0);
+    return ret;
 }
 
 // Creates an effect's bus the first time it's used, because it needs its own memory. Needs NGS_LOCK.
@@ -1279,8 +1432,7 @@ static int fx_create(int i){
     EffectBus *fx = &ngs.fx[i];
     if (fx->created) return 0;
     if (fx->rack) return (int)0x804A0010; // creating it failed before
-    int ret = ngs_rack_init(i == FX_REVERB ? sceNgsVoiceDefGetReverbBuss() : sceNgsVoiceDefGetDelayBuss(),
-        1, NGS_PCM_VOICES + NGS_AT9_VOICES, 1, &fx->mem, &fx->rack);
+    int ret = ngs_rack_init(bus_definition(i), 1, BUS_INPUTS, 2, &fx->mem, &fx->rack);
     if (ret < 0) {
         free(fx->mem);
         fx->mem = NULL;
@@ -1289,14 +1441,14 @@ static int fx_create(int i){
     }
     if ((ret = sceNgsRackGetVoiceHandle(fx->rack, 0, &fx->voice)) < 0) return ret;
     if ((ret = sceNgsVoiceInit(fx->voice, NULL, SCE_NGS_VOICE_INIT_ALL)) < 0) return ret;
-    if ((ret = ngs_connect(fx->voice, 0, ngs.master, &fx->patch)) < 0) return ret;
-    fx_output(fx, 0);
-    for (int k = 0; k < NGS_PCM_VOICES + NGS_AT9_VOICES; k++) {
-        VoiceSlot *v = k < NGS_PCM_VOICES ? &ngs.pcm[k] : &ngs.at9[k - NGS_PCM_VOICES];
-        if ((ret = ngs_connect(v->handle, 1, fx->voice, &v->send[i])) < 0) return ret;
-        SceNgsVolumeMatrix silent;
-        memset(&silent, 0, sizeof(silent));
-        sceNgsVoicePatchSetVolumesMatrix(v->send[i], &silent);
+    if ((ret = reroute(&fx->route, fx->voice, ngs.master, 0)) < 0) return ret;
+    if (i < FX_COUNT) {
+        for (int k = 0; k < NGS_PCM_VOICES + NGS_AT9_VOICES; k++) {
+            VoiceSlot *v = k < NGS_PCM_VOICES ? &ngs.pcm[k] : &ngs.at9[k - NGS_PCM_VOICES];
+            if ((ret = connect_send(v->handle, 1, i, &v->send[i])) < 0) return ret;
+        }
+        for (int k = 0; ngs.pitch_created && k < NGS_PITCH_BUSSES; k++)
+            if ((ret = connect_send(ngs.pitch[k].voice, 0, i, &ngs.pitch[k].send[i])) < 0) return ret;
     }
     if ((ret = sceNgsVoicePlay(fx->voice)) < 0) return ret;
     fx->created = true;
@@ -1305,41 +1457,101 @@ static int fx_create(int i){
 
 static void fx_disable(int i){
     EffectBus *fx = &ngs.fx[i];
-    if (!fx->created) return;
+    if (!fx->created || !fx->enabled) return;
     fx->enabled = false;
-    fx_output(fx, 0);
-    sceNgsVoiceBypassModule(fx->voice, 1, SCE_NGS_MODULE_FLAG_OFF); // the effect is module 1 in both busses
-    refresh_volumes();
+    route_all();
+    sceNgsVoiceBypassModule(fx->voice, BUS_EFFECT_MODULE, SCE_NGS_MODULE_FLAG_OFF);
 }
 
-// Turns an effect on with new settings: one struct for both sides, or one for each side. Needs NGS_LOCK.
+// Writes settings to the effect of a bus: one struct for both sides, or one for each side.
+// The records are built in block, which needs space for both.
+static int bus_set_params(SceNgsHVoice voice, const void *left, const void *right, SceSize size, SceUInt32 *block, SceSize *total){
+    *total = 0;
+    for (int side = 0; side < (right ? 2 : 1); side++) {
+        SceNgsModuleParamHeader head = { BUS_EFFECT_MODULE, right ? side : -1 };
+        memcpy((char *)block + *total, &head, sizeof(head));
+        memcpy((char *)block + *total + sizeof(head), side ? right : left, size);
+        *total += sizeof(head) + size;
+    }
+    ngs_range_msg[0] = '\0';
+    int ret = sceNgsVoiceSetParamsBlock(voice, (SceNgsModuleParamHeader *)block, *total, NULL);
+    if (ret < 0) read_range_msg(voice, BUS_EFFECT_MODULE, ret);
+    return ret;
+}
+
+// Turns an effect on with new settings. Needs NGS_LOCK.
 static int fx_enable(int i, const void *left, const void *right, SceSize size){
     EffectBus *fx = &ngs.fx[i];
     ngs_range_msg[0] = '\0';
     int ret = fx_create(i);
     if (ret < 0) return ret;
-
     SceUInt32 block[2 * 36];
-    SceSize total = 0;
-    for (int side = 0; side < (right ? 2 : 1); side++) {
-        SceNgsModuleParamHeader head = { 1, right ? side : -1 };
-        memcpy((char *)block + total, &head, sizeof(head));
-        memcpy((char *)block + total + sizeof(head), side ? right : left, size);
-        total += sizeof(head) + size;
-    }
-    ret = sceNgsVoiceSetParamsBlock(fx->voice, (SceNgsModuleParamHeader *)block, total, NULL);
+    SceSize total;
+    ret = bus_set_params(fx->voice, left, right, size, block, &total);
     if (ret < 0) {
-        read_range_msg(fx->voice, 1, ret);
         if (fx->params_size > 0) sceNgsVoiceSetParamsBlock(fx->voice, (SceNgsModuleParamHeader *)fx->params, fx->params_size, NULL);
         return ret;
     }
     memcpy(fx->params, block, total);
     fx->params_size = total;
-    sceNgsVoiceBypassModule(fx->voice, 1, SCE_NGS_MODULE_FLAG_ON);
+    sceNgsVoiceBypassModule(fx->voice, BUS_EFFECT_MODULE, SCE_NGS_MODULE_FLAG_ON);
+    if (fx->enabled) return 0;
     fx->enabled = true;
-    fx_output(fx, 1.0f);
-    refresh_volumes();
+    ret = route_all();
+    if (ret < 0) fx_disable(i);
+    return ret;
+}
+
+// Creates the pitch busses for single sounds. Needs NGS_LOCK.
+static int pitch_create(void){
+    if (ngs.pitch_created) return 0;
+    if (ngs.pitch_rack) return (int)0x804A0010; // creating it failed before
+    int ret = ngs_rack_init(sceNgsVoiceDefGetPitchShiftBuss(), NGS_PITCH_BUSSES, 4, 2 + FX_COUNT, &ngs.pitch_mem, &ngs.pitch_rack);
+    if (ret < 0) {
+        free(ngs.pitch_mem);
+        ngs.pitch_mem = NULL;
+        ngs.pitch_rack = 0;
+        return ret;
+    }
+    for (int i = 0; i < NGS_PITCH_BUSSES; i++) {
+        PitchBus *pb = &ngs.pitch[i];
+        if ((ret = sceNgsRackGetVoiceHandle(ngs.pitch_rack, i, &pb->voice)) < 0) return ret;
+        if ((ret = sceNgsVoiceInit(pb->voice, NULL, SCE_NGS_VOICE_INIT_ALL)) < 0) return ret;
+        if ((ret = reroute(&pb->route, pb->voice, next_bus(FX_DISTORTION), NGS_PITCH_GAIN)) < 0) return ret;
+        for (int k = 0; k < FX_COUNT; k++)
+            if (ngs.fx[k].created && (ret = connect_send(pb->voice, 0, k, &pb->send[k])) < 0) return ret;
+        if ((ret = sceNgsVoicePlay(pb->voice)) < 0) return ret;
+    }
+    ngs.pitch_created = true;
     return 0;
+}
+
+static int pitch_set(SceNgsHVoice voice, float semitones){
+    SceNgsPitchShiftParams p;
+    memset(&p, 0, sizeof(p));
+    p.desc.id = SCE_NGS_PITCHSHIFT_PARAMS_STRUCT_ID;
+    p.desc.size = sizeof(p);
+    p.fPitchOffsetInCents = semitones * 100.0f;
+    SceUInt32 block[2 * 36];
+    SceSize total;
+    int ret = bus_set_params(voice, &p, NULL, sizeof(p), block, &total);
+    if (ret >= 0) ret = sceNgsVoiceBypassModule(voice, BUS_EFFECT_MODULE, SCE_NGS_MODULE_FLAG_ON);
+    return ret;
+}
+
+// Gives a sound's pitch bus back. Needs NGS_LOCK.
+static void pitch_release(Audio *aud){
+    PitchBus *pb = aud->pitch_bus;
+    if (!pb) return;
+    aud->pitch_bus = NULL;
+    aud->pitch = 0;
+    if (aud->voice) {
+        route_voice(aud->voice);
+        apply_volume(aud);
+    }
+    pb->owner = NULL;
+    sceNgsVoiceBypassModule(pb->voice, BUS_EFFECT_MODULE, SCE_NGS_MODULE_FLAG_OFF);
+    for (int i = 0; i < FX_COUNT; i++) if (ngs.fx[i].created) set_patch_volume(pb->send[i], 0);
 }
 
 // Copies one of NGS's presets into params. Needs NGS_LOCK.
@@ -1473,6 +1685,7 @@ static int start_playback(Audio *aud){
     aud->playing = true;
     aud->paused = false;
     reset_pause(aud);
+    route_voice(v);
     apply_volume(aud);
     // always written, also when off, so nothing is left over from the voice's previous sound
     // voices skip (bypass) these modules by default
@@ -1799,6 +2012,11 @@ static int audio_elapsed(lua_State *L) {
 static int audio_gc(lua_State *L) {
     Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
     detach(aud); // stop it and make sure the decoder thread is done with it before freeing anything
+    if (ngs.ready) {
+        NGS_LOCK();
+        pitch_release(aud);
+        NGS_UNLOCK();
+    }
     codec_close(aud);
     return 0;
 }
@@ -1857,24 +2075,49 @@ static void check_filter(lua_State *L, int i, SceNgsParamEqFilter *f){
 }
 
 // audio.eq(snd, band, mode, frequency [, q [, gain]]), audio.eq(snd, band, false), audio.eq(snd, false)
+// Without snd, it's the global EQ.
 static int audio_eq(lua_State *L){
-    Audio *aud = (Audio *)luaL_checkudata(L, 1, "audio");
+    bool global = !lua_isuserdata(L, 1);
+    Audio *aud = global ? NULL : (Audio *)luaL_checkudata(L, 1, "audio");
+    int arg = global ? 1 : 2;
+    if (!ngs.eq_ready) {
+        for (int i = 0; i < SCE_NGS_MAX_EQ_FILTERS; i++) filter_off(&ngs.eq[i]);
+        ngs.eq_ready = true;
+    }
     SceNgsParamEqFilter old[SCE_NGS_MAX_EQ_FILTERS], eq[SCE_NGS_MAX_EQ_FILTERS];
-    memcpy(old, aud->eq, sizeof(old));
-    memcpy(eq, aud->eq, sizeof(eq));
-    if (lua_isboolean(L, 2) && !lua_toboolean(L, 2)) for (int i = 0; i < SCE_NGS_MAX_EQ_FILTERS; i++) filter_off(&eq[i]);
+    memcpy(old, global ? ngs.eq : aud->eq, sizeof(old));
+    memcpy(eq, old, sizeof(eq));
+    if (lua_isboolean(L, arg) && !lua_toboolean(L, arg)) for (int i = 0; i < SCE_NGS_MAX_EQ_FILTERS; i++) filter_off(&eq[i]);
     else {
-        int band = luaL_checkint(L, 2);
-        luaL_argcheck(L, band >= 1 && band <= SCE_NGS_MAX_EQ_FILTERS, 2, "the band must be from 1 to 4");
-        check_filter(L, 3, &eq[band - 1]);
+        int band = luaL_checkint(L, arg);
+        luaL_argcheck(L, band >= 1 && band <= SCE_NGS_MAX_EQ_FILTERS, arg, "the band must be from 1 to 4");
+        check_filter(L, arg + 1, &eq[band - 1]);
     }
     int ret = 0;
-    if (ngs.ready) NGS_LOCK();
-    memcpy(aud->eq, eq, sizeof(eq));
-    if (ngs.ready) {
-        ret = apply_eq(aud);
-        if (ret < 0) { memcpy(aud->eq, old, sizeof(old)); apply_eq(aud); }
-        NGS_UNLOCK();
+    if (global) {
+        bool on = false;
+        for (int i = 0; i < SCE_NGS_MAX_EQ_FILTERS; i++) if (eq[i].eFilterMode != SCE_NGS_FILTER_MODE_OFF) on = true;
+        if (on && (ret = ngs_init()) < 0) return luaL_error(L, "Failed to start audio for the EQ: %s (0x%08X)", ngs_strerror(ret), ret);
+        if (ngs.ready) {
+            SceNgsParamEqParams p;
+            memset(&p, 0, sizeof(p));
+            p.desc.id = SCE_NGS_PARAM_EQ_STRUCT_ID;
+            p.desc.size = sizeof(p);
+            memcpy(p.filter, eq, sizeof(p.filter));
+            NGS_LOCK();
+            if (on) ret = fx_enable(FX_EQ, &p, NULL, sizeof(p));
+            else fx_disable(FX_EQ);
+            NGS_UNLOCK();
+        }
+        if (ret >= 0) memcpy(ngs.eq, eq, sizeof(eq));
+    } else {
+        if (ngs.ready) NGS_LOCK();
+        memcpy(aud->eq, eq, sizeof(eq));
+        if (ngs.ready) {
+            ret = apply_eq(aud);
+            if (ret < 0) { memcpy(aud->eq, old, sizeof(old)); apply_eq(aud); }
+            NGS_UNLOCK();
+        }
     }
     if (ret < 0) return luaL_error(L, "Failed to set the EQ: %s (0x%08X)\n%s", ngs_strerror(ret), ret, ngs_range_msg);
     return 0;
@@ -1983,7 +2226,7 @@ static int table_preset(lua_State *L, int t, int def){
     return def;
 }
 
-// The start of audio.reverb() and audio.delay(). Returns true if the call is already done.
+// The start of audio.reverb(), audio.delay(), audio.distortion() and audio.compressor(). Returns true if the call is already done.
 static bool fx_common(lua_State *L, int fx, const char *what, int *results){
     if (lua_isuserdata(L, 1)) { *results = audio_send(L, fx); return true; }
     *results = 0;
@@ -2110,6 +2353,134 @@ static int audio_delay(lua_State *L){
     ret = fx_enable(FX_DELAY, &p, right_preset >= 0 ? &r : NULL, sizeof(p));
     NGS_UNLOCK();
     if (ret < 0) return luaL_error(L, "Failed to set the delay: %s (0x%08X)\n%s", ngs_strerror(ret), ret, ngs_range_msg);
+    return 0;
+}
+
+// audio.pitch(semitones), audio.pitch(false): pitch of everything
+// snd:pitch(semitones), snd:pitch(false): pitch of one sound; returns false if all the pitch busses are in use
+static int audio_pitch(lua_State *L){
+    bool global = !lua_isuserdata(L, 1);
+    Audio *aud = global ? NULL : (Audio *)luaL_checkudata(L, 1, "audio");
+    int arg = global ? 1 : 2;
+    if (lua_isnoneornil(L, arg)) {
+        lua_pushnumber(L, global ? ngs.global_pitch : aud->pitch);
+        return 1;
+    }
+    float semitones = 0;
+    if (!lua_isboolean(L, arg) || lua_toboolean(L, arg)) semitones = luaL_checknumber(L, arg);
+    int ret = 0;
+    if (semitones != 0 && (ret = ngs_init()) < 0) return luaL_error(L, "Failed to start audio for the pitch: %s (0x%08X)", ngs_strerror(ret), ret);
+    bool found = true;
+    if (ngs.ready) {
+        NGS_LOCK();
+        ngs_range_msg[0] = '\0';
+        if (global) {
+            if (semitones == 0) fx_disable(FX_PITCH);
+            else {
+                SceNgsPitchShiftParams p;
+                memset(&p, 0, sizeof(p));
+                p.desc.id = SCE_NGS_PITCHSHIFT_PARAMS_STRUCT_ID;
+                p.desc.size = sizeof(p);
+                p.fPitchOffsetInCents = semitones * 100.0f;
+                ret = fx_enable(FX_PITCH, &p, NULL, sizeof(p));
+            }
+            if (ret >= 0) ngs.global_pitch = semitones;
+        } else if (semitones == 0) pitch_release(aud);
+        else if ((ret = pitch_create()) >= 0) {
+            PitchBus *pb = aud->pitch_bus;
+            for (int i = 0; !pb && i < NGS_PITCH_BUSSES; i++) if (!ngs.pitch[i].owner) pb = &ngs.pitch[i];
+            if (!pb) found = false;
+            else if ((ret = pitch_set(pb->voice, semitones)) < 0) {
+                if (aud->pitch_bus) pitch_set(pb->voice, aud->pitch); // rejected: keep the old one
+            } else {
+                aud->pitch = semitones;
+                if (!aud->pitch_bus) {
+                    aud->pitch_bus = pb;
+                    pb->owner = aud;
+                    if (aud->voice) ret = route_voice(aud->voice);
+                    if (ret < 0) pitch_release(aud);
+                    apply_volume(aud);
+                }
+            }
+        }
+        NGS_UNLOCK();
+    }
+    if (ret < 0) return luaL_error(L, "Failed to set the pitch: %s (0x%08X)\n%s", ngs_strerror(ret), ret, ngs_range_msg);
+    if (global) return 0;
+    lua_pushboolean(L, found);
+    return 1;
+}
+
+// audio.distortion(table), audio.distortion(false)
+static int audio_distortion(lua_State *L){
+    int results;
+    luaL_argcheck(L, !lua_isuserdata(L, 1), 1, "distortion is only available for everything, not for one audio");
+    if (lua_gettop(L) > 0 && !lua_isboolean(L, 1)) luaL_checktype(L, 1, LUA_TTABLE);
+    if (fx_common(L, FX_DISTORTION, "distortion", &results)) return results;
+    NGS_LOCK();
+    int ret = fx_create(FX_DISTORTION);
+    SceNgsDistortionParams p;
+    memset(&p, 0, sizeof(p));
+    NGS_UNLOCK();
+    if (ret < 0) return luaL_error(L, "Failed to create the distortion: %s (0x%08X)", ngs_strerror(ret), ret);
+    p.desc.id = SCE_NGS_DISTORTION_PARAMS_STRUCT_ID;
+    p.desc.size = sizeof(p);
+    // output = clip(input * A - input * |input| * B). B isn't used: with any value other than 0,
+    // NGS calculates only every other pair of samples correctly, which adds loud noise.
+    p.fB = 0.0f;
+    p.fA = 10.0f;
+    p.fClip = 0.5f;
+    p.fGate = 0.0f;
+    p.fWetGain = 1.0f; // NGS only plays the normal sound by default
+    p.fDryGain = 0.0f;
+    table_number(L, 1, "drive", 1, &p.fA);
+    table_number(L, 1, "clip", 0.01f, &p.fClip);
+    table_number(L, 1, "gate", 0.01f, &p.fGate);
+    table_number(L, 1, "wet", 0.01f, &p.fWetGain);
+    table_number(L, 1, "dry", 0.01f, &p.fDryGain);
+    NGS_LOCK();
+    ret = fx_enable(FX_DISTORTION, &p, NULL, sizeof(p));
+    NGS_UNLOCK();
+    if (ret < 0) return luaL_error(L, "Failed to set the distortion: %s (0x%08X)\n%s", ngs_strerror(ret), ret, ngs_range_msg);
+    return 0;
+}
+
+static bool table_bool(lua_State *L, int t, const char *key, bool def){
+    lua_getfield(L, t, key);
+    bool value = lua_isnil(L, -1) ? def : lua_toboolean(L, -1);
+    lua_pop(L, 1);
+    return value;
+}
+
+// audio.compressor(table), audio.compressor(false)
+static int audio_compressor(lua_State *L){
+    int results;
+    luaL_argcheck(L, !lua_isuserdata(L, 1), 1, "the compressor is only available for everything, not for one audio");
+    if (lua_gettop(L) > 0 && !lua_isboolean(L, 1)) luaL_checktype(L, 1, LUA_TTABLE);
+    if (fx_common(L, FX_COMPRESSOR, "compressor", &results)) return results;
+    SceNgsCompressorParams p;
+    memset(&p, 0, sizeof(p));
+    p.desc.id = SCE_NGS_COMPRESSOR_PARAMS_STRUCT_ID_V2;
+    p.desc.size = sizeof(p);
+    p.fThreshold = -20.0f;
+    p.fAttack = 0.01f;
+    p.fRelease = 0.2f;
+    p.fSoftKnee = 6.0f;
+    table_number(L, 1, "threshold", 1, &p.fThreshold);
+    SceFloat32 ratio = 4.0f; // the usual "4:1"
+    table_number(L, 1, "ratio", 1, &ratio);
+    if (ratio < 1) return luaL_error(L, "'ratio' must be at least 1");
+    p.fRatio = 1.0f / ratio; // NGS wants how much of what's above the threshold is left, from 0 to 1
+    table_number(L, 1, "attack", 1, &p.fAttack);
+    table_number(L, 1, "release", 1, &p.fRelease);
+    table_number(L, 1, "gain", 1, &p.fMakeupGain);
+    table_number(L, 1, "knee", 1, &p.fSoftKnee);
+    p.nStereoLink = table_bool(L, 1, "link", true);
+    p.nPeakMode = table_bool(L, 1, "peak", false) ? SCE_NGS_COMPRESSOR_PEAK_MODE : SCE_NGS_COMPRESSOR_RMS_MODE;
+    NGS_LOCK();
+    int ret = fx_enable(FX_COMPRESSOR, &p, NULL, sizeof(p));
+    NGS_UNLOCK();
+    if (ret < 0) return luaL_error(L, "Failed to set the compressor: %s (0x%08X)\n%s", ngs_strerror(ret), ret, ngs_range_msg);
     return 0;
 }
 
@@ -2273,6 +2644,9 @@ static const luaL_Reg audio_lib[] = {
     {"speed", audio_speed},
     {"reverb", audio_reverb},
     {"delay", audio_delay},
+    {"pitch", audio_pitch},
+    {"distortion", audio_distortion},
+    {"compressor", audio_compressor},
     {"stop", audio_stop},
     {NULL, NULL}
 };
@@ -2297,6 +2671,7 @@ static const luaL_Reg audio_methods[] = {
     {"speed", audio_speed},
     {"reverb", audio_reverb},
     {"delay", audio_delay},
+    {"pitch", audio_pitch},
     {"stop", audio_stop},
     {"__gc", audio_gc},
     {NULL, NULL}
