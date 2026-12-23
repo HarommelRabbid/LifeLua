@@ -8,7 +8,7 @@ LifeLua is a Lua interpreter (or a framework/engine) for the PS Vita.
 * Full JIT support & syntax [extensions](https://luajit.org/extensions.html) (compound, customary, ternary & bitwise operators, `continue` statement, more)
 * JSON, TOML, MessagePack and SQLite3 support
 * Image support including PSD, TGA, DDS & HDR support
-* Audio with support for MP3, WAV, OGG, OPUS, FLAC and tracker module formats (.MOD, .IT & more)
+* Audio with support for MP3, WAV, OGG, OPUS, FLAC and tracker module formats (.MOD, .IT & more) and effects (such as reverb, EQ, pitch shift)
 * QR code scanning & generation
 * Shapes with solid colors and gradients
 * Sockets & network downloading
