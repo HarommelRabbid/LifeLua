@@ -78,6 +78,8 @@ void video_shutdown(lua_State *L);
 
 void camera_shutdown(lua_State *L);
 
+void debugfont_shutdown();
+
 int string_ends_with(const char * str, const char * suffix);
 
 int file_exists(const char* path);
@@ -114,6 +116,7 @@ LUALIB_API int luaL_opensocket(lua_State *L);
 LUALIB_API int luaL_openime(lua_State *L);
 LUALIB_API int luaL_openatomic(lua_State *L);
 LUALIB_API int luaL_opentrophy(lua_State *L);
+LUALIB_API int luaL_opendebugfont(lua_State *L);
 
 #ifdef __cplusplus
 }

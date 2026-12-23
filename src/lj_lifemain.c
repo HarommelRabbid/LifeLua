@@ -222,6 +222,7 @@ int main(){
 	luaL_openime(L);
 	luaL_openatomic(L);
 	luaL_opentrophy(L);
+	luaL_opendebugfont(L);
 	luaL_extend(L);
 	
 	vita2d_start_drawing();
@@ -236,6 +237,7 @@ int main(){
 
 	video_shutdown(L);
 	camera_shutdown(L);
+	debugfont_shutdown();
 	lua_close(L);
 	vita2d_fini();
 	vita2d_free_pgf(pgf);

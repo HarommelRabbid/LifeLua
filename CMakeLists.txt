@@ -75,6 +75,7 @@ add_executable(${PROJECT_NAME}
   src/lj_lifeime.c
   src/lj_lifeatomic.c
   src/lj_lifetrophy.c
+  src/lj_lifedebugfont.c
   src/ext/lutf8lib.c
   src/ext/mp.c
   src/include/sha1.c
