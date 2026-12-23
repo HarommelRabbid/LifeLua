@@ -252,11 +252,10 @@ nil drawꓸclipcircle(number x, number y, number radius) {}
  * @par Example:
  * @code
  * draw.blendadd(true)
- * glow:display(100, 100) -- an image of a light on a black background
+ * glow:display(100, 100) -- an image of a light on a black or transparent background
  * draw.blendadd(false)   -- back to normal
  * @endcode
- * @note Transparency is ignored while it's on: black adds nothing, and brighter colors add more light.
- * Use images with a black background, and turn it off before drawing text.
+ * @note Transparency works as usual: the more transparent something is, the less light it adds. Black adds nothing.
 */
 nil drawꓸblendadd(boolean enable) {}
 /** @} */

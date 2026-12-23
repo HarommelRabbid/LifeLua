@@ -67,6 +67,7 @@ nil image.display(image image, number x, number y, color tint)
 | @ref color "color" | Creating and mixing colors |
 | @ref image "image" | Loading, drawing, editing and saving images, QR codes |
 | @ref font "font" | Loading fonts for text |
+| @ref debugfont "debugfont" | A small pixel font for debug text |
 | @ref controls "controls" | Buttons, analog sticks, touch screens, motion sensors |
 | @ref audio "audio" | Music and sounds |
 | @ref video "video" | Playing videos |
