@@ -824,10 +824,12 @@ static int io_compress(lua_State *L){
 
     size_t bound = ZSTD_compressBound(len);
     void *out = malloc(bound);
+    if(!out) return luaL_error(L, "Not enough memory to compress");
+
     size_t n = ZSTD_compress(out, bound, in, len, level);
     if(ZSTD_isError(n)){
         free(out);
-        return luaL_error(L, "Compression error: %s", ZSTD_getErrorString(n));
+        return luaL_error(L, "Compression error: %s", ZSTD_getErrorName(n));
     }
 
     lua_pushlstring(L, (const char *)out, n);
