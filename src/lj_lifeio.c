@@ -4,6 +4,7 @@
 */
 
 #include <zlib.h>
+#include <zstd.h>
 #include <libgen.h>
 
 #include "include/sha1.h"
@@ -815,6 +816,48 @@ static int lua_info(lua_State *L){
     return 1;
 }
 
+static int io_compress(lua_State *L){
+    size_t len;
+    const char *in = luaL_checklstring(L, 1, &len);
+    int level = luaL_optint(L, 2, 3);
+    luaL_argcheck(L, level >= 1 && level <= 19, 2, "level must be from 1 to 19");
+
+    size_t bound = ZSTD_compressBound(len);
+    void *out = malloc(bound);
+    size_t n = ZSTD_compress(out, bound, in, len, level);
+    if(ZSTD_isError(n)){
+        free(out);
+        return luaL_error(L, "Compression error: %s", ZSTD_getErrorString(n));
+    }
+
+    lua_pushlstring(L, (const char *)out, n);
+
+    free(out);
+    return 1;
+}
+
+static int io_decompress(lua_State *L){
+    size_t len;
+    const char *in = luaL_checklstring(L, 1, &len);
+    unsigned long long size = ZSTD_getFrameContentSize(in, len);
+    if(size == ZSTD_CONTENTSIZE_ERROR) return luaL_error(L, "Not valid zstd data");
+    if(size == ZSTD_CONTENTSIZE_UNKNOWN) return luaL_error(L, "The decompressed size is unknown");
+    if(size >= SIZE_MAX) return luaL_error(L, "The decompressed data is too big");
+
+    void *dst = malloc((size_t)size + 1);
+    if(!dst) return luaL_error(L, "Not enough memory to decompress");
+
+    size_t n = ZSTD_decompress(dst, (size_t)size, in, len);
+    if(ZSTD_isError(n)){
+        free(dst);
+        return luaL_error(L, "Decompression error: %s", ZSTD_getErrorName(n));
+    }
+
+    lua_pushlstring(L, (const char *)dst, n);
+    free(dst);
+    return 1;
+}
+
 static const luaL_Reg io_lib[] = {
     {"readsfo", lua_readsfo},
     {"editsfo", lua_editsfo},
@@ -838,6 +881,8 @@ static const luaL_Reg io_lib[] = {
     {"extract", lua_extract},
     {"archive", lua_create},
     {"info", lua_info},
+    {"compress", io_compress},
+    {"decompress", io_decompress},
     {NULL, NULL}
 };
 
