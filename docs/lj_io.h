@@ -203,6 +203,37 @@ nil ioꓸextract(string archive, string destination) {}
 */
 boolean ioꓸarchive(string contents, string archive_path, string format) {}
 /**
+ * Makes data smaller, using [Zstandard](https://facebook.github.io/zstd/) (zstd). Get it back with ioꓸdecompress().
+ *
+ * It works on a string, not on a file. To put files into a ZIP or another archive, use ioꓸarchive().
+ * @param data The data to compress. It can be any string, also binary data.
+ * @param level From 1 (fastest) to 19 (smallest). High levels are much slower and need more memory: with 16 MB of data,
+ * about 1 MB at level 3, but about 80 MB at level 19. *(optional, default: 3)*
+ * @return The compressed data. Saved to a file, it's a normal `.zst` file that other programs can open too.
+ * @par Example:
+ * @code
+ * local file = io.open("ux0:data/myapp/save.zst", "wb")
+ * file:write(io.compress(msgpack.encode(save)))
+ * file:close()
+ * @endcode
+ * @note Data that's already compressed, like PNG, JPEG or MP3 files, doesn't get smaller.
+*/
+string ioꓸcompress(string data, number level) {}
+/**
+ * Decompresses data made with ioꓸcompress(), or the contents of a `.zst` file
+ * @param data The compressed data
+ * @return The original data. Raises an error if the data is damaged, isn't zstd, or there's not enough memory.
+ * @par Example:
+ * @code
+ * local file = io.open("ux0:data/myapp/save.zst", "rb")
+ * local save = msgpack.decode(io.decompress(file:read("*a")))
+ * file:close()
+ * @endcode
+ * @note The compressed data has to contain its original size. ioꓸcompress() always saves it, but `.zst` files made from a
+ * pipe (like `cat file | zstd`) usually don't have it, and raise an error.
+*/
+string ioꓸdecompress(string data) {}
+/**
  * Calculates the CRC32 checksum of a text
  * @param text The text
  * @return The checksum as a number
