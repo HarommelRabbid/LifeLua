@@ -125,6 +125,7 @@ static int socket_receive(lua_State *L) {
     char *buffer = malloc(req_len);
     int bytes_read = sceNetRecv(sock->fd, buffer, req_len, 0);
     
+    if (bytes_read <= 0) free(buffer);
     if (bytes_read < 0) {
         if (bytes_read == SCE_NET_ERROR_EAGAIN) return lua_pushnil(L), 1;
         return luaL_error(L, "Socket receive error (%x)", bytes_read);
@@ -147,6 +148,7 @@ static int socket_receivefrom(lua_State *L) {
     
     int bytes_read = sceNetRecvfrom(sock->fd, buffer, req_len, 0, (SceNetSockaddr*)&sender_addr, &addr_len);
     
+    if (bytes_read <= 0) free(buffer);
     if (bytes_read < 0) {
         if (bytes_read == SCE_NET_ERROR_EAGAIN) return lua_pushnil(L), 1;
         return luaL_error(L, "Socket receivefrom error (%x)", bytes_read);
