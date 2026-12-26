@@ -6,11 +6,21 @@ with libraries for drawing, images, sound, controls, files, networking, system d
 
 ## Getting started ##
 
-1. Install the LifeLua VPK on your PS Vita.
-2. Write your app in a file called `main.lua`.
-3. Put `main.lua` in LifeLua's app folder, `ux0:app/LIFELUAJT/` (that's `app0:` from inside the app),
-   together with any images, sounds or fonts it uses.
-4. Start LifeLua from the LiveArea. It runs `main.lua`.
+LifeLua is a single file, `eboot.bin`. It goes into your own app, so there's no LifeLua app to install.
+
+1. Write your app in a file called `main.lua`.
+2. Download `eboot.bin` from the [releases page](https://github.com/HarommelRabbid/LifeLua/releases).
+3. Put `eboot.bin` and `main.lua` next to each other in your app's .VPK, together with any images, sounds or fonts it uses.
+   Like every PS Vita app, it also needs a `sce_sys/param.sfo` with its name and title ID. You can make both with
+   [vitasdk](https://vitasdk.org) (the title ID is 4 capital letters and 5 digits, and has to be your own):
+   @code{.sh}
+   vita-mksfoex -s TITLE_ID=ABCD12345 "My app" param.sfo
+   vita-pack-vpk -s param.sfo -b eboot.bin -a main.lua=main.lua myapp.vpk
+   @endcode
+4. Install the .VPK on your PS Vita and start your app from the LiveArea. LifeLua runs `main.lua`.
+
+After that, you don't need to make a new .VPK for every change: just replace `main.lua` in your app's folder,
+`ux0:app/` followed by its title ID (that's `app0:` from inside the app).
 
 If `main.lua` is missing or has an error, LifeLua shows the error message on screen with three options:
 press **Cross** to run `main.lua` again, **Square** to start an FTP server (so you can upload a fixed `main.lua`
